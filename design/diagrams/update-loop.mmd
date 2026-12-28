@@ -1,0 +1,8 @@
+%% scan0007: one step of the physics
+flowchart TD
+    Update --> Forces["Gravity<br/>Player input<br/>Force III"]
+    Forces --> Move["Move(x, y)"]
+    Move --> Collide
+    Collide --> More["+ force IV<br/>+ force V"]
+    More --> Update
+    Forces --> Calc["calcAccel: a = F / m<br/>calcVelocity: v = v0 + a t<br/>calcPosition: Δx = v0 t + ½ a t²"]

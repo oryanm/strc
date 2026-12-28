@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380">
+  <!-- scan0009: aiming the gun, and the vectors behind it. Grey italics are not on the page -->
+  <style>
+    text { font: 16px "Helvetica Neue", Arial, sans-serif; fill: #1d2b6b }
+    .ink { fill: none; stroke: #2b3f9e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+    .thin { stroke-width: 1.3 }
+    .dash { stroke-dasharray: 9 9 }
+    .dot { fill: #2b3f9e }
+    .area { fill: #2b3f9e; fill-opacity: 0.10; stroke: #2b3f9e; stroke-width: 1.3 }
+    .note { font-size: 14px; font-style: italic; fill: #777 }
+    .mid { text-anchor: middle }
+    .end { text-anchor: end }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#2b3f9e" stroke-width="1.6"/>
+    </marker>
+    <g id="cat">
+      <ellipse class="ink" cx="0" cy="0" rx="34" ry="17"/>
+      <path class="ink" d="M-20 14 v14 M-10 16 v13 M12 16 v13 M22 13 v14 M-32 -6 q-16 -10 -8 -30"/>
+      <circle class="ink" cx="36" cy="-14" r="14" style="fill:#fff"/>
+      <path class="ink" d="M26 -24 l1 -12 l8 7 M38 -28 l9 -7 l1 12"/>
+      <circle class="dot" cx="32" cy="-16" r="2"/><circle class="dot" cx="42" cy="-16" r="2"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <rect class="ink" x="110" y="190" width="110" height="80"/><path class="ink" d="M100 190 H230"/><rect class="ink" x="140" y="110" width="42" height="80"/>
+  <circle class="dot" cx="182" cy="146" r="6"/><text x="222" y="92">init</text><path class="ink" d="M220 98 L192 134" marker-end="url(#arrow)"/>
+  <path class="ink" d="M182 146 L500 222" marker-end="url(#arrow)"/><circle class="dot" cx="504" cy="223" r="5"/><text x="516" y="228">target</text>
+  <path class="ink thin" d="M36 310 L182 146 M36 310 L504 223"/><circle class="dot" cx="36" cy="310" r="3"/>
+  <text class="note" x="30" y="350">the way of the bullet is target - init, both seen from the corner of the map</text>
+
+  <path class="ink" d="M640 220 L720 140 H800" marker-end="url(#arrow)"/><path class="ink" d="M640 220 L798 142 M640 220 H716"/><path class="ink thin" d="M720 218 L800 142"/>
+  <circle class="dot" cx="640" cy="220" r="5"/><circle class="dot" cx="720" cy="140" r="5"/>
+  <text class="mid" x="630" y="244">(0, 0)</text><text class="mid" x="720" y="128">(2, 2)</text><text x="800" y="128">(4, 2)</text><text class="mid" x="724" y="244">(2, 0)</text>
+  <text x="630" y="60">(4, 2) - (2, 2) = (2, 0)</text>
+</svg>

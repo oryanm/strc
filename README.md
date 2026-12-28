@@ -42,6 +42,9 @@ Reasons to jump off:
 
 Levels and their waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
 
+The original design from 2012-13 is transcribed in [design](design/README.md), with a list of the [ideas](design/ideas.md)
+that aren't in the game yet.
+
 Debug level
 ====
 Pick it from the main menu. It never ends, nobody comes by themselves, and the cat and the turtle get their health back instead of dying. The menu at the top adds enemies: number keys put them where the mouse is, clicking brings them in from the right, and 0 removes everybody. New kinds of enemies show up in it by themselves.

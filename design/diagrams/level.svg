@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <!-- scan0004, bottom: a level is a row of waves. Grey italics are not on the page -->
+  <style>
+    text { font: 16px "Helvetica Neue", Arial, sans-serif; fill: #1d2b6b }
+    .ink { fill: none; stroke: #2b3f9e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+    .thin { stroke-width: 1.3 }
+    .dash { stroke-dasharray: 9 9 }
+    .dot { fill: #2b3f9e }
+    .area { fill: #2b3f9e; fill-opacity: 0.10; stroke: #2b3f9e; stroke-width: 1.3 }
+    .note { font-size: 14px; font-style: italic; fill: #777 }
+    .mid { text-anchor: middle }
+    .end { text-anchor: end }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#2b3f9e" stroke-width="1.6"/>
+    </marker>
+    <g id="cat">
+      <ellipse class="ink" cx="0" cy="0" rx="34" ry="17"/>
+      <path class="ink" d="M-20 14 v14 M-10 16 v13 M12 16 v13 M22 13 v14 M-32 -6 q-16 -10 -8 -30"/>
+      <circle class="ink" cx="36" cy="-14" r="14" style="fill:#fff"/>
+      <path class="ink" d="M26 -24 l1 -12 l8 7 M38 -28 l9 -7 l1 12"/>
+      <circle class="dot" cx="32" cy="-16" r="2"/><circle class="dot" cx="42" cy="-16" r="2"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path class="ink" d="M42 66 Q46 44 80 44 H366 Q384 44 386 32 Q388 44 406 44 H696 Q730 44 734 66"/><text class="mid" x="386" y="22">level / map</text>
+  <path class="ink" d="M40 520 V76 H736 V520 Z M40 134 H736 M146 76 V134 M252 76 V134 M358 76 V134 M452 76 V134 M546 76 V134 M640 76 V134"/>
+  <g class="mid"><text x="93" y="111">W1</text><text x="199" y="111">W2</text><text x="305" y="111">W3</text><text x="405" y="111">W4</text><text x="499" y="111">...</text><text x="593" y="111">...</text><text x="688" y="111">Wn</text></g>
+  <text x="760" y="104">* waves are infinite. only moving the</text><text x="760" y="126">turtle past a certain point will end a wave</text>
+  <path class="ink thin" d="M100 330 V438 M124 330 V438"/>
+  <rect class="ink" x="70" y="468" width="84" height="52"/><text class="mid" x="112" y="500">T</text>
+  <rect class="ink" x="99" y="440" width="26" height="28"/><text class="mid" x="112" y="460">C</text>
+  <text x="182" y="392">moving tower defence</text><path class="ink" d="M196 402 L162 454" marker-end="url(#arrow)"/>
+  <g class="ink"><circle cx="512" cy="508" r="10"/><circle cx="554" cy="508" r="10"/><circle cx="596" cy="508" r="10"/><circle cx="638" cy="508" r="10"/></g>
+  <g class="mid" style="font-size:12px"><text x="512" y="513" style="font-size:12px">E</text><text x="554" y="513" style="font-size:12px">E</text><text x="596" y="513" style="font-size:12px">E</text><text x="638" y="513" style="font-size:12px">E</text></g>
+  <path class="ink" d="M500 490 Q502 478 520 478 H566 Q574 478 575 470 Q576 478 584 478 H630 Q648 478 650 490"/><path class="ink" d="M575 466 V446" marker-end="url(#arrow)"/><text class="mid" x="575" y="436">wave</text>
+  <text class="note" x="40" y="546">C: cat, T: turtle, E: enemy</text>
+</svg>
