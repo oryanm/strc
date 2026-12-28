@@ -64,9 +64,21 @@ Running is good. Don't change it.
   on the ground. A cat that a tank throws doesn't brake. Check: the drift is less than 70 px.
 - [x] **Slide into the lock.** Landing on the turtle moves the cat up to 28 px in one step. Spread it over about 5 steps. The
   gun must still work from the first one. Check: the cat never moves more than 10 px in a step.
-- [ ] **Fall faster than it rises.** Try 1.3 to 1.6 times the gravity on the way down. The height of the jump must stay the
+- [x] **Fall faster than it rises.** Try 1.3 to 1.6 times the gravity on the way down. The height of the jump must stay the
   same (93 px for a tap, 162 px held), because it decides what the cat can get over. This one is about taste, so ask the
   owner to play it.
+
+How it works now:
+
+* `airTime` is 0 while the cat stands on something, `jumpTime` is 0 until it jumps. `Cat:canJump` needs both.
+* A press sets `jumpWanted`, and `Cat:update` jumps as soon as it can. Every jump starts from a vertical speed of 0, or a
+  jump in the middle of a fall or a bounce would have another height.
+* `leaving` is a direction pressed in the air above the turtle. The cat gets off with it when it lands.
+* A cat that leaps off the turtle, was thrown or was just hurt doesn't brake in the air.
+* Constants to play with, all in `const.lua`: `JUMP_MEMORY`, `JUMP_GRACE`, `AIR_FRICTION`, `LOCK_SLIDE` and `FALL_GRAVITY`.
+  `FALL_GRAVITY` is 1.4, and the owner hasn't played it yet. A full jump falls in 17 steps instead of 20, and a leap off the
+  turtle lands 236 px away instead of 248.
+* Still open: getting off the turtle moves the cat 50 px in one step (`Cat:unlock`), to get it out of the lock zone.
 
 ## Part 3: drawing and impact
 

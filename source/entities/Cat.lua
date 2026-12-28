@@ -12,8 +12,8 @@ function Cat:initialize(shape)
 	self.direction = DIRECTION.RIGHT
 	self.team = TEAMS.GOODSIDE
 
-	-- how long the cat has been off the ground
-	self.airTime = 0
+	-- how long the cat has been off the ground. it drops in at the start of the level
+	self.airTime = JUMP_GRACE
 	-- how long the current jump has been pushing the cat up. 0 if it didn't jump since it landed
 	self.jumpTime = 0
 	self.holdingJump = false
@@ -63,6 +63,14 @@ function Cat:update(dt)
 		self:face(mouse.getPosition().x + camera._x < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT)
 	end
 	self:addTrail()
+end
+
+function Cat:calculateAcceleration()
+	local acceleration = LivingObject.calculateAcceleration(self)
+	if self.airTime > 0 and self.speed.y > 0 and not self.thrown then
+		acceleration.y = acceleration.y + GRAVITY_FORCE * (FALL_GRAVITY - 1)
+	end
+	return acceleration
 end
 
 -- while it's thrown nothing slows the cat down, only gravity

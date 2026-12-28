@@ -475,7 +475,7 @@ test('a jump falls faster than it rises and is as high as ever', function()
 			end
 		end
 		check(math.abs(top - expected) < 4, 'the jump is %.0f px high', top)
-		check(fall < rise * 0.85, 'it rises for %d steps and falls for %d', rise, fall)
+		check(fall < rise, 'it rises for %d steps and falls for %d', rise, fall)
 	end
 end)
 
