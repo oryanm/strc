@@ -24,6 +24,7 @@ require('entities.Projectile')
 function love.load()
 	cati = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "cat5.png")
 	pointer = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "pointer.png")
+	turtlei = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "turtle.png")
 
 	speakers:load()
 	canvas:load()
@@ -43,7 +44,7 @@ function love.update(dt)
 
 		game:update(DELTA)
 
-		spawnEnemies(DELTA)
+--		spawnEnemies(DELTA)
 
 		camera:positionCamera(20, 50)
 

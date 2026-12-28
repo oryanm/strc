@@ -9,8 +9,10 @@ function Turtle:initialize(shape)
 end
 
 function Turtle:draw()
-	self.shape:draw("fill")
+	local x1,y1, x2,y2 = self.shape:bbox()
+	love.graphics.draw(turtlei, math.floor(x1), math.floor(y1))
 end
+
 
 function Turtle:collide(otherObject)
 	-- turtle is a mostly passive and only collides with the earth
