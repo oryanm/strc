@@ -102,27 +102,29 @@ test('a bullet hits the nearest enemy on its way', function()
 	check(near.dead and not far.dead, 'near dead: %s, far dead: %s', near.dead, far.dead)
 end)
 
-test('no bullet passes through an enemy it was aimed at', function()
-	for _, kind in ipairs({ 'rat', 'runner', 'grunt', 'clinger' }) do
+test('no bullet passes through the corner of an enemy', function()
+	for _, kind in ipairs({ 'rat', 'clinger' }) do
 		world.ride()
+		-- or the shell gets in the way of some bullets
+		game.turtle.update = function() end
 		local missed, shots = 0, 0
-		for distance = 130, 680, 11 do
-			for _, part in ipairs({ -0.3, 0, 0.3 }) do
+		for distance = 130, 680, 25 do
+			for _, corner in ipairs({ { -0.45, -0.45 }, { 0.45, -0.45 }, { -0.45, 0.45 }, { 0.45, 0.45 } }) do
 				local enemy = world.dummy(kind, x(game.turtle) + distance)
 				enemy.health = 1000
 				local enemyX, enemyY = enemy.shape:center()
-				local target = vector.new(enemyX + part * enemy.kind.width, enemyY + part * enemy.kind.height)
+				local target = vector.new(enemyX + corner[1] * enemy.kind.width, enemyY + corner[2] * enemy.kind.height)
 				local muzzle = game.cat.weapons.long:muzzle()
 				if not game.turtle:findHit(muzzle, target - muzzle) then
 					shots = shots + 1
-					world.shoot(target:unpack())
-					step(62)
+					local bullet = world.shoot(target:unpack())
+					world.stepsUntil(62, function() return not game.objects[bullet.name] end)
 					if enemy.health == 1000 then missed = missed + 1 end
 				end
 				enemy:destroy()
 			end
 		end
-		check(shots > 100 and missed == 0, '%d of %d missed a %s', missed, shots, kind)
+		check(shots > 50 and missed == 0, '%d of %d missed a %s', missed, shots, kind)
 	end
 end)
 

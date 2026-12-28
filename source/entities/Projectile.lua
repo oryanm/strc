@@ -5,7 +5,8 @@ function Projectile:initialize(owner, target, shape)
 	Projectile.sequence = Projectile.sequence + 1
 	GameObject.initialize(self, 'Projectile' .. '#' .. Projectile.sequence,
 		shape or game.collider:addPoint(camera._x + 100, camera._y + 300))
-	game.collider:copyGroups(owner.shape, self.shape)
+	-- it looks for whoever it hits by itself
+	game.collider:setGhost(self.shape)
 	self.team = owner.team
 	self.damage = 10 * owner.owner:strength()
 	-- a bullet barely moves whoever it hits
@@ -21,9 +22,10 @@ end
 
 function Projectile:update(dt)
 	local position, step = vector.new(self.shape:center()), self.step * dt
+	local victim, hit = self:findVictim(position, step)
 
-	-- a step is long enough to jump over the corner of the shell, so look at all of it
-	if position:dist(self.startingPosition) > self.range or game.turtle:findHit(position, step) then
+	if victim then victim:suffer(self) end
+	if hit or position:dist(self.startingPosition) > self.range or position.y > game:groundLevel() then
 		self:destroy()
 	else
 		-- move towards the target
@@ -31,11 +33,18 @@ function Projectile:update(dt)
 	end
 end
 
-function Projectile:collide(otherObject)
-	-- the shell protects whoever hides right in front of it
-	if otherObject == game.turtle or otherObject == game.earth then
-		self:destroy()
+-- a step is long enough to jump over a rat or the corner of the shell, so look at all of it.
+-- returns the first enemy on the way, and whether anything is. the shell protects whoever hides behind it
+function Projectile:findVictim(position, step)
+	local victim
+	local nearest = game.turtle:findHit(position, step)
+
+	for _, enemy in ipairs(Enemy.all()) do
+		local hit = enemy:findHit(position, step)
+		if hit and (not nearest or hit < nearest) then victim, nearest = enemy, hit end
 	end
+
+	return victim, nearest ~= nil
 end
 
 function Projectile:draw()
@@ -47,11 +56,3 @@ function Projectile:draw()
 	love.graphics.setLineWidth(1)
 	love.graphics.setColor(1, 1, 1)
 end
-
-function Projectile:strike(otherObject)
-	if not self:isHostileTo(otherObject) then return end
-	self.dead = true
-	otherObject:suffer(self)
-	self:destroy()
-end
-

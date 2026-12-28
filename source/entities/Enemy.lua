@@ -82,7 +82,7 @@ end
 
 -- one bite, and then it takes a moment until the next one
 function Enemy:strike(otherObject)
-	-- it can touch the claws and bullets too, but not bite them
+	-- it can touch the claws too, but not bite them
 	if not instanceOf(LivingObject, otherObject) or not self:isHostileTo(otherObject) then return end
 	if game.time < self.nextBite then return end
 
@@ -94,6 +94,13 @@ function Enemy:bump(attacker)
 	local before = self.speed
 	LivingObject.bump(self, attacker)
 	self.speed = before + (self.speed - before) * (self.kind.steady or 1)
+end
+
+-- how far along the path a bullet hits it: 0 is the start, 1 is the end. nil if it doesn't
+function Enemy:findHit(start, path)
+	local left, top, right, bottom = self.shape:bbox()
+	return math.findEntry({ vector.new(left, bottom), vector.new(right, bottom), vector.new(right, top), vector.new(left, top) },
+		start, path)
 end
 
 function Enemy:die()

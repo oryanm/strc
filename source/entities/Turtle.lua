@@ -101,27 +101,7 @@ function Turtle:findHit(start, path)
 	local center = self.shape:center()
 	local _, _, _, bottom = self.shape:bbox()
 	-- the same way up as the outline
-	local x, y, pathX, pathY = start.x - center, bottom - start.y, path.x, -path.y
-	local enter, leave = 0, 1
-
-	-- the bullet is in the shell while it's on the inner side of every edge
-	for i, from in ipairs(turtleBody.outline) do
-		local to = turtleBody.outline[i % #turtleBody.outline + 1]
-		local outX, outY = from.y - to.y, to.x - from.x
-		-- how far out it starts, and how much further the path takes it
-		local distance = (x - from.x) * outX + (y - from.y) * outY
-		local change = pathX * outX + pathY * outY
-
-		if change < 0 then
-			enter = math.max(enter, -distance / change)
-		elseif change > 0 then
-			leave = math.min(leave, -distance / change)
-		elseif distance > 0 then
-			return nil
-		end
-	end
-
-	if enter <= leave then return enter end
+	return math.findEntry(turtleBody.outline, vector.new(start.x - center, bottom - start.y), vector.new(path.x, -path.y))
 end
 
 function Turtle:die()
