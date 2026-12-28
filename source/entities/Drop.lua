@@ -40,12 +40,6 @@ function Drop:update(dt)
 	end
 end
 
-function Drop:touches(object)
-	local left, top, right, bottom = self.shape:bbox()
-	local otherLeft, otherTop, otherRight, otherBottom = object.shape:bbox()
-	return left < otherRight and right > otherLeft and top < otherBottom and bottom > otherTop
-end
-
 function Drop:draw()
 	-- blink before it's gone
 	if self.age > DROP_TIME - 2 and self.age * 8 % 1 < 0.4 then return end

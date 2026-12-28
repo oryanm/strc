@@ -22,6 +22,7 @@ function mouse:press(key)
 		if key == 1 then menu:click() end
 		return
 	end
+	if key == 1 and spawner:click() then return end
 
 	local key = mouse.keys[key]
 	if key ~= nil and key.pressed ~= nil then key.pressed() end
@@ -38,4 +39,9 @@ end
 
 function mouse.getPosition()
 	return (vector.new(love.mouse.getPosition()) - canvas.offset) / canvas.scale
+end
+
+function mouse.isOver(x, y, width, height)
+	local position = mouse.getPosition()
+	return position.x >= x and position.x < x + width and position.y >= y and position.y < y + height
 end

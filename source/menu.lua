@@ -23,18 +23,27 @@ local fullscreen =
 	label = function() return love.window.getFullscreen() and 'Windowed' or 'Fullscreen' end,
 	pick = function() game:toggleFullscreen() end
 }
+local debugLevel = { label = 'Debug level', pick = function()
+	level.endless = true
+	game:reset()
+end }
+local mainMenu = { label = 'Main menu', pick = function()
+	game:stop()
+	game:showTitle()
+	game:pause(false)
+end }
 local quit = { label = 'Quit', pick = function() game:quit() end }
 
 local screens =
 {
-	title = { title = 'Super Turtle Riding Cat', items = { start('Start'), fullscreen, quit } },
-	paused = { title = 'Paused', items = { resume, start('Start over'), fullscreen, quit } },
-	won = { title = 'Level clear!', items = { start('Play again'), quit }, text = function()
+	title = { title = 'Super Turtle Riding Cat', items = { start('Start'), debugLevel, fullscreen, quit } },
+	paused = { title = 'Paused', items = { resume, start('Start over'), mainMenu, fullscreen, quit } },
+	won = { title = 'Level clear!', items = { start('Play again'), mainMenu, quit }, text = function()
 		return string.format('%d:%02d, %d enemies killed, turtle at %d%%',
 			math.floor(game.time / 60), math.floor(game.time % 60), game.kills,
 			math.ceil(100 * game.turtle.health / game.turtle.maxHealth))
 	end },
-	lost = { title = 'Game over', items = { start('Try again'), quit }, text = function()
+	lost = { title = 'Game over', items = { start('Try again'), mainMenu, quit }, text = function()
 		return string.format('You reached wave %d of %d', level.wave, #level.waves)
 	end }
 }
@@ -92,11 +101,8 @@ end
 
 -- select the item under the mouse. returns whether there is one
 function menu:point()
-	local position = mouse.getPosition()
-
 	for index in ipairs(self:screen().items) do
-		local x, y, width, height = self:itemBounds(index)
-		if position.x >= x and position.x < x + width and position.y >= y and position.y < y + height then
+		if mouse.isOver(self:itemBounds(index)) then
 			self.selected = index
 			return true
 		end

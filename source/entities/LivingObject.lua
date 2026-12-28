@@ -4,6 +4,8 @@ function LivingObject:initialize(name, shape)
 	GameObject.initialize(self, name, shape)
 	-- a living object has hp, dp and a direction in life
 	self:setHealth(50)
+	-- only counts in the debug level, where the cat and the turtle go on
+	self.deaths = 0
 	self.damage = 10
 	self.direction = DIRECTION.LEFT
 	self.forces[GRAVITY] = FORCES.GRAVITY
@@ -73,6 +75,11 @@ function LivingObject:takeHit(damage)
 	if self.health < 1 then
 		self:die()
 	end
+end
+
+function LivingObject:revive()
+	self.health = self.maxHealth
+	self.deaths = self.deaths + 1
 end
 
 function LivingObject:die()

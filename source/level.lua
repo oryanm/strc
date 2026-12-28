@@ -4,6 +4,9 @@ level = {}
 level.finish = 6150
 level.length = level.finish + 800
 
+-- the debug level: it goes on forever, nobody dies and the only enemies are those from the spawner
+level.endless = false
+
 -- a wave never runs out of enemies. it only ends once the turtle gets past `ends`
 -- delay: average seconds between enemies, crowd: most enemies alive at once
 -- first: who comes before the random ones, to show what's new
@@ -29,6 +32,9 @@ function level:startWave(number)
 end
 
 function level:update(dt)
+	self.started = self.started or game.turtle.forces[WALK] ~= nil
+	if self.endless then return end
+
 	local x = game.turtle.shape:center()
 
 	if x >= self.finish then
@@ -36,7 +42,6 @@ function level:update(dt)
 		return
 	end
 
-	self.started = self.started or game.turtle.forces[WALK] ~= nil
 	if not self.started then return end
 
 	self.waveTime = self.waveTime + dt
@@ -63,6 +68,7 @@ function level:draw()
 
 	love.graphics.setColor(1, 1, 1)
 	love.graphics.draw(pointer, 0, 200)
+	if self.endless then return end
 
 	-- a signpost where each wave ends
 	for i = 1, #self.waves - 1 do

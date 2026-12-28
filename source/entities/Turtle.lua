@@ -76,6 +76,8 @@ function Turtle:rebound(otherObject)
 end
 
 function Turtle:die()
+	if level.endless then return self:revive() end
+
 	LivingObject.die(self)
 	game:finish('lost')
 end

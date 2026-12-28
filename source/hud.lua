@@ -13,7 +13,7 @@ function hud:draw()
 	if game.state == 'title' then return end
 
 	if game.cat and game.turtle then
-		self:drawMap()
+		if level.endless then spawner:draw() else self:drawMap() end
 		self:drawWeapon()
 	end
 
@@ -30,7 +30,7 @@ function hud:draw()
 
 	if not level.started then
 		self:drawTitle('Get on the turtle', 1)
-	elseif level.waveTime < 2.5 then
+	elseif level.waveTime < 2.5 and not level.endless then
 		self:drawTitle('Wave ' .. level.wave, math.min(1, 2.5 - level.waveTime))
 	end
 

@@ -228,6 +228,8 @@ function Cat:strength()
 end
 
 function Cat:die()
+	if level.endless then return self:revive() end
+
 	LivingObject.die(self)
 	game:finish('lost')
 end

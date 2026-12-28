@@ -36,18 +36,19 @@ function Enemy.crowd()
 	return crowd
 end
 
-function Enemy.spawn(kind)
-	local x = camera._x + game:screenWidth() + 60
+-- x and altitude: only for the debug level
+function Enemy.spawn(kind, x, altitude)
+	x = x or camera._x + game:screenWidth() + 60
 	for i = 1, ENEMIES[kind].pack or 1 do
-		(ENEMIES[kind].class or Enemy):new(kind, x)
+		(ENEMIES[kind].class or Enemy):new(kind, x, altitude)
 		x = x + ENEMIES[kind].width * (0.7 + math.random())
 	end
 end
 
-function Enemy:initialize(kind, x)
+function Enemy:initialize(kind, x, altitude)
 	Enemy.sequence = Enemy.sequence + 1
 	self.kind = ENEMIES[kind]
-	self.altitude = self.kind.altitude and math.random(unpack(self.kind.altitude)) or 0
+	self.altitude = self.kind.altitude and (altitude or math.random(unpack(self.kind.altitude))) or 0
 	LivingObject.initialize(self, 'Enemy#' .. Enemy.sequence, game.collider:addRectangle(
 		x or camera._x + game:screenWidth() + 60,
 		game:groundLevel() - self.altitude - self.kind.height,

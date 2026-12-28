@@ -21,6 +21,9 @@ TANK_STATES =
 -- running into the shell hurts. the cat also needs time to come down from the turtle
 DIZZY_FROM_SHELL = 2.5
 
+-- what other enemies get when they're in the way of a charge
+TRAMPLE_DAMAGE = 50
+
 function Tank:initialize(kind, x)
 	Enemy.initialize(self, kind, x)
 	-- how many plates it has left. until they're gone most hits hardly do anything
@@ -39,6 +42,9 @@ function Tank:enter(state, time)
 		self.direction = DIRECTION.LEFT
 	elseif state == 'aim' then
 		self.direction = game.cat.shape:center() < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT
+	elseif state == 'charge' then
+		-- whoever this charge has already run over
+		self.trampled = {}
 	end
 	self.forces[WALK] = vector.new(self.direction * TANK_STATES[state].force, 0)
 end
@@ -52,12 +58,23 @@ function Tank:update(dt)
 		self:enter(TANK_STATES[self.state].next)
 	end
 
+	if self.state == 'charge' then self:trample() end
+
 	-- it holds still for the claws, but the cat can't reach it from its back
 	if self.state == 'dizzy' then
 		self.knockback = self:carriesCat() and 0.6 or 0
 	end
 
 	Enemy.update(self, dt)
+end
+
+function Tank:trample()
+	for _, enemy in ipairs(Enemy.all()) do
+		if enemy ~= self and not self.trampled[enemy] and self:touches(enemy) then
+			self.trampled[enemy] = true
+			enemy:takeHit(TRAMPLE_DAMAGE, 'trample')
+		end
+	end
 end
 
 -- it can't reach the cat on top of the turtle
@@ -92,11 +109,11 @@ function Tank:calculateBump(otherObject)
 	return Enemy.calculateBump(self, otherObject)
 end
 
--- landing on it always tears a plate off. the claws only get hold of one while it's dizzy
+-- a pounce or another tank always tears a plate off. the claws only get hold of one while it's dizzy
 function Tank:takeHit(damage, attackKind)
 	if self.armour > 0 then
 		self.clankTime = game.time
-		if attackKind == 'pounce' or (attackKind == 'claws' and self.state == 'dizzy') then
+		if attackKind == 'pounce' or attackKind == 'trample' or (attackKind == 'claws' and self.state == 'dizzy') then
 			self.armour = self.armour - 1
 		else
 			damage = damage * 0.1

@@ -102,7 +102,7 @@ keyboard.keys.d.released			= afterMoveRight
 keyboard.keys.f11.released		= toggleFullscreen
 
 function keyboard:press(key)
-	if menu:press(key) then return end
+	if menu:press(key) or spawner:press(key) then return end
 
 	local key = keyboard.keys[key]
 	if key == nil then return end

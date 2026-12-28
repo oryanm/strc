@@ -31,11 +31,15 @@ Get the turtle past the finish line.
 Reasons to jump off:
 
 * Rats come in packs and pile up against the shell, where the gun can't reach them. One swing of the claws gets everybody in reach.
-* Tanks stop the turtle. Bullets hardly scratch their armour. They charge at the cat when it's on foot, and get dizzy when they miss: jump over them, and then every hit of the claws tears a plate off. A pounce always does. Running into the shell makes them dizzy for longer, but it hurts the turtle.
+* Tanks stop the turtle. Bullets hardly scratch their armour. They charge at the cat when it's on foot, and get dizzy when they miss: jump over them, and then every hit of the claws tears a plate off. A pounce always does. Running into the shell makes them dizzy for longer, but it hurts the turtle. A charge also tramples any other enemy in its way.
 * Landing after jumping off is a pounce. It hurts everybody around and throws them away from the turtle.
 * Dead enemies sometimes drop a heart for the turtle or double damage for the cat, and tanks always do. They're gone after a few seconds, and only the cat can pick them up.
 
 Waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
+
+Debug level
+====
+Pick it from the main menu. It never ends, nobody comes by themselves, and the cat and the turtle get their health back instead of dying. The menu at the top adds enemies: number keys put them where the mouse is, clicking brings them in from the right, and 0 removes everybody. New kinds of enemies show up in it by themselves.
 
 Libraries
 ====

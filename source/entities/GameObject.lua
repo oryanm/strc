@@ -39,6 +39,13 @@ function GameObject:moveTo(x, y)
 	self:move(vector.new(x - cx, y - cy))
 end
 
+-- for objects the collider keeps apart
+function GameObject:touches(otherObject)
+	local left, top, right, bottom = self.shape:bbox()
+	local otherLeft, otherTop, otherRight, otherBottom = otherObject.shape:bbox()
+	return left < otherRight and right > otherLeft and top < otherBottom and bottom > otherTop
+end
+
 function GameObject:collide(otherObject)
 	local selfLeft, selfTop, selfRight, selfBottom = self.shape:bbox()
 	local otherLeft, otherTop, otherRight, otherBottom = otherObject.shape:bbox()
@@ -104,13 +111,21 @@ function GameObject:__tostring()
 end
 
 
+-- a lot more than the screen, for whoever walks in or out of it
+EARTH_WIDTH = 6000
+
 Earth = class('Earth', GameObject)
 
 function Earth:initialize(shape)
 	GameObject.initialize(self, 'Earth', shape or
-		-- goes on past both ends of the map, for whoever walks in or out of it
-		game.collider:addRectangle(-1000, game:groundLevel(), game:mapWidth() + 2000, 100))
+		game.collider:addRectangle(-EARTH_WIDTH / 2, game:groundLevel(), EARTH_WIDTH, 100))
 	game.collider:setPassive(self.shape)
+end
+
+-- stays below the turtle, so it never ends
+function Earth:update()
+	local _, y = self.shape:center()
+	self:moveTo(game.turtle.shape:center(), y)
 end
 
 function Earth:draw()

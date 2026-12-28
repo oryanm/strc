@@ -31,6 +31,7 @@ end
 
 -- the level shows behind the title, but nobody can play it yet
 function game:showTitle()
+	level.endless = false
 	self:start()
 	self.state = 'title'
 	menu:open()
@@ -52,8 +53,11 @@ function game:update(dt)
 	if not self:isRunning() then return end
 
 	-- move stuff around
-	for k,v in pairs(self.objects) do
-		v:update(dt)
+	-- one of them can remove another before its turn, or add something new
+	local objects = {}
+	for _, object in pairs(self.objects) do objects[#objects + 1] = object end
+	for _, object in ipairs(objects) do
+		if self.objects[object.name] == object then object:update(dt) end
 	end
 
 	level:update(dt)
@@ -131,7 +135,7 @@ end
 
 function game:setMapBounds()
 	-- must be >= to screen width
-	self.map.width = math.max(level.length, canvas.size.x)
+	self.map.width = math.max(level.endless and math.huge or level.length, canvas.size.x)
 	self.map.height = canvas.size.y
 end
 
