@@ -1,22 +1,52 @@
 level = {}
 
--- the turtle wins the level by getting its center past this point
-level.finish = 6150
-level.length = level.finish + 800
-
 -- the debug level: it goes on forever, nobody dies and the only enemies are those from the spawner
 level.endless = false
 
+-- finish: the turtle wins the level by getting its center past this point
 -- a wave never runs out of enemies. it only ends once the turtle gets past `ends`
 -- delay: average seconds between enemies, crowd: most enemies alive at once
 -- first: who comes before the random ones, to show what's new
-level.waves =
+-- sky and hills: the colors behind it, the hills from far to near
+level.all =
 {
-	{ ends = 1650, delay = 3.5, crowd = 5, first = { 'grunt', 'grunt', 'rat' }, enemies = { 'grunt', 'grunt', 'rat' } },
-	{ ends = 3150, delay = 3.6, crowd = 7, first = { 'tank' }, enemies = { 'grunt', 'grunt', 'runner', 'rat' } },
-	{ ends = 4650, delay = 3.0, crowd = 8, first = { 'pig', 'rat' }, enemies = { 'grunt', 'grunt', 'runner', 'pig', 'pig', 'rat' } },
-	{ ends = level.finish, delay = 2.4, crowd = 10, first = { 'rat', 'tank' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'rat', 'tank' } }
+	{
+		finish = 6150,
+		waves =
+		{
+			{ ends = 1650, delay = 3.5, crowd = 5, first = { 'grunt', 'grunt', 'rat' }, enemies = { 'grunt', 'grunt', 'rat' } },
+			{ ends = 3150, delay = 3.6, crowd = 7, first = { 'tank' }, enemies = { 'grunt', 'grunt', 'runner', 'rat' } },
+			{ ends = 4650, delay = 3.0, crowd = 8, first = { 'pig', 'rat' }, enemies = { 'grunt', 'grunt', 'runner', 'pig', 'pig', 'rat' } },
+			{ ends = 6150, delay = 2.4, crowd = 10, first = { 'rat', 'tank' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'rat', 'tank' } }
+		},
+		sky = { 0.56, 0.71, 0.75 },
+		hills = { { 0.42, 0.57, 0.60 }, { 0.33, 0.48, 0.47 } }
+	},
+	{
+		finish = 6150,
+		waves =
+		{
+			{ ends = 1650, delay = 3.5, crowd = 6, first = { 'clinger', 'grunt', 'clinger', 'clinger' }, enemies = { 'grunt', 'grunt', 'runner', 'clinger' } },
+			{ ends = 3150, delay = 3.4, crowd = 7, first = { 'shield', 'grunt', 'shield' }, enemies = { 'grunt', 'runner', 'rat', 'shield', 'clinger' } },
+			{ ends = 4650, delay = 3.0, crowd = 8, first = { 'pig', 'clinger', 'pig' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'shield', 'clinger' } },
+			{ ends = 6150, delay = 2.4, crowd = 10, first = { 'shield', 'tank' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'clinger', 'clinger', 'shield', 'tank' } }
+		},
+		sky = { 0.93, 0.70, 0.52 },
+		hills = { { 0.76, 0.50, 0.47 }, { 0.52, 0.36, 0.42 } }
+	}
 }
+
+function level:choose(number)
+	self.number = number
+	for key, value in pairs(self.all[number]) do self[key] = value end
+	self.length = self.finish + 800
+end
+
+level:choose(1)
+
+function level:isLast()
+	return self.number == #self.all
+end
 
 function level:start()
 	-- nothing attacks until the cat first rides the turtle

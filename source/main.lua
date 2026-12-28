@@ -22,6 +22,10 @@ require('entities.Turtle')
 require('entities.Cat')
 require('entities.Enemy')
 require('entities.Tank')
+require('entities.Pig')
+require('entities.ShieldCarrier')
+require('entities.Clinger')
+require('entities.Explosion')
 require('entities.Weapon')
 require('entities.MeleeWeapon')
 require('entities.Gun')
@@ -65,12 +69,17 @@ function love.update(dt)
 end
 
 function on_collide(dt, shape_a, shape_b)
+	-- an earlier collision might have ended the game
+	if not game:isRunning() then return end
+
 	-- collide the two objects with each other
 	shape_b.object:collide(shape_a.object)
 	shape_a.object:collide(shape_b.object)
 end
 
 function done_collide(dt, shape_a, shape_b)
+	if not game:isRunning() then return end
+
 	-- rebound the two objects from each other
 	shape_b.object:rebound(shape_a.object)
 	shape_a.object:rebound(shape_b.object)

@@ -32,6 +32,7 @@ end
 -- the level shows behind the title, but nobody can play it yet
 function game:showTitle()
 	level.endless = false
+	level:choose(1)
 	self:start()
 	self.state = 'title'
 	menu:open()
@@ -58,6 +59,8 @@ function game:update(dt)
 	for _, object in pairs(self.objects) do objects[#objects + 1] = object end
 	for _, object in ipairs(objects) do
 		if self.objects[object.name] == object then object:update(dt) end
+		-- the turtle might have just died
+		if not self:isRunning() then return end
 	end
 
 	level:update(dt)

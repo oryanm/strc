@@ -2,7 +2,7 @@
 -- number keys put them where the mouse is, clicking brings them in from the right like in a real wave
 spawner = {}
 spawner.top = 12
-spawner.itemWidth = 100
+spawner.itemWidth = 90
 spawner.itemHeight = 26
 
 -- every kind of enemy, so new ones show up here by themselves
@@ -77,7 +77,7 @@ function spawner:draw()
 			love.graphics.setColor(item.color)
 			love.graphics.rectangle('fill', x + width - 20, y + 7, 12, 12, 3)
 		end
-		hud:print(item.key .. '  ' .. item.label, x + 10, y + 5, width, 'left')
+		hud:print(item.key .. ' ' .. item.label, x + 8, y + 5, width, 'left')
 	end
 
 	hud:print(string.format('Keys: at the mouse. Click: from the right. Deaths: cat %d, turtle %d',

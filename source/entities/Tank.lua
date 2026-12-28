@@ -186,16 +186,6 @@ function Tank:drawBody(x, y, width, height)
 	end
 end
 
--- a big exclamation mark standing on x, y
-function Tank:drawWarning(x, y)
-	love.graphics.setColor(0, 0, 0, 0.6)
-	love.graphics.polygon('fill', x - 8, y - 36, x + 8, y - 36, x + 5, y - 10, x - 5, y - 10)
-	love.graphics.circle('fill', x, y - 3, 6)
-	love.graphics.setColor(1, 0.25, 0.15)
-	love.graphics.polygon('fill', x - 6, y - 34, x + 6, y - 34, x + 3, y - 12, x - 3, y - 12)
-	love.graphics.circle('fill', x, y - 3, 4)
-end
-
 function Tank:drawStars(x, y)
 	love.graphics.setColor(1, 0.90, 0.30)
 	for i = 0, 2 do

@@ -21,21 +21,25 @@ STRC runs on LÖVE 11.5. Unzip `love.app` from https://love2d.org into `.love/` 
 
 Rules
 ====
-Get the turtle past the finish line.
+Get the turtle past the finish line. There are two levels, and the second one brings new enemies.
 
 * The turtle only walks while the cat rides it.
 * Each wave is endless until the turtle passes the next signpost.
 * The turtle takes the damage while the cat rides. When the cat gets back on, the turtle pays to heal it.
 * The gun never runs out, it only has to reload. But the shell blocks shots at whoever is right in front of the turtle. A red sign on the mouse shows when it's in the way.
 
+Pigs are the gun's job: they carry a bomb, stop for a moment when they're close, and dive at the turtle. Shoot them before they hit it.
+
 Reasons to jump off:
 
 * Rats come in packs and pile up against the shell, where the gun can't reach them. One swing of the claws gets everybody in reach.
 * Tanks stop the turtle. Bullets hardly scratch their armour. They charge at the cat when it's on foot, and get dizzy when they miss: jump over them, and then a hit of the claws tears a plate off. That also clears their head, so it's one hit for every charge they miss. If they don't miss, they throw the cat back. A pounce always tears a plate off. Running into the shell makes them dizzy for longer, but it hurts the turtle. A charge also tramples any other enemy in its way.
+* Shield carriers stop every bullet and the claws too, as long as they face you. Jump over them and claw them from behind before they turn around, which takes them a second.
+* Clingers run to the shell and hold on to it, where the gun can't reach them. Each one drains the turtle and slows it down until the claws get it off.
 * Landing after jumping off is a pounce. It hurts everybody around and throws them away from the turtle.
 * Dead enemies sometimes drop a heart for the turtle or double damage for the cat, and tanks always do. They're gone after a few seconds, and only the cat can pick them up.
 
-Waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
+Levels and their waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
 
 Debug level
 ====

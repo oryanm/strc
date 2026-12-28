@@ -9,11 +9,20 @@ menu.top = 190
 menu.itemWidth = 220
 menu.itemHeight = 38
 
+local function restart()
+	game:reset()
+	-- it might have been picked from the pause menu
+	game:pause(false)
+end
+
 local function start(label)
+	return { label = label, pick = restart }
+end
+
+local function chooseLevel(label, number)
 	return { label = label, pick = function()
-		game:reset()
-		-- it might have been started from the pause menu
-		game:pause(false)
+		level:choose(number or level.number + 1)
+		restart()
 	end }
 end
 
@@ -25,7 +34,7 @@ local fullscreen =
 }
 local debugLevel = { label = 'Debug level', pick = function()
 	level.endless = true
-	game:reset()
+	restart()
 end }
 local mainMenu = { label = 'Main menu', pick = function()
 	game:stop()
@@ -34,19 +43,26 @@ local mainMenu = { label = 'Main menu', pick = function()
 end }
 local quit = { label = 'Quit', pick = function() game:quit() end }
 
+local function score()
+	return string.format('%d:%02d, %d enemies killed, turtle at %d%%',
+		math.floor(game.time / 60), math.floor(game.time % 60), game.kills,
+		math.ceil(100 * game.turtle.health / game.turtle.maxHealth))
+end
+
 local screens =
 {
-	title = { title = 'Super Turtle Riding Cat', items = { start('Start'), debugLevel, fullscreen, quit } },
+	title = { title = 'Super Turtle Riding Cat', items = { debugLevel, fullscreen, quit } },
 	paused = { title = 'Paused', items = { resume, start('Start over'), mainMenu, fullscreen, quit } },
-	won = { title = 'Level clear!', items = { start('Play again'), mainMenu, quit }, text = function()
-		return string.format('%d:%02d, %d enemies killed, turtle at %d%%',
-			math.floor(game.time / 60), math.floor(game.time % 60), game.kills,
-			math.ceil(100 * game.turtle.health / game.turtle.maxHealth))
-	end },
+	won = { title = 'Level clear!', items = { chooseLevel('Next level'), start('Play again'), mainMenu, quit }, text = score },
+	wonLast = { title = 'You made it!', items = { start('Play again'), mainMenu, quit }, text = score },
 	lost = { title = 'Game over', items = { start('Try again'), mainMenu, quit }, text = function()
 		return string.format('You reached wave %d of %d', level.wave, #level.waves)
 	end }
 }
+
+for number in ipairs(level.all) do
+	table.insert(screens.title.items, number, chooseLevel('Level ' .. number, number))
+end
 
 function menu:load()
 	self.font = love.graphics.newFont(20)
@@ -54,6 +70,7 @@ end
 
 function menu:screen()
 	if game.state == 'playing' then return game.paused and screens.paused or nil end
+	if game.state == 'won' and level:isLast() then return screens.wonLast end
 	return screens[game.state]
 end
 

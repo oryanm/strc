@@ -46,6 +46,12 @@ function GameObject:touches(otherObject)
 	return left < otherRight and right > otherLeft and top < otherBottom and bottom > otherTop
 end
 
+-- from a point to the nearest part of self
+function GameObject:distanceTo(x, y)
+	local left, top, right, bottom = self.shape:bbox()
+	return vector.new(x, y):dist(vector.new(math.clamp(x, left, right), math.clamp(y, top, bottom)))
+end
+
 function GameObject:collide(otherObject)
 	local selfLeft, selfTop, selfRight, selfBottom = self.shape:bbox()
 	local otherLeft, otherTop, otherRight, otherBottom = otherObject.shape:bbox()

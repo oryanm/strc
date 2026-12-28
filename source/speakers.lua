@@ -29,6 +29,10 @@ function speakers:deathSound()
 	return self:playSoundEffect('death.wav')
 end
 
+function speakers:explosionSound()
+	return self:playSoundEffect('death.wav', nil, 1, 0.5)
+end
+
 function speakers:hitSound()
 	return self:playSoundEffect('hit.wav')
 end

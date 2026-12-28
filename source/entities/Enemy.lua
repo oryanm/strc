@@ -10,13 +10,12 @@ ENEMIES =
 {
 	grunt = { width = 20, height = 20, health = 50, damage = 10, force = 1000, drop = 0.1, color = { 0.80, 0.27, 0.22 } },
 	runner = { width = 16, height = 26, health = 20, damage = 5, force = 2800, drop = 0.1, color = { 0.95, 0.62, 0.15 } },
-	pig = { width = 32, height = 22, health = 30, damage = 10, force = 1000, topSpeed = 130, altitude = { 30, 400 }, drop = 0.1, color = { 0.96, 0.62, 0.70 } },
+	pig = { width = 32, height = 22, health = 30, damage = 100, force = 1000, topSpeed = 130, altitude = { 30, 400 }, drop = 0.1, color = { 0.96, 0.62, 0.70 } },
 	rat = { width = 16, height = 10, health = 10, damage = 2, force = 2200, pack = 8, knockback = 0.3, drop = 0.03, color = { 0.86, 0.80, 0.90 } },
-	tank = { width = 58, height = 52, health = 150, damage = 12, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } }
+	tank = { width = 58, height = 52, health = 150, damage = 12, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } },
+	shield = { width = 26, height = 44, health = 100, damage = 10, force = 900, steady = 0.1, drop = 0.3, color = { 0.45, 0.35, 0.62 } },
+	clinger = { width = 18, height = 18, health = 40, damage = 3, force = 2400, drop = 0.1, color = { 0.25, 0.70, 0.62 } }
 }
-
--- how far from the turtle's center a flying enemy ends its dive
-DIVE_DISTANCE = 170
 
 Enemy = class('Enemy', LivingObject)
 Enemy.sequence = 0
@@ -60,18 +59,9 @@ function Enemy:initialize(kind, x, altitude)
 	self.knockback = self.kind.knockback
 	self.team = TEAMS.DARKSIDE
 	self.forces[WALK] = vector.new(self.direction * self.kind.force, 0)
-
-	if self.kind.altitude then
-		self.forces[GRAVITY] = nil
-		self.maxSpeed = vector.new(self.kind.topSpeed, MAX_SPEED.y)
-	end
 end
 
 function Enemy:update(dt)
-	if self.kind.altitude then
-		self.forces[FLY] = self:calculateFlyingForce()
-	end
-
 	LivingObject.update(self, dt)
 
 	-- it can't come back from here
@@ -79,18 +69,6 @@ function Enemy:update(dt)
 	if right < camera._x - 100 or top > game:mapHeight() then
 		self:destroy()
 	end
-end
-
--- a spring which holds the enemy at its altitude, and then on a slope down to the turtle.
--- the higher it flies the sooner it dives
-function Enemy:calculateFlyingForce()
-	local x, y = self.shape:center()
-	local turtleX, turtleY = game.turtle.shape:center()
-	local cruise = game:groundLevel() - self.altitude - self.kind.height / 2
-	local dive = turtleY - math.max(math.abs(x - turtleX) - DIVE_DISTANCE, 0)
-	local target = math.max(cruise, dive)
-
-	return vector.new(0, (target - y) * 30 - self.speed.y * 8)
 end
 
 function Enemy:collide(otherObject)
@@ -142,14 +120,6 @@ function Enemy:draw()
 	love.graphics.setColor(self.kind.color)
 	love.graphics.rectangle('fill', x1, y1, width, height, 4)
 
-	if self.kind.altitude then
-		-- snout and a flapping wing
-		love.graphics.rectangle('fill', x1 - 5, y1 + 9, 8, 8, 2)
-		love.graphics.setColor(1, 1, 1)
-		love.graphics.polygon('fill', x1 + 14, y1 + 8, x1 + 26, y1 + 8,
-			x1 + 28, y1 + 8 + 16 * math.sin(game.time * 18))
-	end
-
 	if self.kind.pack then
 		-- an ear and a tail
 		love.graphics.circle('fill', x1 + 9, y1, 4)
@@ -162,6 +132,16 @@ function Enemy:draw()
 	love.graphics.setColor(0.1, 0.1, 0.1)
 	love.graphics.rectangle('fill', x1 + 4, y1 + 5, 3, 4)
 	love.graphics.setColor(1, 1, 1)
+end
+
+-- a big exclamation mark standing on x, y
+function Enemy:drawWarning(x, y)
+	love.graphics.setColor(0, 0, 0, 0.6)
+	love.graphics.polygon('fill', x - 8, y - 36, x + 8, y - 36, x + 5, y - 10, x - 5, y - 10)
+	love.graphics.circle('fill', x, y - 3, 6)
+	love.graphics.setColor(1, 0.25, 0.15)
+	love.graphics.polygon('fill', x - 6, y - 34, x + 6, y - 34, x + 3, y - 12, x - 3, y - 12)
+	love.graphics.circle('fill', x, y - 3, 4)
 end
 
 -- whoever comes in a pack dies from a single hit

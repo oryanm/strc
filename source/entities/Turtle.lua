@@ -33,8 +33,18 @@ function Turtle:isBlocked()
 	return false
 end
 
+-- how many clingers hold on to the shell
+function Turtle:countClingers()
+	local count = 0
+	for _, object in pairs(game.objects) do
+		if instanceOf(Clinger, object) and object.latched then count = count + 1 end
+	end
+	return count
+end
+
 function Turtle:calculatePositionDelta(dt, acceleration)
 	local delta = LivingObject.calculatePositionDelta(self, dt, acceleration)
+	delta.x = delta.x / (1 + CLINGER_WEIGHT * self:countClingers())
 	if self:isBlocked() then
 		self.speed.x = math.min(self.speed.x, 0)
 		delta.x = math.min(delta.x, 0)

@@ -23,9 +23,7 @@ function hud:draw()
 	if game.state == 'playing' then
 		self:drawBlockedAim()
 		self:drawReload()
-		if game.cat.locked and game.turtle:isBlocked() then
-			self:print("A tank blocks the turtle. Jump off, dodge its charge and claw it while it's dizzy!", 0, 62, canvas.size.x, 'center')
-		end
+		self:print(self:hint(), 0, 62, canvas.size.x, 'center')
 	end
 
 	if not level.started then
@@ -35,6 +33,21 @@ function hud:draw()
 	end
 
 	love.graphics.setColor(1, 1, 1)
+end
+
+-- what to do about enemies the gun can't handle
+function hud:hint()
+	if not game.cat.locked then return '' end
+
+	if game.turtle:isBlocked() then
+		return "A tank blocks the turtle. Jump off, dodge its charge and claw it while it's dizzy!"
+	elseif game.turtle:countClingers() > 0 then
+		return 'Something clings to the shell. It slows the turtle down and drains it. Jump off and claw it!'
+	elseif ShieldCarrier.isAnyBlocking() then
+		return 'Bullets bounce off a shield. Jump over it and claw from behind!'
+	end
+
+	return ''
 end
 
 -- where the turtle is in the level and how many waves are ahead
@@ -57,7 +70,7 @@ function hud:drawMap()
 	love.graphics.setColor(0.35, 0.55, 0.05)
 	love.graphics.circle('fill', turtleX, y + height / 2, 5)
 
-	self:print(string.format('Wave %d of %d', level.wave, #level.waves), x, y + height + 6, self.mapWidth, 'center')
+	self:print(string.format('Level %d, wave %d of %d', level.number, level.wave, #level.waves), x, y + height + 6, self.mapWidth, 'center')
 end
 
 function hud:drawWeapon()
