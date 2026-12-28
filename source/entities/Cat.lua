@@ -36,6 +36,8 @@ function Cat:initialize(shape)
 	-- the speed at which something just threw the cat
 	self.thrown = nil
 	self.locked = false
+	-- the direction to get off the turtle once the cat lands on it
+	self.leaving = nil
 	-- jumping off the turtle ends with a pounce on whoever is below
 	self.pouncing = false
 	-- how much longer nothing can hurt the cat, and how much longer it hits twice as hard
@@ -46,6 +48,9 @@ end
 function Cat:update(dt)
 	self.safeTime = math.max(self.safeTime - dt, 0)
 	self.powerTime = math.max(self.powerTime - dt, 0)
+	if self.leaving and self.locked and self:canJump() then
+		if self.leaving == DIRECTION.RIGHT then self:moveRight() else self:moveLeft() end
+	end
 	if self.jumpWanted > 0 then self:tryToJump() end
 	self.jumpWanted = self.jumpWanted - dt
 	self:limitJump(dt)
@@ -107,6 +112,7 @@ function Cat:checkForLock()
 end
 
 function Cat:lock()
+	self.leaving = nil
 	self.pouncing = false
 	self.thrown = nil
 	self.weapon = self.weapons.long
@@ -344,8 +350,8 @@ end
 function Cat:run(direction, force)
 	if self.paralyzed then return end
 
-	if self.locked and self:canJump() then
-		self:unlock(direction)
+	if self.locked then
+		if self:canJump() then self:unlock(direction) else self.leaving = direction end
 	end
 
 	self.forces[force.key] = force
@@ -364,6 +370,7 @@ function Cat:unlock(direction)
 	self.weapon:safe()
 	self.weapon = self.weapons.melee
 	self.locked = false
+	self.leaving = nil
 	-- it might be just above the shell already, and then nothing else stops the turtle
 	self:stopRiding()
 	self.pouncing = true
@@ -399,10 +406,12 @@ function Cat:reload()
 end
 
 function Cat:afterMoveRight()
+	if self.leaving == DIRECTION.RIGHT then self.leaving = nil end
 	self.forces[MOVE_RIGHT] = nil
 end
 
 function Cat:afterMoveLeft()
+	if self.leaving == DIRECTION.LEFT then self.leaving = nil end
 	self.forces[MOVE_LEFT] = nil
 end
 

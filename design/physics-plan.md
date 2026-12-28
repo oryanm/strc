@@ -57,7 +57,7 @@ Running is good. Don't change it.
 - [x] **Limit the jump without ground.** A cat that slides off the shell can jump in mid-air for as long as it falls, because
   `jumpTime` only counts after a jump. Allow it for about 0.1 seconds. Check: it can jump 3 steps after it leaves the
   ground, and can't after 15.
-- [ ] **Keep the direction on the turtle.** Press right in the middle of a jump on the turtle and hold it: the cat never gets
+- [x] **Keep the direction on the turtle.** Press right in the middle of a jump on the turtle and hold it: the cat never gets
   off, because `Cat:run` only unlocks when `jumpTime` is 0. Check: it gets off when it lands. A cat that jumps *onto* the
   turtle while it holds a direction must still stay on.
 - [ ] **Brake in the air.** Let go in a jump and the cat drifts 139 px at full speed. Slow it down in the air, but less than
