@@ -31,7 +31,7 @@ Measured before the fixes with `./test.sh` and `./test.sh numbers`.
 | 2 | How often an enemy bites depends on how far it bounces | A shield carrier does 62 damage per second, a grunt 18 | `everybody bites the turtle` | [x] |
 | 3 | The side of a contact is guessed from the angle between two centers | Walking into a rat lifts the cat 10 px, as if it landed on it | `walking into a rat` | [x] |
 | 4 | A bump is a huge force that lasts one step | Everybody jumps 26 px in one step | `a bump never teleports` | [x] |
-| 5 | The claws end above the feet | They miss a rat when the cat is 2 px up | `claws reach a rat` | [ ] |
+| 5 | The claws end above the feet | They miss a rat when the cat is 2 px up | `claws reach a rat` | [x] |
 | 6 | Bullets are only checked where they are after each step | Some pass through a corner of an enemy | `no bullet passes`, `a bullet hits the nearest` | [ ] |
 
 ## Part 2: jumping and landing

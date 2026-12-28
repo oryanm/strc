@@ -2,7 +2,8 @@ MeleeWeapon = class("MeleeWeapon", Weapon)
 
 function MeleeWeapon:initialize(owner, shape)
 	Weapon.initialize(self, 'MeleeWeapon', owner, shape or
-		game.collider:addRectangle(0, 0, 50, 50))
+		-- as high as the cat, to reach a rat at its feet
+		game.collider:addRectangle(0, 0, 50, 67))
 	self.baseDamage = 50
 	self.attackKind = 'claws'
 
