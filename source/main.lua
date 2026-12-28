@@ -62,7 +62,7 @@ function love.update(dt)
 
 		game:update(DELTA)
 
-		camera:positionCamera(20, 50)
+		camera:positionCamera()
 
 		accumulator = accumulator - DELTA
 	end

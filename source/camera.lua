@@ -16,14 +16,14 @@ function camera:unset()
   love.graphics.pop()
 end
 
--- the camera is positioned xPercent of the screen's width behind turtle's center
--- so that it fallows turtle when he moves
-function camera:positionCamera(xPercent, yPercent)
+-- the camera is positioned 20% of the screen's width behind turtle's center
+-- so that it follows turtle when he moves
+function camera:positionCamera()
 	if game.turtle then
 		local turtleXCenter,turtleYCenter = game.turtle.shape:center()
 		self:setPosition(
-			math.floor(turtleXCenter - ((xPercent * game:screenWidth())/100)),
-			math.floor(turtleYCenter - ((yPercent * game:screenHeight())/100)))
+			math.floor(turtleXCenter - 0.2 * game:screenWidth()),
+			math.floor(turtleYCenter - 0.5 * game:screenHeight()))
 	end
 end
 

@@ -15,7 +15,7 @@ mouse.getPosition = function() return world.aim end
 function world.step(count)
 	for _ = 1, count or 1 do
 		game:update(DELTA)
-		camera:positionCamera(20, 50)
+		camera:positionCamera()
 	end
 end
 

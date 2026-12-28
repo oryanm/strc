@@ -24,6 +24,8 @@ function game:start()
 	self.earth = Earth:new()
 	self.turtle = Turtle:new()
 	self.cat = Cat:new()
+	-- the cat can't leave the screen, so this can't wait for the first step
+	camera:positionCamera()
 
 	level:start()
 	self.state = 'playing'

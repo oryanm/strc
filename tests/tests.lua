@@ -220,6 +220,53 @@ test('nobody walks into the shell', function()
 	end
 end)
 
+test('the cat stays on the screen', function()
+	for _, side in ipairs({ DIRECTION.LEFT, DIRECTION.RIGHT }) do
+		local cat = world.walk(300)
+		-- far enough for the camera to leave the start of the level
+		game.turtle:moveTo(1000, select(2, game.turtle.shape:center()))
+		step()
+		cat:moveTo(1000 + side * 150, game:groundLevel() - 34)
+		cat[side == DIRECTION.LEFT and 'moveLeft' or 'moveRight'](cat)
+		step(180)
+		cat:afterMoveLeft()
+		cat:afterMoveRight()
+		step(30)
+		-- the camera follows the turtle, not the cat
+		game.turtle:moveTo(1000 - side * 30, select(2, game.turtle.shape:center()))
+		step(300)
+		local left, _, right = cat.shape:bbox()
+		local outside = math.max(camera._x - left, right - camera._x - game:screenWidth())
+		check(outside < 1, 'the cat is %.0f px outside', outside)
+	end
+end)
+
+test('a restart doesn\'t drag the cat to where the camera was', function()
+	world.ride()
+	game.turtle:moveTo(3000, select(2, game.turtle.shape:center()))
+	step(10)
+	game:reset()
+	local before = x(game.cat)
+	step(10)
+	check(math.abs(x(game.cat) - before) < 1, 'the cat moved %.0f px', x(game.cat) - before)
+end)
+
+test('the turtle stops when the cat gets off right after a landing', function()
+	for wait = 0, 8 do
+		local cat = world.ride()
+		cat:jump()
+		step(5)
+		check(world.stepsUntil(60, function() return cat.jumpTime == 0 end), 'the cat never landed')
+		step(wait)
+		cat:moveRight()
+		step(60)
+		local before = x(game.turtle)
+		step(60)
+		check(not cat.locked, 'the cat is still on the turtle')
+		check(x(game.turtle) - before < 1, '%d steps after landing: the turtle walked %.0f px alone', wait, x(game.turtle) - before)
+	end
+end)
+
 test('a charging tank throws the cat and hurts it once', function()
 	local cat = world.walk(400)
 	local tank = world.enemy('tank', x(cat) + 150)

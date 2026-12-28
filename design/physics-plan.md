@@ -33,6 +33,20 @@ Measured before the fixes with `./test.sh` and `./test.sh numbers`.
 | 4 | A bump is a huge force that lasts one step | Everybody jumps 26 px in one step | `a bump never teleports` | [x] |
 | 5 | The claws end above the feet | They miss a rat when the cat is 2 px up | `claws reach a rat` | [x] |
 | 6 | Bullets are only checked where they are after each step | Four of ten shots at a corner of a rat pass through it. Shots at its middle always hit | `no bullet passes`, `a bullet hits the nearest` | [x] |
+| 7 | A cat that stands at the edge of the screen is moved out of it | It drifts away 1 px a step until it falls off the world | `the cat stays on the screen` | [x] |
+| 8 | The turtle stops when the shell and the cat stop touching, which already happened if the cat gets off while it bounces after a landing | The turtle walks away alone | `the turtle stops when the cat gets off` | [x] |
+
+How contacts work now:
+
+* `on_collide` in `main.lua` runs in every step while two shapes touch. `collide` only keeps them apart, with the shortest
+  way out that HardonCollider passes along.
+* `game:strikeContacts` runs when all of them are settled. `strike` decides whether to hit, `suffer` takes the hit, and
+  `bump` throws whoever was hit. Don't change somebody's speed in `collide`: contacts come in any order, and the ground
+  would undo it.
+* `bite` in `ENEMIES` is the time between two bites. That and `damage` are all there is to balance.
+* Bullets don't use the collider. They look along their whole step for the nearest enemy.
+* Still open: the claws throw a tank 38 px instead of 74, and a shield carrier 18 px instead of 37, because they now push
+  once and not in every step of the swing. Raise `steady` if that feels too weak.
 
 ## Part 2: jumping and landing
 

@@ -72,15 +72,14 @@ end
 -- bound the cat in the screen (horizontally)
 -- vertically the cat will be bounded by earth and gravity
 function Cat:boundToScreen(positionDelta)
-	local x1, y1, x2, y2 = self.shape:bbox()
+	local x1, _, x2 = self.shape:bbox()
+	-- the camera might have left the cat behind, so this can also move it back in
+	local x = math.clamp(positionDelta.x, camera._x - x1, camera._x + game:screenWidth() - x2)
 
-	-- if out of bounds
-	if ((x1 + positionDelta.x) < camera._x) or
-		((x2 + positionDelta.x) > (camera._x + game:screenWidth())) then
+	if x ~= positionDelta.x then
+		positionDelta.x = x
 		-- reverse and reduce speed
 		self.speed.x = -RESTITUTION*self.speed.x
-		-- bump cat back against the screen
-		positionDelta.x = self.speed.x > 0 and 1 or -1
 	end
 
 	return positionDelta
@@ -225,11 +224,12 @@ end
 function Cat:rebound(otherObject)
 	LivingObject.rebound(self, otherObject)
 
-	if otherObject == game.turtle and not self.locked then
-		-- stop walking
-		game.turtle.forces[WALK] = nil
-		self.forces[RIDE] = nil
-	end
+	if otherObject == game.turtle and not self.locked then self:stopRiding() end
+end
+
+function Cat:stopRiding()
+	game.turtle.forces[WALK] = nil
+	self.forces[RIDE] = nil
 end
 
 function Cat:takeHit(damage)
@@ -355,6 +355,8 @@ function Cat:unlock(direction)
 	self.weapon:safe()
 	self.weapon = self.weapons.melee
 	self.locked = false
+	-- it might be just above the shell already, and then nothing else stops the turtle
+	self:stopRiding()
 	self.pouncing = true
 end
 
