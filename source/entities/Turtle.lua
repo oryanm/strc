@@ -11,8 +11,8 @@ function Turtle:initialize(shape)
 end
 
 function Turtle:draw()
-	local x1,y1, x2,y2 = self.shape:bbox()
-	love.graphics.draw(turtlei, math.floor(x1), math.floor(y1))
+	local left, _, _, bottom = self.shape:bbox()
+	turtleBody.draw(left, bottom, left, game.time)
 end
 
 function Turtle:heal(amount)

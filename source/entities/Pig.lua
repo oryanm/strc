@@ -1,4 +1,4 @@
--- flies up to the turtle, stops for a moment, and dives at it with a bomb
+-- flies up to the turtle, stops for a moment, and dives at it to explode
 Pig = class('Pig', Enemy)
 ENEMIES.pig.class = Pig
 
@@ -100,12 +100,6 @@ function Pig:draw()
 		love.graphics.scale(self.course.x > 0 and -1 or 1, 1)
 		love.graphics.rotate(-math.atan2(self.course.y, math.abs(self.course.x)))
 	end
-
-	-- the bomb, with a burning fuse
-	love.graphics.setColor(0.13, 0.13, 0.15)
-	love.graphics.circle('fill', 2, height / 2 + 3, 8)
-	love.graphics.setColor(1, 0.75, 0.20)
-	love.graphics.circle('fill', 11, height / 2 + 1, 2 + 1.5 * math.abs(math.sin(game.time * 25)))
 
 	-- it blinks red while it aims
 	if self.state == 'aim' and self.aimTime * 10 % 1 > 0.5 then

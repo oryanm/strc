@@ -28,7 +28,7 @@ Get the turtle past the finish line. There are two levels, and the second one br
 * The turtle takes the damage while the cat rides. When the cat gets back on, the turtle pays to heal it.
 * The gun never runs out, it only has to reload. But the shell blocks shots at whoever is right in front of the turtle. A red sign on the mouse shows when it's in the way.
 
-Pigs are the gun's job: they carry a bomb, stop for a moment when they're close, and dive at the turtle. Shoot them before they hit it.
+Pigs are the gun's job: they stop for a moment when they're close, dive at the turtle and explode. Shoot them before they hit it.
 
 Reasons to jump off:
 
