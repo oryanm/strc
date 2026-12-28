@@ -37,6 +37,8 @@ function Tank:enter(state, time)
 	self.stateTime = time or TANK_STATES[state].time or 0
 	self.damage = TANK_STATES[state].damage
 	self.knockback = TANK_STATES[state].knockback
+	-- whatever it does next doesn't have to wait for its last bite
+	self.nextBite = 0
 
 	if state == 'walk' then
 		self.direction = DIRECTION.LEFT
@@ -88,27 +90,24 @@ function Tank:carriesCat()
 	return x2 > left and x1 < right and feet < top + 15
 end
 
-function Tank:collide(otherObject)
-	Enemy.collide(self, otherObject)
-	if self.state ~= 'charge' then return end
+function Tank:strike(otherObject)
+	local charging = self.state == 'charge'
+	Enemy.strike(self, otherObject)
+	-- that might have killed any of them
+	if not charging or self.dead then return end
 
 	if otherObject == game.cat then
-		game.cat:takeHit(self.damage)
-		-- that might have killed it
-		if game.cat then game.cat:throw(self.direction) end
+		game.cat:throw(self.direction)
 		-- it only gets dizzy when it misses
 		self:enter('proud')
 	elseif otherObject == game.turtle then
-		game.turtle:takeHit(self.damage)
-		-- the turtle might have just died
-		if not self.dead then self:enter('dizzy', DIZZY_FROM_SHELL) end
+		self:enter('dizzy', DIZZY_FROM_SHELL)
 	end
 end
 
 -- the cat is too light to push it, except with its claws
-function Tank:calculateBump(otherObject)
-	if otherObject == game.cat then return vector.new() end
-	return Enemy.calculateBump(self, otherObject)
+function Tank:bump(attacker)
+	if attacker ~= game.cat then Enemy.bump(self, attacker) end
 end
 
 -- a pounce or another tank always tears a plate off. the claws only get hold of one while it's dizzy

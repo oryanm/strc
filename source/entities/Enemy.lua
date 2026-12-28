@@ -4,17 +4,18 @@
 -- pack: how many come at once
 -- blocks: the turtle can't walk past it
 -- steady: how much of a bump it feels, knockback: how much of a bump it gives
+-- bite: seconds from one bite to the next while it touches somebody
 -- drop: the chance that it leaves something behind
 -- class: for enemies that do more than walk or fly at the turtle
 ENEMIES =
 {
-	grunt = { width = 20, height = 20, health = 50, damage = 10, force = 1000, drop = 0.1, color = { 0.80, 0.27, 0.22 } },
-	runner = { width = 16, height = 26, health = 20, damage = 5, force = 2800, drop = 0.1, color = { 0.95, 0.62, 0.15 } },
+	grunt = { width = 20, height = 20, health = 50, damage = 10, bite = 0.55, force = 1000, drop = 0.1, color = { 0.80, 0.27, 0.22 } },
+	runner = { width = 16, height = 26, health = 20, damage = 5, bite = 0.26, force = 2800, drop = 0.1, color = { 0.95, 0.62, 0.15 } },
 	pig = { width = 32, height = 22, health = 30, damage = 100, force = 1000, topSpeed = 130, altitude = { 30, 400 }, drop = 0.1, color = { 0.96, 0.62, 0.70 } },
-	rat = { width = 16, height = 10, health = 10, damage = 2, force = 2200, pack = 8, knockback = 0.3, drop = 0.03, color = { 0.86, 0.80, 0.90 } },
-	tank = { width = 58, height = 52, health = 150, damage = 12, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } },
-	shield = { width = 26, height = 44, health = 100, damage = 10, force = 900, steady = 0.1, drop = 0.3, color = { 0.45, 0.35, 0.62 } },
-	clinger = { width = 18, height = 18, health = 40, damage = 3, force = 2400, drop = 0.1, color = { 0.25, 0.70, 0.62 } }
+	rat = { width = 16, height = 10, health = 10, damage = 2, bite = 0.33, force = 2200, pack = 8, knockback = 0.3, drop = 0.03, color = { 0.86, 0.80, 0.90 } },
+	tank = { width = 58, height = 52, health = 150, damage = 12, bite = 0.74, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } },
+	shield = { width = 26, height = 44, health = 100, damage = 10, bite = 0.55, force = 900, steady = 0.1, drop = 0.3, color = { 0.45, 0.35, 0.62 } },
+	clinger = { width = 18, height = 18, health = 40, damage = 3, bite = 0.5, force = 2400, drop = 0.1, color = { 0.25, 0.70, 0.62 } }
 }
 
 Enemy = class('Enemy', LivingObject)
@@ -57,6 +58,7 @@ function Enemy:initialize(kind, x, altitude)
 	self:setHealth(self.kind.health)
 	self.damage = self.kind.damage
 	self.knockback = self.kind.knockback
+	self.nextBite = 0
 	self.team = TEAMS.DARKSIDE
 	self.forces[WALK] = vector.new(self.direction * self.kind.force, 0)
 end
@@ -71,34 +73,27 @@ function Enemy:update(dt)
 	end
 end
 
-function Enemy:collide(otherObject)
-	LivingObject.collide(self, otherObject)
-	local f
-
-	if otherObject == game.earth then
-		-- add earth force to counter gravity
-		f = FORCES.EARTH
-	elseif self:isHostileTo(otherObject) then
-		f = self:calculateBump(otherObject)
-	end
-
-	-- apply otherObject's force on self
-	self.forces[otherObject.name] = f
-end
-
-function Enemy:rebound(otherObject)
-	self.forces[otherObject.name] = nil
-	if self:isHostileTo(otherObject) and not self.dead then
-		if otherObject.struck then
-			if otherObject.struck[self] then return end
-			otherObject.struck[self] = true
-		end
-		self:takeHit(otherObject.damage, otherObject.attackKind)
+function Enemy:collide(otherObject, push)
+	-- the cat is too light to stop anybody
+	if otherObject == game.earth or otherObject == game.turtle then
+		LivingObject.collide(self, otherObject, push)
 	end
 end
 
-function Enemy:calculateBump(otherObject)
-	return LivingObject.calculateBump(self, otherObject) * (self.kind.steady or 1)
+-- one bite, and then it takes a moment until the next one
+function Enemy:strike(otherObject)
+	-- it can touch the claws and bullets too, but not bite them
+	if not instanceOf(LivingObject, otherObject) or not self:isHostileTo(otherObject) then return end
+	if game.time < self.nextBite then return end
+
+	self.nextBite = game.time + self.kind.bite
+	otherObject:suffer(self)
+end
+
+function Enemy:bump(attacker)
+	local before = self.speed
+	LivingObject.bump(self, attacker)
+	self.speed = before + (self.speed - before) * (self.kind.steady or 1)
 end
 
 function Enemy:die()

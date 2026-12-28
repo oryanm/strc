@@ -54,57 +54,15 @@ function GameObject:distanceTo(x, y)
 	return vector.new(x, y):dist(vector.new(math.clamp(x, left, right), math.clamp(y, top, bottom)))
 end
 
-function GameObject:collide(otherObject)
-	local selfLeft, selfTop, selfRight, selfBottom = self.shape:bbox()
-	local otherLeft, otherTop, otherRight, otherBottom = otherObject.shape:bbox()
-
-	local angle = math.angleBetweenObjects(otherObject, self)
-	local center = vector.new(otherObject.shape:center())
-	local topRight = math.angle(center, vector.new(otherRight, otherTop))
-	local topLeft = math.angle(center, vector.new(otherLeft, otherTop))
-	local bottmRight = math.angle(center, vector.new(otherRight, otherBottom))
-	local bottomLeft = math.angle(center, vector.new(otherLeft, otherBottom))
-
-	local result
-	-- how much of the speed is left after the collision
-	local bounce = vector.new(SURFACE_FRICTION, -RESTITUTION)
-
-	-- todo: handel Points better
-	if instanceOf(Projectile, otherObject) then
-		return "DOWN"
-	end
-
-
-	if angle > topRight or angle < topLeft then
-		result="UP"
-		local overlap = math.floor(selfBottom - otherTop)
-		-- if the overlap is big enough (moving cat when the overlap is too small will cause stuttering)
-		if overlap > 1 then
-			-- move cat back
-			local centerX, centerY = self.shape:center()
-			self:moveTo(centerX, centerY - overlap)
-		end
-
-		self.forces[otherObject.name] = FORCES.EARTH
-	elseif angle < topRight and angle > bottmRight then
-		result="RIGHT"
-		-- hitting a side doesn't stop a jump or a fall
-		bounce = vector.new(-RESTITUTION, 1)
-		self.forces[otherObject.name] = FORCES.MOVE_RIGHT + vector.new(20000,0)
-	elseif angle > topLeft and angle < bottomLeft then
-		result="LEFT"
-		bounce = vector.new(-RESTITUTION, 1)
-		self.forces[otherObject.name] = FORCES.MOVE_LEFT + vector.new(-20000,0)
-	else
-		result="DOWN"
-	end
-
-	-- apply collision affect on speed
-	self.speed = self.speed:permul(bounce)
-
-	return result
+-- self touches otherObject. push: the shortest way for self out of it
+function GameObject:collide(otherObject, push)
 end
 
+-- hurt otherObject, which self touches
+function GameObject:strike(otherObject)
+end
+
+-- self doesn't touch otherObject anymore
 function GameObject:rebound(otherObject)
 end
 

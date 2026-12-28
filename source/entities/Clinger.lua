@@ -24,24 +24,26 @@ function Clinger:update(dt)
 	end
 end
 
-function Clinger:collide(otherObject)
+function Clinger:collide(otherObject, push)
 	-- nothing moves it once it holds on
 	if self.latched then return end
 
 	if otherObject == game.turtle then
 		self:latch()
 	else
-		Enemy.collide(self, otherObject)
+		Enemy.collide(self, otherObject, push)
 	end
+end
+
+-- it's busy once it holds on, so it doesn't bite anybody
+function Clinger:strike(otherObject)
+	if not self.latched then Enemy.strike(self, otherObject) end
 end
 
 function Clinger:latch()
 	self.latched = true
 	self.side = self.shape:center() < game.turtle.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT
 	self.drainTime = DRAIN_TIME
-	-- it's busy, so it doesn't hurt the cat
-	self.damage = 0
-	self.knockback = 0
 end
 
 function Clinger:cling(dt)

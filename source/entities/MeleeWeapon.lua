@@ -10,7 +10,7 @@ function MeleeWeapon:initialize(owner, shape)
 	self:followOwner()
 	game.collider:setGhost(self.shape)
 	self.ready = true
-	-- whoever this swing has already hit. bumping into it again doesn't count
+	-- whoever this swing has already hit
 	self.struck = {}
 end
 
@@ -37,6 +37,12 @@ function MeleeWeapon:attack()
 
 		speakers:playSoundEffect('mel.wav')
 	end
+end
+
+function MeleeWeapon:strike(otherObject)
+	if not self:isHostileTo(otherObject) or self.struck[otherObject] then return end
+	self.struck[otherObject] = true
+	otherObject:suffer(self)
 end
 
 function MeleeWeapon:draw()

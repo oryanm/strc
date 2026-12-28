@@ -27,8 +27,9 @@ DISMOUNT_FORCE = -15000
 RUNNING_FORCE = 6000
 WALKING_FORCE = 1000
 GRAVITY_FORCE = 4000
-BUMP_FORCE = 150000
-BUMP_LIFT = -15000
+
+-- faster than anybody can move, so only somebody steady or a weak hit makes a difference sideways
+BUMP_SPEED = vector.new(2500, -400)
 
 AUDIO_RESOURCES_PATH = '/resources/audio/'
 IMAGE_RESOURCES_PATH = '/resources/images/'

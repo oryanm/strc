@@ -158,7 +158,9 @@ function Cat:touchShell()
 	-- all of its feet have to fit on top
 	local top, rim = turtleBody.top - 10, turtleBody.rim
 
-	if distance <= top then return LivingObject.collide(self, game.turtle) end
+	if distance <= top then
+		return LivingObject.collide(self, game.turtle, vector.new(0, height - turtleBody.height))
+	end
 
 	-- the side of the shell for the middle of the cat: from the edge of the top to where it stands next to the turtle
 	local bottom = turtleBody.halfWidth + (right - left) / 2
@@ -182,21 +184,19 @@ function Cat:touchShell()
 	end
 end
 
-function Cat:collide(otherObject)
+function Cat:collide(otherObject, push)
 	local side
 	if otherObject == game.turtle then
 		-- the shell stops a thrown cat, so it doesn't end up on top
 		if self.thrown then self.thrown, self.speed.x = nil, 0 end
 		side = self:touchShell()
 	else
-		side = LivingObject.collide(self, otherObject)
+		side = LivingObject.collide(self, otherObject, push)
 	end
 
 	if side == "UP" then
 		-- reset jumping
 		self.jumpTime = 0
-
-		if otherObject == game.earth and self.pouncing then self:pounce() end
 
 		if otherObject == game.turtle then
 			-- start walking
@@ -206,22 +206,29 @@ function Cat:collide(otherObject)
 	end
 
 	if self:isHostileTo(otherObject) then
-		if self.pouncing then self:pounce() end
-		-- bump back, unless the turtle holds the cat in place
-		self.forces[otherObject.name] = not self.locked and self.safeTime == 0 and self:calculateBump(otherObject) or nil
+		-- nobody carries the cat
+		self.forces[otherObject.name] = nil
 	end
 end
 
+-- it's too soft to hurt anybody without its claws, but whoever it runs into gets out of its way
+function Cat:strike(otherObject)
+	if self.pouncing and otherObject ~= game.turtle then self:pounce() end
+	if self:isHostileTo(otherObject) then otherObject:suffer(self) end
+end
+
+function Cat:bump(attacker)
+	-- the turtle holds the cat in place
+	if not self.locked and not self.pouncing and self.safeTime == 0 then LivingObject.bump(self, attacker) end
+end
+
 function Cat:rebound(otherObject)
-	-- remove otherObject's force on self
-	self.forces[otherObject.name] = nil
+	LivingObject.rebound(self, otherObject)
 
 	if otherObject == game.turtle and not self.locked then
 		-- stop walking
 		game.turtle.forces[WALK] = nil
 		self.forces[RIDE] = nil
-	elseif self:isHostileTo(otherObject) and not otherObject.dead then
-		self:takeHit(otherObject.damage)
 	end
 end
 

@@ -29,6 +29,3 @@ end
 
 function Weapon:reload()
 end
-
-function Weapon:collide(otherObject)
-end

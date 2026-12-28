@@ -62,14 +62,16 @@ function Pig:calculateFlyingForce()
 	return vector.new(0, (cruise - y) * 30 - self.speed.y * 8)
 end
 
-function Pig:collide(otherObject)
-	if self.dead then return end
-
+function Pig:collide(otherObject, push)
 	if otherObject == game.turtle or otherObject == game.cat or otherObject == game.earth then
 		self:explode()
 	else
-		Enemy.collide(self, otherObject)
+		Enemy.collide(self, otherObject, push)
 	end
+end
+
+-- it doesn't bite, it explodes
+function Pig:strike()
 end
 
 function Pig:explode()

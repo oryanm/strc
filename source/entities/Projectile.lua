@@ -48,7 +48,10 @@ function Projectile:draw()
 	love.graphics.setColor(1, 1, 1)
 end
 
-function Projectile:rebound(otherObject)
+function Projectile:strike(otherObject)
+	if not self:isHostileTo(otherObject) then return end
+	self.dead = true
+	otherObject:suffer(self)
 	self:destroy()
 end
 

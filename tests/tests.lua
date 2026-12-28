@@ -169,6 +169,21 @@ test('a bump never teleports anybody', function()
 	check(furthest < 10, 'moved %.1f px in one step', furthest)
 end)
 
+test('running into an enemy does not lift it higher and higher', function()
+	for _, kind in ipairs({ 'grunt', 'rat', 'runner' }) do
+		local cat = world.walk(300)
+		local enemy = world.enemy(kind, x(cat) + 60)
+		local highest = 0
+		enemy.health = 1000
+		cat:moveRight()
+		for _ = 1, 40 do
+			step()
+			highest = math.max(highest, heightOf(enemy))
+		end
+		check(highest < 30, 'the %s went %.0f px up', kind, highest)
+	end
+end)
+
 test('walking into a rat is not landing on it', function()
 	local cat = world.walk(300)
 	world.dummy('rat', x(cat) + 60)

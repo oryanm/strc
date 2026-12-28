@@ -83,11 +83,17 @@ function Turtle:drawHealth()
 	self:drawHealthBar(x1, y2 + 9, x2 - x1)
 end
 
-function Turtle:collide(otherObject)
+function Turtle:collide(otherObject, push)
 	-- turtle is a mostly passive and only collides with the earth
 	if otherObject == game.earth then
-		LivingObject.collide(self, otherObject)
+		LivingObject.collide(self, otherObject, push)
 	end
+end
+
+-- nothing moves the turtle. whoever bites it gets scratched and bounces off
+function Turtle:suffer(attacker)
+	self:takeHit(attacker.damage)
+	if not self.dead then attacker:suffer(self) end
 end
 
 -- how far along the path a bullet hits the shell: 0 is the start, 1 is the end. nil if it doesn't
@@ -116,14 +122,6 @@ function Turtle:findHit(start, path)
 	end
 
 	if enter <= leave then return enter end
-end
-
-function Turtle:rebound(otherObject)
-	self.forces[otherObject.name] = nil
-
-	if self:isHostileTo(otherObject) and not otherObject.dead then
-		self:takeHit(otherObject.damage)
-	end
 end
 
 function Turtle:die()

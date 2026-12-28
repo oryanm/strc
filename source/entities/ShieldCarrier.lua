@@ -36,12 +36,12 @@ function ShieldCarrier:threatSide()
 	return threat < x and DIRECTION.LEFT or DIRECTION.RIGHT
 end
 
-function ShieldCarrier:rebound(otherObject)
-	if self:isHostileTo(otherObject) and self:isShieldedFrom(otherObject) then
-		self.forces[otherObject.name] = nil
+function ShieldCarrier:suffer(attacker)
+	if self:isShieldedFrom(attacker) then
+		self:bump(attacker)
 		self.blockTime = game.time
 	else
-		Enemy.rebound(self, otherObject)
+		Enemy.suffer(self, attacker)
 	end
 end
 

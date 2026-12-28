@@ -68,19 +68,22 @@ function love.update(dt)
 	end
 end
 
-function on_collide(dt, shape_a, shape_b)
-	-- an earlier collision might have ended the game
-	if not game:isRunning() then return end
+-- called in every step while the two touch. x, y is the shortest way for a out of b
+function on_collide(dt, shape_a, shape_b, x, y)
+	local a, b = shape_a.object, shape_b.object
 
-	-- collide the two objects with each other
-	shape_b.object:collide(shape_a.object)
-	shape_a.object:collide(shape_b.object)
+	-- an earlier collision might have ended the game or killed one of them
+	if not game:isRunning() or a.dead or b.dead then return end
+
+	b:collide(a, vector.new(-x, -y))
+	a:collide(b, vector.new(x, y))
+	game.contacts[#game.contacts + 1] = { a, b }
 end
 
 function done_collide(dt, shape_a, shape_b)
 	if not game:isRunning() then return end
 
-	-- rebound the two objects from each other
+	-- they don't touch anymore
 	shape_b.object:rebound(shape_a.object)
 	shape_a.object:rebound(shape_b.object)
 end

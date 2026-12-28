@@ -49,7 +49,9 @@ function game:update(dt)
 	-- update timers in the game, wherever they are
 	self.timer.update(dt)
 	-- check for collisions
+	self.contacts = {}
 	self.collider:update(dt)
+	self:strikeContacts()
 	-- the cat or the turtle might have just died
 	if not self:isRunning() then return end
 
@@ -64,6 +66,16 @@ function game:update(dt)
 	end
 
 	level:update(dt)
+end
+
+-- let whoever touches each other hit each other. the collider calls in any order, so this waits until it's done.
+-- otherwise the ground could stop somebody who was just thrown
+function game:strikeContacts()
+	for _, contact in ipairs(self.contacts) do
+		local a, b = unpack(contact)
+		if self:isRunning() and not (a.dead or b.dead) then b:strike(a) end
+		if self:isRunning() and not (a.dead or b.dead) then a:strike(b) end
+	end
 end
 
 -- in the order they're drawn. the names keep it the same in every frame
