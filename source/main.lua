@@ -91,10 +91,11 @@ function love.draw()
 	camera:set()
 
 	level:draw()
-	for _, object in pairs(game.objects) do
+	local objects = game:objectsByLayer()
+	for _, object in ipairs(objects) do
 		object:draw()
 	end
-	for _, object in pairs(game.objects) do
+	for _, object in ipairs(objects) do
 		object:drawHealth()
 	end
 	debugInfo:draw()

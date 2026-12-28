@@ -13,6 +13,8 @@ function GameObject:initialize(name, shape)
 	self.speed = vector.new()
 	self.maxSpeed = MAX_SPEED
 	self.team = TEAMS.NEUTRAL
+	-- higher ones are drawn in front of lower ones: earth, turtle, everybody else, explosions
+	self.layer = 2
 end
 
 function GameObject:update(dt)
@@ -126,6 +128,7 @@ function Earth:initialize(shape)
 	GameObject.initialize(self, 'Earth', shape or
 		game.collider:addRectangle(-EARTH_WIDTH / 2, game:groundLevel(), EARTH_WIDTH, 100))
 	game.collider:setPassive(self.shape)
+	self.layer = 0
 end
 
 -- stays below the turtle, so it never ends

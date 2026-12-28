@@ -8,6 +8,7 @@ function Turtle:initialize(shape)
 	self:setHealth(1000)
 	self.damage = 1
 	self.team = TEAMS.GOODSIDE
+	self.layer = 1
 end
 
 function Turtle:draw()

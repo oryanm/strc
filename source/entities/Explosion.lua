@@ -8,6 +8,7 @@ function Explosion:initialize(x, y, radius)
 	Explosion.sequence = Explosion.sequence + 1
 	GameObject.initialize(self, 'Explosion#' .. Explosion.sequence, game.collider:addPoint(x, y))
 	game.collider:setGhost(self.shape)
+	self.layer = 3
 	self.radius = radius
 	self.age = 0
 end

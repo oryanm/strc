@@ -66,6 +66,17 @@ function game:update(dt)
 	level:update(dt)
 end
 
+-- in the order they're drawn. the names keep it the same in every frame
+function game:objectsByLayer()
+	local objects = {}
+	for _, object in pairs(self.objects) do objects[#objects + 1] = object end
+	table.sort(objects, function(a, b)
+		if a.layer ~= b.layer then return a.layer < b.layer end
+		return a.name < b.name
+	end)
+	return objects
+end
+
 function game:finish(state)
 	self.state = state
 	menu:open(menu.deafTime)
