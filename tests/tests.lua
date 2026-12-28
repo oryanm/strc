@@ -320,4 +320,97 @@ test('a hurt cat is safe for a moment', function()
 	check(cat.health == 90, 'the cat has %d health', cat.health)
 end)
 
+-- how many steps a full jump takes
+local function jumpLength()
+	local cat = world.walk(300)
+	cat:jump()
+	step(3)
+	return 3 + world.stepsUntil(90, function() return heightOf(cat) < 1 end)
+end
+
+-- how high the cat gets in that many steps
+local function highest(cat, steps)
+	local height = 0
+	for _ = 1, steps do
+		step()
+		height = math.max(height, heightOf(cat))
+	end
+	return height
+end
+
+test('a jump pressed just before landing still counts', function()
+	local length = jumpLength()
+	for early, jumps in pairs({ [1] = true, [3] = true, [5] = true, [15] = false }) do
+		local cat = world.walk(300)
+		cat:jump()
+		step(length - early)
+		cat:afterJump()
+		cat:jump()
+		step(early + 1)
+		local height = highest(cat, 25)
+		check((height > 80) == jumps, 'pressed %d steps early, the cat gets %.0f px high', early, height)
+	end
+end)
+
+test('a tap just before landing is a small jump', function()
+	local length = jumpLength()
+	local cat = world.walk(300)
+	cat:jump()
+	step(length - 4)
+	cat:afterJump()
+	cat:jump()
+	step()
+	cat:afterJump()
+	step(4)
+	local height = highest(cat, 25)
+	check(height > 80 and height < 110, 'the cat gets %.0f px high', height)
+end)
+
+test('the cat can jump just after it lost the ground, but not later', function()
+	-- how high the cat is a moment after it lost the ground, and maybe tried to jump
+	local function fall(late, jumps)
+		local cat = world.walk(300)
+		cat:moveTo(x(cat), game:groundLevel() - 434)
+		step(late)
+		if jumps then cat:jump() end
+		step(8)
+		return heightOf(cat)
+	end
+	check(fall(3, true) - fall(3, false) > 80, 'it can\'t jump after 3 steps')
+	check(fall(15, true) == fall(15, false), 'it can still jump after 15 steps')
+end)
+
+test('the cat gets off when it lands with a direction pressed during the jump', function()
+	for _, side in ipairs({ DIRECTION.LEFT, DIRECTION.RIGHT }) do
+		local cat = world.ride()
+		cat:jump()
+		step(8)
+		cat[side == DIRECTION.LEFT and 'moveLeft' or 'moveRight'](cat)
+		check(cat.locked, 'the cat should come down on the turtle first')
+		check(world.stepsUntil(60, function() return not cat.locked end), 'the cat is still on the turtle')
+		check(cat.direction == side, 'the cat faces the wrong way')
+		step(60)
+		check((x(cat) - x(game.turtle)) * side > turtleBody.halfWidth, 'the cat is %.0f px from the turtle', x(cat) - x(game.turtle))
+	end
+end)
+
+test('the cat stays on the turtle when the direction is let go before landing', function()
+	local cat = world.ride()
+	cat:jump()
+	step(8)
+	cat:moveRight()
+	step(5)
+	cat:afterMoveRight()
+	step(90)
+	check(cat.locked, 'the cat got off')
+end)
+
+test('the cat stays on the turtle after it jumped onto it', function()
+	local cat = world.walk(160)
+	cat:moveLeft()
+	cat:jump()
+	step(150)
+	check(cat.locked, 'the cat is %.0f px from the turtle', x(cat) - x(game.turtle))
+end)
+
 return tests

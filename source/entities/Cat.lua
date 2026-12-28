@@ -17,6 +17,8 @@ function Cat:initialize(shape)
 	self.holdingJump = false
 	-- how strong the current jump was when it started
 	self.jumpForce = 0
+	-- how much longer the cat jumps if it gets the chance
+	self.jumpWanted = 0
 
 	self.weapons.long = Gun:new(self)
 	game.collider:addToGroup('Cats', self.weapons.long.shape)
@@ -42,6 +44,8 @@ end
 function Cat:update(dt)
 	self.safeTime = math.max(self.safeTime - dt, 0)
 	self.powerTime = math.max(self.powerTime - dt, 0)
+	if self.jumpWanted > 0 then self:tryToJump() end
+	self.jumpWanted = self.jumpWanted - dt
 	self:limitJump(dt)
 	LivingObject.update(self, dt)
 	self:checkForLock()
@@ -350,6 +354,7 @@ function Cat:unlock(direction)
 	-- launch cat off of turtle
 	self:moveTo(x + 50 * direction, cy)
 	self:startJump(FORCES.DISMOUNT)
+	self.holdingJump = true
 	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)
 	-- release the trigger and switch weapons
 	self.weapon:safe()
@@ -361,6 +366,12 @@ function Cat:unlock(direction)
 end
 
 function Cat:jump()
+	self.holdingJump = true
+	self.jumpWanted = JUMP_MEMORY
+	self:tryToJump()
+end
+
+function Cat:tryToJump()
 	if not self.paralyzed and self.jumpTime == 0 then
 		self:startJump(FORCES.JUMP)
 	end
@@ -369,7 +380,9 @@ end
 function Cat:startJump(force)
 	self.forces[JUMP] = force
 	self.jumpForce = force.y
-	self.holdingJump = true
+	self.jumpWanted = 0
+	-- every jump is as high, also in the middle of a fall or a bounce
+	self.speed.y = 0
 	speakers:jumpSound()
 end
 

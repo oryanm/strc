@@ -3,6 +3,8 @@ MAX_SPEED = vector.new(300, 5200)
 -- a tap jumps for the min time, which is enough to get on the turtle
 MIN_JUMP_TIME = 0.08
 MAX_JUMP_TIME = 0.15
+-- a jump pressed this long before landing still counts
+JUMP_MEMORY = 0.1
 HIT_PARALYZE_TIME = 0.2
 HIT_SAFE_TIME = 0.5
 
