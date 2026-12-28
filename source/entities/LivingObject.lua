@@ -83,7 +83,7 @@ end
 -- the force that throws self away from an enemy it touches
 function LivingObject:calculateBump(otherObject)
 	local away = self.shape:center() < otherObject.shape:center() and -1 or 1
-	return vector.new(away * BUMP_FORCE, JUMPING_FORCE) * (otherObject.knockback or 1)
+	return vector.new(away * BUMP_FORCE, BUMP_LIFT) * (otherObject.knockback or 1)
 end
 
 function LivingObject:drawHealth()

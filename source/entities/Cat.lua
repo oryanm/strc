@@ -14,6 +14,9 @@ function Cat:initialize(shape)
 
 	-- the time cat has been in the air
 	self.jumpTime = 0
+	self.holdingJump = false
+	-- how strong the current jump was when it started
+	self.jumpForce = 0
 
 	self.weapons.long = Gun:new(self)
 	game.collider:addToGroup('Cats', self.weapons.long.shape)
@@ -101,13 +104,14 @@ function Cat:limitJump(dt)
 		self.jumpTime = self.jumpTime + dt
 		-- by the time self.jumpTime is 10%,20%,..,100% of MAX_JUMP_TIME
 		-- this will reduce the jump force by 10%,20%,..,100%
-		local y = self.forces[JUMP].y - ((JUMPING_FORCE * dt) / MAX_JUMP_TIME)
-		self.forces[JUMP] = vector.new(self.forces[JUMP].x, math.min(y, 0))
-	end
+		local y = self.forces[JUMP].y - ((self.jumpForce * dt) / MAX_JUMP_TIME)
+		self.forces[JUMP] = vector.new(self.forces[JUMP].x, y)
 
-	-- stop jump force when max jump time reached
-	if (self.jumpTime > MAX_JUMP_TIME) then
-		self.forces[JUMP] = nil
+		-- stop jump force when max jump time reached, or sooner if the player let go.
+		-- landing resets the jump time, so a used up force has to stop the jump too
+		if y >= 0 or self.jumpTime > (self.holdingJump and MAX_JUMP_TIME or MIN_JUMP_TIME) then
+			self.forces[JUMP] = nil
+		end
 	end
 end
 
@@ -211,22 +215,25 @@ function Cat:unlock(direction)
 	local _, cy = self.shape:center()
 	-- launch cat off of turtle
 	self:moveTo(x + 50 * direction, cy)
-	self.forces[JUMP] = FORCES.JUMP
+	self:startJump(FORCES.DISMOUNT)
 	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)
 	-- release the trigger and switch weapons
 	self.weapon:safe()
 	self.weapon = self.weapons.melee
 	self.locked = false
-	speakers:jumpSound()
 end
 
 function Cat:jump()
 	if not self.paralyzed and self.jumpTime == 0 then
-		self.forces[JUMP] = FORCES.JUMP
-		if self.jumpTime == 0 then
-			speakers:jumpSound()
-		end
+		self:startJump(FORCES.JUMP)
 	end
+end
+
+function Cat:startJump(force)
+	self.forces[JUMP] = force
+	self.jumpForce = force.y
+	self.holdingJump = true
+	speakers:jumpSound()
 end
 
 function Cat:afterMoveRight()
@@ -238,7 +245,7 @@ function Cat:afterMoveLeft()
 end
 
 function Cat:afterJump()
-	self.forces[JUMP] = nil
+	self.holdingJump = false
 end
 
 -- Trailable methods

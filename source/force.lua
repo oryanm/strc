@@ -23,6 +23,7 @@ end
 FORCES =
 {
 	JUMP = force.new(0, JUMPING_FORCE, JUMP),
+	DISMOUNT = force.new(0, DISMOUNT_FORCE, JUMP),
 	MOVE_RIGHT = force.new(RUNNING_FORCE, 0, MOVE_RIGHT),
 	MOVE_LEFT = force.new(-RUNNING_FORCE, 0, MOVE_LEFT),
 	WALK = vector.new(WALKING_FORCE, 0),
