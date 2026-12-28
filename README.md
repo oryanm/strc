@@ -10,11 +10,23 @@ STRC runs on LÖVE 11.5. Unzip `love.app` from https://love2d.org into `.love/` 
 
 | Input | Action |
 | --- | --- |
-| A / D, left / right | Move. Right jumps off the turtle |
+| A / D, left / right | Move, or jump off the turtle |
 | W, up, space | Jump |
-| Left mouse, E | Attack: gun on the turtle, melee off it |
-| S | Spawn an enemy |
-| P / R / F11 / Esc | Pause / reset / fullscreen / quit |
+| Left mouse, E | Attack: gun on the turtle, claws off it |
+| P / R / F11 / Esc | Pause / restart / fullscreen / quit |
+| F3 | Debug info. S spawns an enemy while it's on |
+
+Rules
+====
+Get the turtle past the finish line.
+
+* The turtle only walks while the cat rides it.
+* Each wave is endless until the turtle passes the next signpost.
+* The turtle takes the damage while the cat rides. When the cat gets back on, the turtle pays to heal it.
+* The shell blocks shots at enemies right in front of the turtle.
+* Clawing an enemy to death is the only way to get more ammo.
+
+Waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
 
 Libraries
 ====

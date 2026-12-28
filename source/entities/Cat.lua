@@ -6,8 +6,10 @@ function Cat:initialize(shape)
 		game.collider:addRectangle(400, 100, 44, 67))
 	game.collider:addToGroup('Cats', self.shape)
 	self.forces[GRAVITY] = FORCES.GRAVITY
-	self.health = 100
-	self.damage = 40
+	self:setHealth(100)
+	-- touching enemies only hurts the cat
+	self.damage = 0
+	self.direction = DIRECTION.RIGHT
 	self.team = TEAMS.GOODSIDE
 
 	-- the time cat has been in the air
@@ -31,6 +33,10 @@ function Cat:update(dt)
 	self:limitJump(dt)
 	LivingObject.update(self, dt)
 	self:checkForLock()
+	if self.locked then
+		-- face whatever the player is aiming at
+		self:face(mouse.getPosition().x + camera._x < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT)
+	end
 	self:addTrail()
 end
 
@@ -56,13 +62,36 @@ function Cat:boundToScreen(positionDelta)
 	return positionDelta
 end
 
+-- the cat locks on to the turtle anywhere above the center of the shell
 function Cat:checkForLock()
 	local x, y = game.turtle.shape:center()
-	self.locked = self.shape:intersectsRay(x, y, 0, -1)
-	if self.locked then
+	local inLockZone = self.shape:intersectsRay(x, y, 0, -1)
+
+	if inLockZone then
+		if not self.locked then self:lock() end
 		local _, cy = self.shape:center()
 		self:moveTo(x, cy)
-		self.weapon = self.weapons.long
+	end
+
+	self.locked = inLockZone
+end
+
+function Cat:lock()
+	self.weapon = self.weapons.long
+
+	-- the turtle pays for the damage the cat took on foot, but never with its life
+	local turtle = game.turtle
+	local healing = math.min(self.maxHealth - self.health, turtle.health - 1)
+	self.health = self.health + healing
+	turtle.health = turtle.health - healing
+end
+
+function Cat:face(direction)
+	if self.direction == direction then return end
+	self.direction = direction
+
+	for _, weapon in pairs(self.weapons) do
+		weapon:followOwner()
 	end
 end
 
@@ -83,15 +112,11 @@ function Cat:limitJump(dt)
 end
 
 function Cat:draw()
---	self.shape:draw("fill")
-	self:drawTrail()
-
-	local x1,y1, x2,y2 = self.shape:bbox()
-	love.graphics.draw(cati, math.floor(x1), math.floor(y1))
-
-	love.graphics.print("(" ..
-		string.format("%.1f", x2) .. ", " ..
-		string.format("%.1f", y2) .. ")", x2, y2)
+	local x1, y1, x2 = self.shape:bbox()
+	-- the picture faces right. flip it around its left edge to face left
+	local x = self.direction == DIRECTION.RIGHT and x1 or x2
+	love.graphics.setColor(1, 1, 1)
+	love.graphics.draw(cati, math.floor(x), math.floor(y1), 0, self.direction, 1)
 end
 
 function Cat:collide(otherObject)
@@ -106,11 +131,9 @@ function Cat:collide(otherObject)
 		end
 	end
 
-	if otherObject.team ~= TEAMS.NEUTRAL and self.team ~= otherObject.team then
-		-- bump back
-		self.speed.x = -RESTITUTION*self.speed.x
-		self.forces[otherObject.name] = vector.new(math.sign(otherObject.shape:center() -
-			self.shape:center()) * 10 * JUMPING_FORCE, JUMPING_FORCE)
+	if self:isHostileTo(otherObject) then
+		-- bump back, unless the turtle holds the cat in place
+		self.forces[otherObject.name] = not self.locked and self:calculateBump(otherObject) or nil
 	end
 end
 
@@ -122,20 +145,36 @@ function Cat:rebound(otherObject)
 		-- stop walking
 		game.turtle.forces[WALK] = nil
 		self.forces[RIDE] = nil
-	elseif otherObject.team ~= TEAMS.NEUTRAL and self.team ~= otherObject.team then
+	elseif self:isHostileTo(otherObject) and not otherObject.dead then
 		self:takeHit(otherObject.damage)
 	end
 end
 
 function Cat:takeHit(damage)
+	if self.dead then return end
+
+	-- while the cat rides, the turtle takes the damage
+	if self.locked then
+		game.turtle:takeHit(damage)
+		return
+	end
+
 	LivingObject.takeHit(self, damage)
 	self:paralyze()
+end
+
+function Cat:die()
+	LivingObject.die(self)
+	game:finish('lost')
 end
 
 function Cat:paralyze()
 	-- paralyze self for HIT_PARALYZE_TIME
 	self.paralyzed = true
-	game.timer.add(HIT_PARALYZE_TIME, function() self.paralyzed = false end)
+	game.timer.add(HIT_PARALYZE_TIME, function()
+		self.paralyzed = false
+		if not self.locked then keyboard:resumeRunning() end
+	end)
 
 	-- disable all player applied forces
 	for _, force in pairs(PLAYER_APPLIED_FORCES) do
@@ -149,21 +188,29 @@ function Cat:destroy()
 end
 
 function Cat:moveRight()
-	if not self.paralyzed then
-		if self.locked and self.jumpTime == 0 then
-			self:unlock()
-		end
-
-		self.forces[MOVE_RIGHT] = FORCES.MOVE_RIGHT
-		self.direction = DIRECTION.RIGHT
-	end
+	self:run(DIRECTION.RIGHT, FORCES.MOVE_RIGHT)
 end
 
-function Cat:unlock()
+function Cat:moveLeft()
+	self:run(DIRECTION.LEFT, FORCES.MOVE_LEFT)
+end
+
+function Cat:run(direction, force)
+	if self.paralyzed then return end
+
+	if self.locked and self.jumpTime == 0 then
+		self:unlock(direction)
+	end
+
+	self.forces[force.key] = force
+	self:face(direction)
+end
+
+function Cat:unlock(direction)
 	local x = game.turtle.shape:center()
 	local _, cy = self.shape:center()
 	-- launch cat off of turtle
-	self:moveTo(x + 50, cy)
+	self:moveTo(x + 50 * direction, cy)
 	self.forces[JUMP] = FORCES.JUMP
 	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)
 	-- release the trigger and switch weapons
@@ -171,13 +218,6 @@ function Cat:unlock()
 	self.weapon = self.weapons.melee
 	self.locked = false
 	speakers:jumpSound()
-end
-
-function Cat:moveLeft()
-	if not self.paralyzed then
-		self.forces[MOVE_LEFT] = FORCES.MOVE_LEFT
-		self.direction = DIRECTION.LEFT
-	end
 end
 
 function Cat:jump()

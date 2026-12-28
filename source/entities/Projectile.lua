@@ -8,6 +8,8 @@ function Projectile:initialize(owner, target, shape)
 	game.collider:copyGroups(owner.shape, self.shape)
 	self.team = owner.team
 	self.damage = 10
+	-- a bullet barely moves whoever it hits
+	self.knockback = 0.02
 	-- the position self wants to go to
 	self.target = target
 	self.range = PROJECTILE_RANGE
@@ -27,6 +29,20 @@ function Projectile:update(dt)
 end
 
 function Projectile:collide(otherObject)
+	-- the shell protects whoever hides right in front of it
+	if otherObject == game.turtle or otherObject == game.earth then
+		self:destroy()
+	end
+end
+
+function Projectile:draw()
+	local x, y = self.shape:center()
+	local tail = self.step * 0.02
+	love.graphics.setLineWidth(3)
+	love.graphics.setColor(1, 0.93, 0.35)
+	love.graphics.line(x - tail.x, y - tail.y, x, y)
+	love.graphics.setLineWidth(1)
+	love.graphics.setColor(1, 1, 1)
 end
 
 function Projectile:rebound(otherObject)

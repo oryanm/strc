@@ -5,7 +5,7 @@ mouse.keys[1] = {}
 mouse.keys[2] = {}
 
 local function attack()
-	if not game.cat or game.paused then return end
+	if not game:acceptsInput() then return end
 	game.cat:attack()
 end
 
@@ -25,6 +25,10 @@ end
 function mouse:release(key)
 	local key = mouse.keys[key]
 	if key ~= nil and key.released ~= nil then key.released() end
+end
+
+function mouse:releaseAll()
+	afterAttack()
 end
 
 function mouse.getPosition()

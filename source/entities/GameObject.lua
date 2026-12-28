@@ -22,6 +22,17 @@ function GameObject:draw()
 	self.shape:draw("line")
 end
 
+function GameObject:drawHealth()
+end
+
+-- called when self deals the final blow
+function GameObject:onKill(victim)
+end
+
+function GameObject:isHostileTo(otherObject)
+	return otherObject.team ~= TEAMS.NEUTRAL and self.team ~= otherObject.team
+end
+
 function GameObject:move(vector)
 	local x, y = vector:unpack()
 	self.shape:move(x, y)
@@ -44,6 +55,8 @@ function GameObject:collide(otherObject)
 	local bottomLeft = math.angle(center, vector.new(otherLeft, otherBottom))
 
 	local result
+	-- how much of the speed is left after the collision
+	local bounce = vector.new(SURFACE_FRICTION, -RESTITUTION)
 
 	-- todo: handel Points better
 	if instanceOf(Projectile, otherObject) then
@@ -64,16 +77,19 @@ function GameObject:collide(otherObject)
 		self.forces[otherObject.name] = FORCES.EARTH
 	elseif angle < topRight and angle > bottmRight then
 		result="RIGHT"
+		-- hitting a side doesn't stop a jump or a fall
+		bounce = vector.new(-RESTITUTION, 1)
 		self.forces[otherObject.name] = FORCES.MOVE_RIGHT + vector.new(20000,0)
 	elseif angle > topLeft and angle < bottomLeft then
 		result="LEFT"
+		bounce = vector.new(-RESTITUTION, 1)
 		self.forces[otherObject.name] = FORCES.MOVE_LEFT + vector.new(-20000,0)
 	else
 		result="DOWN"
 	end
 
 	-- apply collision affect on speed
-	self.speed = self.speed:permul(vector.new(SURFACE_FRICTION, -RESTITUTION))
+	self.speed = self.speed:permul(bounce)
 
 	return result
 end
@@ -96,6 +112,24 @@ Earth = class('Earth', GameObject)
 
 function Earth:initialize(shape)
 	GameObject.initialize(self, 'Earth', shape or
-		game.collider:addRectangle(0, game:mapHeight() - 20, game:mapWidth(), 100))
+		-- goes on past both ends of the map, for whoever walks in or out of it
+		game.collider:addRectangle(-1000, game:groundLevel(), game:mapWidth() + 2000, 100))
 	game.collider:setPassive(self.shape)
+end
+
+function Earth:draw()
+	local ground = game:groundLevel()
+	local left, width = camera._x, game:screenWidth()
+
+	love.graphics.setColor(0.27, 0.20, 0.15)
+	love.graphics.rectangle('fill', left, ground, width, 20)
+	love.graphics.setColor(0.36, 0.52, 0.20)
+	love.graphics.rectangle('fill', left, ground, width, 5)
+
+	-- tufts of grass, so that it's clear when the camera moves
+	for x = left - left % 60, left + width, 60 do
+		love.graphics.polygon('fill', x, ground, x + 4, ground - 7, x + 8, ground)
+	end
+
+	love.graphics.setColor(1, 1, 1)
 end

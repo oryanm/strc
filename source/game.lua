@@ -4,6 +4,8 @@ game.map.width = -1
 game.map.height = -1
 game.objects = {}
 game.paused = false
+-- 'playing', 'won', 'lost' or 'stopped'
+game.state = 'stopped'
 game.timer = require('lib.hump.timer')
 
 game.collider = {}
@@ -13,6 +15,8 @@ game.cat = {}
 
 
 function game:start()
+	self.time = 0
+	self.kills = 0
 	self:setMapBounds()
 	self:setCameraBounds()
 
@@ -20,18 +24,36 @@ function game:start()
 	self.earth = Earth:new()
 	self.turtle = Turtle:new()
 	self.cat = Cat:new()
+
+	level:start()
+	self.state = 'playing'
 end
 
 function game:update(dt)
+	if self.state ~= 'playing' then return end
+	self.time = self.time + dt
+
 	-- update timers in the game, wherever they are
 	self.timer.update(dt)
 	-- check for collisions
 	self.collider:update(dt)
+	-- the cat or the turtle might have just died
+	if self.state ~= 'playing' then return end
 
 	-- move stuff around
 	for k,v in pairs(self.objects) do
 		v:update(dt)
 	end
+
+	level:update(dt)
+end
+
+function game:finish(state)
+	self.state = state
+end
+
+function game:acceptsInput()
+	return self.state == 'playing' and not self.paused
 end
 
 
@@ -39,13 +61,13 @@ function game:togglePause()
 	self:pause(not self.paused)
 end
 
--- todo: bug! when the window is not focused the game will not
--- receive release events from the keyboard or the mouse.
--- need a pause menu to fix this
 function game:pause(paused)
 	self.paused = paused
 
 	if self.paused then
+		-- an unfocused window doesn't hear about released keys, so let go of them now
+		keyboard:releaseAll()
+		mouse:releaseAll()
 		speakers.sound.pause('music')
 	else
 		speakers.sound.resume('music')
@@ -58,6 +80,8 @@ function game:stop()
 	end
 
 	self.collider:clear()
+	self.timer.clear()
+	self.state = 'stopped'
 end
 
 function game:reset()
@@ -78,6 +102,11 @@ function game:mapHeight()
 	return self.map.height
 end
 
+-- the height at which things stand on earth
+function game:groundLevel()
+	return self.map.height - 20
+end
+
 function game:screenWidth()
 	return canvas.size.x * camera.scaleX
 end
@@ -88,7 +117,7 @@ end
 
 function game:setMapBounds()
 	-- must be >= to screen width
-	self.map.width = 2680 < canvas.size.x and canvas.size.x or 2680
+	self.map.width = math.max(level.length, canvas.size.x)
 	self.map.height = canvas.size.y
 end
 
@@ -102,10 +131,4 @@ function game:toggleFullscreen()
 	love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
 
 	canvas:calculateScale()
-
-	self.map.height = self:screenHeight()
-	-- reset the camera to fit the new screen size
-	self:setCameraBounds()
-	local x = self.earth.shape:center()
-	self.earth.shape:moveTo(x, self:mapHeight() - 10)
 end

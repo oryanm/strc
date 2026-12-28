@@ -8,12 +8,23 @@ function Weapon:initialize(name, owner, shape)
 	self.attacking = false
 	self.damage = 0
 	self.team = self.owner.team
+	-- how far in front of its owner the weapon is held
+	self.reach = 0
+end
+
+-- move to the side the owner is facing
+function Weapon:followOwner()
+	local x, y = self.owner.shape:center()
+	self:moveTo(x + self.owner.direction * self.reach, y)
 end
 
 function Weapon:attack()
 end
 
 function Weapon:afterAttack()
+end
+
+function Weapon:safe()
 end
 
 function Weapon:collide(otherObject)

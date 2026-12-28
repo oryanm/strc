@@ -11,22 +11,22 @@ keyboard.keys.a				= {}
 keyboard.keys.s				= {}
 keyboard.keys.d				= {}
 keyboard.keys.r				= {}
+keyboard.keys.f3			= {}
 keyboard.keys.f11			= {}
-keyboard.keys.lshift	= {}
 keyboard.keys.escape 	= {}
 
 local function moveRight()
-	if not game.cat or game.paused then return end
+	if not game:acceptsInput() then return end
 	game.cat:moveRight()
 end
 
 local function moveLeft()
-	if not game.cat or game.paused then return end
+	if not game:acceptsInput() then return end
 	game.cat:moveLeft()
 end
 
 local function jump()
-	if not game.cat or game.paused then return end
+	if not game:acceptsInput() then return end
 	game.cat:jump()
 end
 
@@ -46,7 +46,7 @@ local function afterJump()
 end
 
 local function attack()
-	if not game.cat or game.paused then return end
+	if not game:acceptsInput() then return end
 	game.cat:attack()
 end
 
@@ -67,12 +67,18 @@ local function quitGame()
 	game:quit()
 end
 
+-- only when debugging: S is too close to the movement keys
 local function spawnEnemy()
-	Enemy:new()
+	if debugInfo.enabled and game:acceptsInput() then Enemy:new('grunt') end
+end
+
+local function toggleDebugInfo()
+	debugInfo:toggle()
 end
 
 local function resetGame()
 	game:reset()
+	keyboard:resumeRunning()
 end
 
 keyboard.keys.right.pressed		= moveRight
@@ -86,6 +92,7 @@ keyboard.keys.a.pressed				= moveLeft
 keyboard.keys.s.pressed				= spawnEnemy
 keyboard.keys.d.pressed				= moveRight
 keyboard.keys.r.pressed				= resetGame
+keyboard.keys.f3.pressed			= toggleDebugInfo
 keyboard.keys.escape.pressed 	= quitGame
 
 keyboard.keys.right.released	= afterMoveRight
@@ -100,10 +107,28 @@ keyboard.keys.f11.released		= toggleFullscreen
 
 function keyboard:press(key)
 	local key = keyboard.keys[key]
-	if key ~= nil and key.pressed ~= nil then key.pressed() end
+	if key == nil then return end
+	key.held = true
+	if key.pressed ~= nil then key.pressed() end
 end
 
 function keyboard:release(key)
 	local key = keyboard.keys[key]
-	if key ~= nil and key.released ~= nil then key.released() end
+	if key == nil then return end
+	key.held = false
+	if key.released ~= nil then key.released() end
+end
+
+-- f11 acts when it's released, so only let go of the keys that move the cat
+function keyboard:releaseAll()
+	for _, name in ipairs({ 'right', 'left', 'd', 'a', 'up', 'w', 'space', 'e' }) do
+		if keyboard.keys[name].held then keyboard:release(name) end
+	end
+end
+
+-- keep running in the held direction after something interrupted the cat
+function keyboard:resumeRunning()
+	for _, name in ipairs({ 'right', 'left', 'd', 'a' }) do
+		if keyboard.keys[name].held then keyboard.keys[name].pressed() end
+	end
 end
