@@ -12,7 +12,9 @@ function Cat:initialize(shape)
 	self.direction = DIRECTION.RIGHT
 	self.team = TEAMS.GOODSIDE
 
-	-- the time cat has been in the air
+	-- how long the cat has been off the ground
+	self.airTime = 0
+	-- how long the current jump has been pushing the cat up. 0 if it didn't jump since it landed
 	self.jumpTime = 0
 	self.holdingJump = false
 	-- how strong the current jump was when it started
@@ -48,6 +50,7 @@ function Cat:update(dt)
 	self.jumpWanted = self.jumpWanted - dt
 	self:limitJump(dt)
 	LivingObject.update(self, dt)
+	self.airTime = self.airTime + dt
 	self:checkForLock()
 	if self.locked then
 		-- face whatever the player is aiming at
@@ -200,6 +203,7 @@ function Cat:collide(otherObject, push)
 	if side == "UP" then
 		-- reset jumping
 		self.jumpTime = 0
+		self.airTime = 0
 
 		if otherObject == game.turtle then
 			-- start walking
@@ -340,7 +344,7 @@ end
 function Cat:run(direction, force)
 	if self.paralyzed then return end
 
-	if self.locked and self.jumpTime == 0 then
+	if self.locked and self:canJump() then
 		self:unlock(direction)
 	end
 
@@ -372,9 +376,13 @@ function Cat:jump()
 end
 
 function Cat:tryToJump()
-	if not self.paralyzed and self.jumpTime == 0 then
+	if not self.paralyzed and self:canJump() then
 		self:startJump(FORCES.JUMP)
 	end
+end
+
+function Cat:canJump()
+	return self.jumpTime == 0 and self.airTime < JUMP_GRACE
 end
 
 function Cat:startJump(force)

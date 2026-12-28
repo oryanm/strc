@@ -5,6 +5,8 @@ MIN_JUMP_TIME = 0.08
 MAX_JUMP_TIME = 0.15
 -- a jump pressed this long before landing still counts
 JUMP_MEMORY = 0.1
+-- the cat can still jump this long after it lost the ground
+JUMP_GRACE = 0.1
 HIT_PARALYZE_TIME = 0.2
 HIT_SAFE_TIME = 0.5
 

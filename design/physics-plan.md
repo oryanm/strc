@@ -54,7 +54,7 @@ Running is good. Don't change it.
 
 - [x] **Remember an early jump.** A jump pressed even one step before landing is lost. Remember it for about 0.1 seconds.
   Check: a jump pressed 1, 3 and 5 steps before landing jumps again. One pressed 15 steps before doesn't.
-- [ ] **Limit the jump without ground.** A cat that slides off the shell can jump in mid-air for as long as it falls, because
+- [x] **Limit the jump without ground.** A cat that slides off the shell can jump in mid-air for as long as it falls, because
   `jumpTime` only counts after a jump. Allow it for about 0.1 seconds. Check: it can jump 3 steps after it leaves the
   ground, and can't after 15.
 - [ ] **Keep the direction on the turtle.** Press right in the middle of a jump on the turtle and hold it: the cat never gets
