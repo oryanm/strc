@@ -16,7 +16,7 @@ STRC runs on LÖVE 11.5. Unzip `love.app` from https://love2d.org into `.love/` 
 | R | Reload the gun |
 | Esc, P | Pause and open the menu |
 | Up / down and Enter, or the mouse | Pick from the menu |
-| F11 | Fullscreen |
+| F11 | Fullscreen, also in the menu |
 | F3 | Debug info. S spawns an enemy while it's on |
 
 Rules

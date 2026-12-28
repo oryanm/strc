@@ -18,12 +18,17 @@ local function start(label)
 end
 
 local resume = { label = 'Resume', pick = function() game:pause(false) end }
+local fullscreen =
+{
+	label = function() return love.window.getFullscreen() and 'Windowed' or 'Fullscreen' end,
+	pick = function() game:toggleFullscreen() end
+}
 local quit = { label = 'Quit', pick = function() game:quit() end }
 
 local screens =
 {
-	title = { title = 'Super Turtle Riding Cat', items = { start('Start'), quit } },
-	paused = { title = 'Paused', items = { resume, start('Start over'), quit } },
+	title = { title = 'Super Turtle Riding Cat', items = { start('Start'), fullscreen, quit } },
+	paused = { title = 'Paused', items = { resume, start('Start over'), fullscreen, quit } },
 	won = { title = 'Level clear!', items = { start('Play again'), quit }, text = function()
 		return string.format('%d:%02d, %d enemies killed, turtle at %d%%',
 			math.floor(game.time / 60), math.floor(game.time % 60), game.kills,
@@ -124,7 +129,7 @@ function menu:draw()
 			love.graphics.setColor(0, 0, 0, 0.45)
 		end
 		love.graphics.rectangle('fill', x, y, width, height, 6)
-		hud:print(item.label, x, y + 7, width, 'center')
+		hud:print(type(item.label) == 'function' and item.label() or item.label, x, y + 7, width, 'center')
 	end
 	love.graphics.setFont(hud.font)
 
