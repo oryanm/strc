@@ -26,7 +26,7 @@ Get the turtle past the finish line.
 * The turtle only walks while the cat rides it.
 * Each wave is endless until the turtle passes the next signpost.
 * The turtle takes the damage while the cat rides. When the cat gets back on, the turtle pays to heal it.
-* The shell blocks shots at enemies right in front of the turtle.
+* The shell blocks shots at enemies right in front of the turtle. A red sign on the mouse shows when it's in the way.
 * Clawing an enemy to death is the only way to get more ammo.
 
 Waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.

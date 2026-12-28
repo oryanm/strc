@@ -28,6 +28,18 @@ function Turtle:collide(otherObject)
 	end
 end
 
+-- how far along the path a bullet hits the shell: 0 is the start, 1 is the end. nil if it doesn't
+function Turtle:findHit(start, path)
+	local left, top, right, bottom = self.shape:bbox()
+	local x1, x2 = (left - start.x) / path.x, (right - start.x) / path.x
+	local y1, y2 = (top - start.y) / path.y, (bottom - start.y) / path.y
+	-- the bullet is inside the shell while it's both between its sides and between its top and bottom
+	local enter = math.max(math.min(x1, x2), math.min(y1, y2), 0)
+	local leave = math.min(math.max(x1, x2), math.max(y1, y2), 1)
+
+	if enter <= leave then return enter end
+end
+
 function Turtle:rebound(otherObject)
 	self.forces[otherObject.name] = nil
 

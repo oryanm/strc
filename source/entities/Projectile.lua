@@ -20,11 +20,14 @@ function Projectile:initialize(owner, target, shape)
 end
 
 function Projectile:update(dt)
-	if vector.new(self.shape:center()):dist(self.startingPosition) > self.range then
+	local position, step = vector.new(self.shape:center()), self.step * dt
+
+	-- a step is long enough to jump over the corner of the shell, so look at all of it
+	if position:dist(self.startingPosition) > self.range or game.turtle:findHit(position, step) then
 		self:destroy()
 	else
 		-- move towards the target
-		self.shape:move((self.step * dt):unpack())
+		self.shape:move(step:unpack())
 	end
 end
 

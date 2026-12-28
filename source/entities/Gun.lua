@@ -52,6 +52,24 @@ function Gun:afterAttack()
 	self.triggered = false
 end
 
+function Gun:muzzle()
+	return vector.new(self.shape:center()) + vector.new(10 * self.owner.direction, 0)
+end
+
+-- what the player is aiming at
+function Gun:target()
+	return mouse.getPosition() + vector.new(camera._x, camera._y)
+end
+
+-- where the turtle's shell stops a shot before it reaches the target. nil if the way is clear
+function Gun:blockedAt()
+	local muzzle = self:muzzle()
+	local path = self:target() - muzzle
+	local hit = game.turtle:findHit(muzzle, path)
+
+	return hit and muzzle + path * hit
+end
+
 function Gun:fireProjectile()
 	return function()
 		-- if clip is empty
@@ -63,8 +81,7 @@ function Gun:fireProjectile()
 		else
 			self.loadedAmmo = self.loadedAmmo - 1
 			-- fire the projectile towards the mouse
-			Projectile:new(self, mouse.getPosition() + vector.new(camera._x, camera._y),
-				game.collider:addPoint((vector.new(self.shape:center()) + vector.new(10 * self.owner.direction, 0)):unpack()))
+			Projectile:new(self, self:target(), game.collider:addPoint(self:muzzle():unpack()))
 			speakers:playSoundEffect('fireProjectile.wav')
 		end
 	end

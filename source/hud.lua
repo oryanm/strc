@@ -20,6 +20,8 @@ function hud:draw()
 	-- the menu has a title of its own
 	if menu:isOpen() then return end
 
+	if game.state == 'playing' then self:drawBlockedAim() end
+
 	if not level.started then
 		self:drawTitle('Get on the turtle', 1)
 	elseif level.waveTime < 2.5 then
@@ -68,6 +70,41 @@ function hud:drawWeapon()
 	end
 
 	self:print(text, self.margin, self.margin, 260, 'left')
+end
+
+-- a no entry sign on the mouse and a line to the shell, when the turtle is in the way of the shot
+function hud:drawBlockedAim()
+	local gun = game.cat.weapons.long
+	local hit = game.cat.weapon == gun and gun:blockedAt()
+	if not hit then return end
+
+	local corner = vector.new(camera._x, camera._y)
+	local target = mouse.getPosition()
+	hit = hit - corner
+
+	-- dark and wide below, red and thin above, so it can be seen over anything
+	for _, stroke in ipairs({ { 5, 0.15, 0, 0, 0.6 }, { 2.5, 1, 0.25, 0.2, 1 } }) do
+		love.graphics.setLineWidth(stroke[1])
+		love.graphics.setColor(stroke[2], stroke[3], stroke[4], stroke[5])
+
+		self:drawDashes(gun:muzzle() - corner, hit)
+		love.graphics.line(hit.x - 6, hit.y - 6, hit.x + 6, hit.y + 6)
+		love.graphics.line(hit.x - 6, hit.y + 6, hit.x + 6, hit.y - 6)
+
+		love.graphics.circle('line', target.x, target.y, 13)
+		love.graphics.line(target.x - 9, target.y - 9, target.x + 9, target.y + 9)
+	end
+
+	love.graphics.setLineWidth(1)
+	love.graphics.setColor(1, 1, 1)
+end
+
+function hud:drawDashes(from, to)
+	local direction, length = (to - from):normalized(), from:dist(to)
+	for start = 0, length, 12 do
+		local a, b = from + direction * start, from + direction * math.min(start + 7, length)
+		love.graphics.line(a.x, a.y, b.x, b.y)
+	end
 end
 
 function hud:drawTitle(title, alpha)
