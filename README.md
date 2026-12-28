@@ -13,7 +13,10 @@ STRC runs on LÖVE 11.5. Unzip `love.app` from https://love2d.org into `.love/` 
 | A / D, left / right | Move, or jump off the turtle |
 | W, up, space | Jump |
 | Left mouse, E | Attack: gun on the turtle, claws off it |
-| P / R / F11 / Esc | Pause / restart / fullscreen / quit |
+| R | Reload the gun |
+| Esc, P | Pause and open the menu |
+| Up / down and Enter, or the mouse | Pick from the menu |
+| F11 | Fullscreen |
 | F3 | Debug info. S spawns an enemy while it's on |
 
 Rules

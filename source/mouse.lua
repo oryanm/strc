@@ -18,6 +18,11 @@ mouse.keys[1].pressed	= attack
 mouse.keys[1].released	= afterAttack
 
 function mouse:press(key)
+	if menu:isOpen() then
+		if key == 1 then menu:click() end
+		return
+	end
+
 	local key = mouse.keys[key]
 	if key ~= nil and key.pressed ~= nil then key.pressed() end
 end

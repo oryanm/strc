@@ -9,6 +9,7 @@ require('game')
 require('level')
 require('scenery')
 require('hud')
+require('menu')
 require('debugInfo')
 require('keyboard')
 require('mouse')
@@ -36,11 +37,13 @@ function love.load()
 	speakers:load()
 	canvas:load()
 	hud:load()
-	game:start()
+	menu:load()
+	game:showTitle()
 end
 
 local accumulator	= 0
 function love.update(dt)
+	menu:update(dt)
 	-- pause the game by not updating
 	if game.paused then return end
 
@@ -86,6 +89,7 @@ function love.draw()
 
 	camera:unset()
 	hud:draw()
+	menu:draw()
 	canvas:unset()
 end
 
@@ -105,7 +109,15 @@ function love.mousereleased(x, y, button)
 	mouse:release(button)
 end
 
+function love.mousemoved()
+	if menu:isOpen() then menu:point() end
+end
+
 function love.focus(f)
-	-- pause the game when out of focus
-	game:pause(not f)
+	-- pause the game when out of focus. coming back to a running game leaves it on the menu
+	if not f then
+		game:pause(true)
+	elseif game.state ~= 'playing' then
+		game:pause(false)
+	end
 end

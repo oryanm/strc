@@ -236,6 +236,10 @@ function Cat:startJump(force)
 	speakers:jumpSound()
 end
 
+function Cat:reload()
+	self.weapon:reload()
+end
+
 function Cat:afterMoveRight()
 	self.forces[MOVE_RIGHT] = nil
 end

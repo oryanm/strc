@@ -10,21 +10,17 @@ end
 
 -- drawn in front of the camera, in screen coordinates
 function hud:draw()
+	if game.state == 'title' then return end
+
 	if game.cat and game.turtle then
 		self:drawMap()
 		self:drawWeapon()
 	end
 
-	if game.state == 'won' then
-		self:drawMessage('Level clear!', string.format('%d:%02d, %d enemies killed, turtle at %d%%',
-			math.floor(game.time / 60), math.floor(game.time % 60), game.kills,
-			math.ceil(100 * game.turtle.health / game.turtle.maxHealth)), 'R to play again')
-	elseif game.state == 'lost' then
-		self:drawMessage('Game over', string.format('You reached wave %d of %d', level.wave, #level.waves),
-			'R to try again')
-	elseif game.paused then
-		self:drawMessage('Paused', '', 'P to continue')
-	elseif not level.started then
+	-- the menu has a title of its own
+	if menu:isOpen() then return end
+
+	if not level.started then
 		self:drawTitle('Get on the turtle', 1)
 	elseif level.waveTime < 2.5 then
 		self:drawTitle('Wave ' .. level.wave, math.min(1, 2.5 - level.waveTime))
@@ -78,14 +74,6 @@ function hud:drawTitle(title, alpha)
 	love.graphics.setFont(self.titleFont)
 	self:print(title, 0, 110, canvas.size.x, 'center', alpha)
 	love.graphics.setFont(self.font)
-end
-
-function hud:drawMessage(title, text, prompt)
-	love.graphics.setColor(0, 0, 0, 0.6)
-	love.graphics.rectangle('fill', 0, 90, canvas.size.x, 140)
-	self:drawTitle(title, 1)
-	self:print(text, 0, 166, canvas.size.x, 'center')
-	self:print(prompt, 0, 196, canvas.size.x, 'center')
 end
 
 -- white text with a shadow, so it can be read over anything

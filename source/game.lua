@@ -4,7 +4,7 @@ game.map.width = -1
 game.map.height = -1
 game.objects = {}
 game.paused = false
--- 'playing', 'won', 'lost' or 'stopped'
+-- 'title', 'playing', 'won', 'lost' or 'stopped'
 game.state = 'stopped'
 game.timer = require('lib.hump.timer')
 
@@ -29,8 +29,19 @@ function game:start()
 	self.state = 'playing'
 end
 
+-- the level shows behind the title, but nobody can play it yet
+function game:showTitle()
+	self:start()
+	self.state = 'title'
+	menu:open()
+end
+
+function game:isRunning()
+	return self.state == 'playing' or self.state == 'title'
+end
+
 function game:update(dt)
-	if self.state ~= 'playing' then return end
+	if not self:isRunning() then return end
 	self.time = self.time + dt
 
 	-- update timers in the game, wherever they are
@@ -38,7 +49,7 @@ function game:update(dt)
 	-- check for collisions
 	self.collider:update(dt)
 	-- the cat or the turtle might have just died
-	if self.state ~= 'playing' then return end
+	if not self:isRunning() then return end
 
 	-- move stuff around
 	for k,v in pairs(self.objects) do
@@ -50,6 +61,7 @@ end
 
 function game:finish(state)
 	self.state = state
+	menu:open(menu.deafTime)
 end
 
 function game:acceptsInput()
@@ -58,19 +70,21 @@ end
 
 
 function game:togglePause()
-	self:pause(not self.paused)
+	if self.state == 'playing' then self:pause(not self.paused) end
 end
 
 function game:pause(paused)
 	self.paused = paused
 
 	if self.paused then
+		if self.state == 'playing' then menu:open() end
 		-- an unfocused window doesn't hear about released keys, so let go of them now
 		keyboard:releaseAll()
 		mouse:releaseAll()
 		speakers.sound.pause('music')
 	else
 		speakers.sound.resume('music')
+		keyboard:resumeRunning()
 	end
 end
 

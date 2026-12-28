@@ -63,10 +63,6 @@ local function pauseGame()
 	game:togglePause()
 end
 
-local function quitGame()
-	game:quit()
-end
-
 -- only when debugging: S is too close to the movement keys
 local function spawnEnemy()
 	if debugInfo.enabled and game:acceptsInput() then Enemy:new('grunt') end
@@ -76,9 +72,9 @@ local function toggleDebugInfo()
 	debugInfo:toggle()
 end
 
-local function resetGame()
-	game:reset()
-	keyboard:resumeRunning()
+local function reload()
+	if not game:acceptsInput() then return end
+	game.cat:reload()
 end
 
 keyboard.keys.right.pressed		= moveRight
@@ -91,9 +87,9 @@ keyboard.keys.w.pressed				= jump
 keyboard.keys.a.pressed				= moveLeft
 keyboard.keys.s.pressed				= spawnEnemy
 keyboard.keys.d.pressed				= moveRight
-keyboard.keys.r.pressed				= resetGame
+keyboard.keys.r.pressed				= reload
 keyboard.keys.f3.pressed			= toggleDebugInfo
-keyboard.keys.escape.pressed 	= quitGame
+keyboard.keys.escape.pressed 	= pauseGame
 
 keyboard.keys.right.released	= afterMoveRight
 keyboard.keys.left.released		= afterMoveLeft
@@ -106,6 +102,8 @@ keyboard.keys.d.released			= afterMoveRight
 keyboard.keys.f11.released		= toggleFullscreen
 
 function keyboard:press(key)
+	if menu:press(key) then return end
+
 	local key = keyboard.keys[key]
 	if key == nil then return end
 	key.held = true

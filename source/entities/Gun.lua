@@ -71,12 +71,17 @@ function Gun:fireProjectile()
 end
 
 function Gun:reload()
-	if self.ammo <= 0 then return end
+	if self.reloading or self.ammo <= 0 or self.loadedAmmo >= self.clipSize then return end
+
+	-- stop firing in the middle of a clip
+	game.timer.cancel(self.handle)
+	self.attacking = false
 	self.reloading = true
 	self.loadingHandle = game.timer.add(self.reloadDelay, function()
-		-- reload a full clip or what is left
-		self.loadedAmmo = math.min(self.ammo, self.clipSize)
-		self.ammo = math.max(self.ammo - self.clipSize, 0)
+		-- fill the clip up with what is left
+		local rounds = math.min(self.ammo, self.clipSize - self.loadedAmmo)
+		self.loadedAmmo = self.loadedAmmo + rounds
+		self.ammo = self.ammo - rounds
 		self.reloading = false
 		-- keep firing if the trigger is still held
 		if self.triggered then self:attack() end
