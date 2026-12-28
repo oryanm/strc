@@ -66,6 +66,8 @@ end
 
 -- while it's thrown nothing slows the cat down, only gravity
 function Cat:calculateSpeed(dt, acceleration)
+	if self:isDrifting() then self.speed.x = self.speed.x * AIR_FRICTION end
+
 	local speed = LivingObject.calculateSpeed(self, dt, acceleration)
 	if self.thrown then
 		speed.x = self.thrown.x
@@ -74,6 +76,12 @@ function Cat:calculateSpeed(dt, acceleration)
 		self.thrown.y = nil
 	end
 	return speed
+end
+
+-- in the air without anybody steering. a leap off the turtle has to get over the side of the shell
+function Cat:isDrifting()
+	return self.airTime > 0 and not self.pouncing and not self.paralyzed
+		and not self.forces[MOVE_LEFT] and not self.forces[MOVE_RIGHT]
 end
 
 function Cat:calculatePositionDelta(dt, acceleration)

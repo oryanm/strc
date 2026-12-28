@@ -60,7 +60,7 @@ Running is good. Don't change it.
 - [x] **Keep the direction on the turtle.** Press right in the middle of a jump on the turtle and hold it: the cat never gets
   off, because `Cat:run` only unlocks when `jumpTime` is 0. Check: it gets off when it lands. A cat that jumps *onto* the
   turtle while it holds a direction must still stay on.
-- [ ] **Brake in the air.** Let go in a jump and the cat drifts 139 px at full speed. Slow it down in the air, but less than
+- [x] **Brake in the air.** Let go in a jump and the cat drifts 139 px at full speed. Slow it down in the air, but less than
   on the ground. A cat that a tank throws doesn't brake. Check: the drift is less than 70 px.
 - [ ] **Slide into the lock.** Landing on the turtle moves the cat up to 28 px in one step. Spread it over about 5 steps. The
   gun must still work from the first one. Check: the cat never moves more than 10 px in a step.

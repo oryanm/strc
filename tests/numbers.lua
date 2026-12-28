@@ -55,13 +55,35 @@ function numbers.numbers()
 	for _, hold in ipairs({ 1, 30 }) do
 		local cat = world.walk(300)
 		cat:jump()
-		local top = 0
+		local top, length = 0, 0
 		for i = 1, 60 do
 			if i == hold + 1 then cat:afterJump() end
 			step()
 			top = math.max(top, heightOf(cat))
+			if heightOf(cat) > 1 then length = i end
 		end
-		show('jump held for %d steps: %.0f px high', hold, top)
+		show('jump held for %d steps: %.0f px high, %d steps long', hold, top, length)
+	end
+
+	for _, hold in ipairs({ 2, 60 }) do
+		local cat = world.ride()
+		cat:moveRight()
+		local landed
+		for i = 1, 60 do
+			if i == hold + 1 then cat:afterMoveRight() end
+			step()
+			landed = landed or (not cat.pouncing and { x(cat) - x(game.turtle), i })
+		end
+		show('leaping off the turtle, direction held for %d steps: pounces %.0f px away after %d steps', hold, landed[1], landed[2])
+	end
+
+	do
+		local cat = world.walk(300)
+		local tank = world.enemy('tank', x(cat) + 150)
+		world.stepsUntil(120, function() return cat.thrown end)
+		local before = x(cat)
+		step(60)
+		show('a tank throws the cat %.0f px', before - x(cat))
 	end
 
 	world.ride()

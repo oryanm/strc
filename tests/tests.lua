@@ -413,4 +413,70 @@ test('the cat stays on the turtle after it jumped onto it', function()
 	check(cat.locked, 'the cat is %.0f px from the turtle', x(cat) - x(game.turtle))
 end)
 
+test('the cat slows down in the air when nobody steers it', function()
+	local cat = world.walk(300)
+	cat:moveRight()
+	step(20)
+	cat:jump()
+	step(10)
+	cat:afterMoveRight()
+	local before = x(cat)
+	step(5)
+	check(x(cat) - before > 15, 'the cat stops at once')
+	world.stepsUntil(60, function() return heightOf(cat) < 1 end)
+	check(x(cat) - before < 70, 'the cat drifts %.0f px', x(cat) - before)
+end)
+
+test('a short press is enough to leap over the side of the shell', function()
+	local cat = world.ride()
+	cat:moveRight()
+	step(4)
+	cat:afterMoveRight()
+	local start = x(game.turtle)
+	step(60)
+	check(x(cat) - start > 150, 'the cat only gets %.0f px far', x(cat) - start)
+end)
+
+test('landing on the turtle slides the cat to the middle', function()
+	for distance = 130, 170, 8 do
+		local cat = world.walk(distance)
+		cat:moveLeft()
+		cat:jump()
+		local last, furthest, middle = x(cat), 0
+		for i = 1, 60 do
+			step()
+			furthest = math.max(furthest, math.abs(x(cat) - last))
+			last = x(cat)
+			if cat.locked and not middle then
+				middle = i
+				check(cat.weapon == cat.weapons.long, 'the cat has no gun')
+			end
+			if middle and i >= middle + 8 then
+				check(math.abs(x(cat) - x(game.turtle)) < 2, 'after 8 steps the cat is %.1f px off', x(cat) - x(game.turtle))
+			end
+		end
+		check(middle, 'the cat never locked on')
+		check(furthest < 10, 'the cat moved %.1f px in one step', furthest)
+	end
+end)
+
+test('a jump falls faster than it rises and is as high as ever', function()
+	for hold, expected in pairs({ [1] = 93, [30] = 162 }) do
+		local cat = world.walk(300)
+		cat:jump()
+		local top, rise, fall = 0, 0, 0
+		for i = 1, 60 do
+			if i == hold + 1 then cat:afterJump() end
+			step()
+			if heightOf(cat) > top then
+				top, rise = heightOf(cat), i
+			elseif heightOf(cat) > 1 then
+				fall = i - rise
+			end
+		end
+		check(math.abs(top - expected) < 4, 'the jump is %.0f px high', top)
+		check(fall < rise * 0.85, 'it rises for %d steps and falls for %d', rise, fall)
+	end
+end)
+
 return tests
