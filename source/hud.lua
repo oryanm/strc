@@ -22,8 +22,9 @@ function hud:draw()
 
 	if game.state == 'playing' then
 		self:drawBlockedAim()
+		self:drawReload()
 		if game.cat.locked and game.turtle:isBlocked() then
-			self:print('Something heavy blocks the turtle. Jump off and claw it!', 0, 62, canvas.size.x, 'center')
+			self:print("A tank blocks the turtle. Jump off, dodge its charge and claw it while it's dizzy!", 0, 62, canvas.size.x, 'center')
 		end
 	end
 
@@ -96,6 +97,25 @@ function hud:drawBlockedAim()
 		love.graphics.circle('line', target.x, target.y, 13)
 		love.graphics.line(target.x - 9, target.y - 9, target.x + 9, target.y + 9)
 	end
+
+	love.graphics.setLineWidth(1)
+	love.graphics.setColor(1, 1, 1)
+end
+
+-- a ring around the mouse, which closes when the gun is ready
+function hud:drawReload()
+	local gun = game.cat.weapons.long
+	if not gun.reloading then return end
+
+	local target, radius = mouse.getPosition(), 21
+	local top, done = -math.pi / 2, gun:reloadProgress()
+
+	love.graphics.setLineWidth(8)
+	love.graphics.setColor(0, 0, 0, 0.55)
+	love.graphics.circle('line', target.x, target.y, radius)
+	love.graphics.setLineWidth(5)
+	love.graphics.setColor(1, 0.93, 0.35)
+	love.graphics.arc('line', 'open', target.x, target.y, radius, top, top + 2 * math.pi * done, 48)
 
 	love.graphics.setLineWidth(1)
 	love.graphics.setColor(1, 1, 1)

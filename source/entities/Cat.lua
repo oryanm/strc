@@ -150,7 +150,7 @@ function Cat:collide(otherObject)
 	if self:isHostileTo(otherObject) then
 		if self.pouncing then self:pounce() end
 		-- bump back, unless the turtle holds the cat in place
-		self.forces[otherObject.name] = not self.locked and self.safeTime == 0 and self:calculateBump(otherObject) or nil
+		self.forces[otherObject.name] = not self.locked and (self.safeTime == 0 or otherObject.state == 'charge') and self:calculateBump(otherObject) or nil
 	end
 end
 
@@ -176,7 +176,7 @@ function Cat:takeHit(damage)
 		return
 	end
 
-	if self.safeTime > 0 or self.pouncing then return end
+	if damage == 0 or self.safeTime > 0 or self.pouncing then return end
 
 	LivingObject.takeHit(self, damage)
 	self.safeTime = HIT_SAFE_TIME
@@ -197,7 +197,7 @@ function Cat:pounce()
 		if math.abs(enemyX - x) < POUNCE_RANGE and math.abs(enemyY - y) < POUNCE_RANGE / 2 then
 			local away = enemyX < game.turtle.shape:center() and -1 or 1
 			enemy.speed = vector.new(away * 300, -700) * (enemy.kind.steady or 1)
-			enemy:takeHit(POUNCE_DAMAGE * self:strength(), true)
+			enemy:takeHit(POUNCE_DAMAGE * self:strength(), 'pounce')
 		end
 	end
 end

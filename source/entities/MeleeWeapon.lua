@@ -4,16 +4,19 @@ function MeleeWeapon:initialize(owner, shape)
 	Weapon.initialize(self, 'MeleeWeapon', owner, shape or
 		game.collider:addRectangle(0, 0, 50, 50))
 	self.baseDamage = 50
-	self.breaksArmour = true
+	self.attackKind = 'claws'
 
 	self.reach = 35
 	self:followOwner()
 	game.collider:setGhost(self.shape)
 	self.ready = true
+	-- whoever this swing has already hit. bumping into it again doesn't count
+	self.struck = {}
 end
 
 function MeleeWeapon:attack()
 	if self.ready then
+		self.struck = {}
 		self.attacking = true
 		self.ready = false
 		self.damage = self.baseDamage * self.owner:strength()

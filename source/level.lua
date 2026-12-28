@@ -10,9 +10,9 @@ level.length = level.finish + 800
 level.waves =
 {
 	{ ends = 1650, delay = 3.5, crowd = 5, first = { 'grunt', 'grunt', 'rat' }, enemies = { 'grunt', 'grunt', 'rat' } },
-	{ ends = 3150, delay = 3.0, crowd = 7, first = { 'tank' }, enemies = { 'grunt', 'grunt', 'runner', 'rat' } },
-	{ ends = 4650, delay = 2.5, crowd = 8, first = { 'pig', 'rat' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'tank' } },
-	{ ends = level.finish, delay = 2.0, crowd = 10, first = { 'rat', 'tank' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'rat', 'tank' } }
+	{ ends = 3150, delay = 3.6, crowd = 7, first = { 'tank' }, enemies = { 'grunt', 'grunt', 'runner', 'rat' } },
+	{ ends = 4650, delay = 3.0, crowd = 8, first = { 'pig', 'rat' }, enemies = { 'grunt', 'grunt', 'runner', 'pig', 'pig', 'rat' } },
+	{ ends = level.finish, delay = 2.4, crowd = 10, first = { 'rat', 'tank' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'rat', 'tank' } }
 }
 
 function level:start()

@@ -2,17 +2,17 @@
 -- topSpeed: for enemies without friction to slow them down
 -- altitude: how high above earth it flies. every enemy picks its own between the lowest and the highest
 -- pack: how many come at once
--- armour: how many hits of the claws it takes to break it. until then bullets hardly do anything
 -- blocks: the turtle can't walk past it
 -- steady: how much of a bump it feels, knockback: how much of a bump it gives
 -- drop: the chance that it leaves something behind
+-- class: for enemies that do more than walk or fly at the turtle
 ENEMIES =
 {
 	grunt = { width = 20, height = 20, health = 50, damage = 10, force = 1000, drop = 0.1, color = { 0.80, 0.27, 0.22 } },
 	runner = { width = 16, height = 26, health = 20, damage = 5, force = 2800, drop = 0.1, color = { 0.95, 0.62, 0.15 } },
 	pig = { width = 32, height = 22, health = 30, damage = 10, force = 1000, topSpeed = 130, altitude = { 30, 400 }, drop = 0.1, color = { 0.96, 0.62, 0.70 } },
 	rat = { width = 16, height = 10, health = 10, damage = 2, force = 2200, pack = 8, knockback = 0.3, drop = 0.03, color = { 0.86, 0.80, 0.90 } },
-	tank = { width = 58, height = 52, health = 200, damage = 12, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } }
+	tank = { width = 58, height = 52, health = 150, damage = 12, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } }
 }
 
 -- how far from the turtle's center a flying enemy ends its dive
@@ -39,7 +39,7 @@ end
 function Enemy.spawn(kind)
 	local x = camera._x + game:screenWidth() + 60
 	for i = 1, ENEMIES[kind].pack or 1 do
-		Enemy:new(kind, x)
+		(ENEMIES[kind].class or Enemy):new(kind, x)
 		x = x + ENEMIES[kind].width * (0.7 + math.random())
 	end
 end
@@ -56,7 +56,6 @@ function Enemy:initialize(kind, x)
 
 	self:setHealth(self.kind.health)
 	self.damage = self.kind.damage
-	self.armour = self.kind.armour or 0
 	self.knockback = self.kind.knockback
 	self.team = TEAMS.DARKSIDE
 	self.forces[WALK] = vector.new(self.direction * self.kind.force, 0)
@@ -111,21 +110,12 @@ end
 function Enemy:rebound(otherObject)
 	self.forces[otherObject.name] = nil
 	if self:isHostileTo(otherObject) and not self.dead then
-		self:takeHit(otherObject.damage, otherObject.breaksArmour)
-	end
-end
-
-function Enemy:takeHit(damage, breaksArmour)
-	if self.armour > 0 then
-		self.clankTime = game.time
-		if breaksArmour then
-			self.armour = self.armour - 1
-		else
-			damage = damage * 0.1
+		if otherObject.struck then
+			if otherObject.struck[self] then return end
+			otherObject.struck[self] = true
 		end
+		self:takeHit(otherObject.damage, otherObject.attackKind)
 	end
-
-	LivingObject.takeHit(self, damage)
 end
 
 function Enemy:calculateBump(otherObject)
@@ -168,33 +158,12 @@ function Enemy:draw()
 		love.graphics.setLineWidth(1)
 	end
 
-	if self.kind.armour then
-		-- a horn
-		love.graphics.setColor(0.95, 0.92, 0.80)
-		love.graphics.polygon('fill', x1, y1 + 18, x1, y1 + 30, x1 - 14, y1 + 16)
-		self:drawArmour(x1, y1, width, height)
-	end
-
 	love.graphics.setColor(0.1, 0.1, 0.1)
-	love.graphics.rectangle('fill', x1 + 4, y1 + (self.kind.eye or 5), 3, 4)
+	love.graphics.rectangle('fill', x1 + 4, y1 + 5, 3, 4)
 	love.graphics.setColor(1, 1, 1)
 end
 
 -- whoever comes in a pack dies from a single hit
 function Enemy:drawHealth()
 	if not self.kind.pack then LivingObject.drawHealth(self) end
-end
-
--- one plate for every hit it still takes. they flash when something bounces off
-function Enemy:drawArmour(x, y, width, height)
-	local flash = self.clankTime and game.time - self.clankTime < 0.05
-	local plate = (width - 12) / self.kind.armour
-
-	for i = 1, self.armour do
-		local left = x + width - i * plate
-		love.graphics.setColor(0.25, 0.28, 0.32)
-		love.graphics.rectangle('fill', left, y - 5, plate - 1, height - 4, 5)
-		if flash then love.graphics.setColor(1, 1, 1) else love.graphics.setColor(0.58, 0.64, 0.70) end
-		love.graphics.rectangle('fill', left + 2, y - 3, plate - 5, height - 8, 4)
-	end
 end

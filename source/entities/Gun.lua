@@ -83,12 +83,18 @@ function Gun:reload()
 	game.timer.cancel(self.handle)
 	self.attacking = false
 	self.reloading = true
+	self.reloadStart = game.time
 	self.loadingHandle = game.timer.add(self.reloadDelay, function()
 		self.loadedAmmo = self.clipSize
 		self.reloading = false
 		-- keep firing if the trigger is still held
 		if self.triggered then self:attack() end
 	end)
+end
+
+-- how much of the reload is done, from 0 to 1
+function Gun:reloadProgress()
+	return math.clamp((game.time - self.reloadStart) / self.reloadDelay, 0, 1)
 end
 
 function Gun:safe()
