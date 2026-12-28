@@ -1,15 +1,15 @@
 -- force: how hard it pushes forward. friction with earth turns it into a steady speed
 -- topSpeed: for enemies without friction to slow them down
--- altitude: how high above earth it flies
+-- altitude: how high above earth it flies. every enemy picks its own between the lowest and the highest
 ENEMIES =
 {
 	grunt = { width = 20, height = 20, health = 50, damage = 10, force = 1000, color = { 0.80, 0.27, 0.22 } },
 	runner = { width = 16, height = 26, health = 20, damage = 5, force = 2800, color = { 0.95, 0.62, 0.15 } },
-	pig = { width = 32, height = 22, health = 30, damage = 10, force = 1000, topSpeed = 130, altitude = 125, color = { 0.96, 0.62, 0.70 } }
+	pig = { width = 32, height = 22, health = 30, damage = 10, force = 1000, topSpeed = 130, altitude = { 30, 400 }, color = { 0.96, 0.62, 0.70 } }
 }
 
--- how close to the turtle a flying enemy starts its dive
-DIVE_DISTANCE = 230
+-- how far from the turtle's center a flying enemy ends its dive
+DIVE_DISTANCE = 170
 
 Enemy = class('Enemy', LivingObject)
 Enemy.sequence = 0
@@ -25,9 +25,10 @@ end
 function Enemy:initialize(kind, x)
 	Enemy.sequence = Enemy.sequence + 1
 	self.kind = ENEMIES[kind]
+	self.altitude = self.kind.altitude and math.random(unpack(self.kind.altitude)) or 0
 	LivingObject.initialize(self, 'Enemy#' .. Enemy.sequence, game.collider:addRectangle(
 		x or camera._x + game:screenWidth() + 60,
-		game:groundLevel() - (self.kind.altitude or 0) - self.kind.height,
+		game:groundLevel() - self.altitude - self.kind.height,
 		self.kind.width, self.kind.height))
 	game.collider:addToGroup('Enemies', self.shape)
 
@@ -56,15 +57,14 @@ function Enemy:update(dt)
 	end
 end
 
--- a spring which holds the enemy at its altitude, and pulls it down on the turtle when it's close
+-- a spring which holds the enemy at its altitude, and then on a slope down to the turtle.
+-- the higher it flies the sooner it dives
 function Enemy:calculateFlyingForce()
 	local x, y = self.shape:center()
 	local turtleX, turtleY = game.turtle.shape:center()
-	local target = game:groundLevel() - self.kind.altitude - self.kind.height / 2
-
-	if math.abs(x - turtleX) < DIVE_DISTANCE then
-		target = turtleY
-	end
+	local cruise = game:groundLevel() - self.altitude - self.kind.height / 2
+	local dive = turtleY - math.max(math.abs(x - turtleX) - DIVE_DISTANCE, 0)
+	local target = math.max(cruise, dive)
 
 	return vector.new(0, (target - y) * 30 - self.speed.y * 8)
 end
