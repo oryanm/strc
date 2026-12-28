@@ -1,0 +1,88 @@
+-- the real game without a window, and shortcuts to set up a scene in it
+local source = love.filesystem.getSource() .. '/../source/'
+package.path = source .. '?.lua;' .. source .. '?/init.lua;' .. package.path
+
+local function silent() return setmetatable({}, { __index = function() return function() end end }) end
+love.graphics = silent()
+dofile(source .. 'main.lua')
+for name, value in pairs(speakers) do if type(value) == 'function' then speakers[name] = function() end end end
+speakers.sound = silent()
+menu.open = function() end
+
+world = { aim = vector.new(480, 300) }
+mouse.getPosition = function() return world.aim end
+
+function world.step(count)
+	for _ = 1, count or 1 do
+		game:update(DELTA)
+		camera:positionCamera(20, 50)
+	end
+end
+
+function world.x(object) return (object.shape:center()) end
+
+function world.heightOf(object)
+	local _, _, _, bottom = object.shape:bbox()
+	return game:groundLevel() - bottom
+end
+
+-- the debug level with the cat on the turtle
+function world.ride()
+	if game.state ~= 'stopped' and game.turtle then game:stop() end
+	level.endless = true
+	level:choose(1)
+	game:start()
+	game.cat:moveTo(world.x(game.turtle), game:groundLevel() - 140)
+	world.step(40)
+	assert(game.cat.locked, 'the cat should be on the turtle')
+	return game.cat
+end
+
+-- the debug level with the cat on the ground, that far from the middle of the turtle
+function world.walk(distance)
+	local cat = world.ride()
+	cat:moveRight()
+	cat:afterMoveRight()
+	world.step(60)
+	cat:moveTo(world.x(game.turtle) + distance, game:groundLevel() - 34)
+	cat.speed = vector.new()
+	world.step(40)
+	assert(not cat.locked and world.heightOf(cat) < 1, 'the cat should be on the ground')
+	return cat
+end
+
+function world.enemy(kind, x, altitude)
+	return (ENEMIES[kind].class or Enemy):new(kind, x - ENEMIES[kind].width / 2, altitude)
+end
+
+-- one that doesn't do anything by itself
+function world.dummy(kind, x, altitude)
+	local enemy = world.enemy(kind, x, altitude)
+	enemy.update = function() end
+	enemy.damage, enemy.knockback = 0, 0
+	return enemy
+end
+
+-- fires from the gun at a point in the level
+function world.shoot(x, y)
+	local gun = game.cat.weapons.long
+	return Projectile:new(gun, vector.new(x, y), game.collider:addPoint(gun:muzzle():unpack()))
+end
+
+-- what the turtle loses to every hit from now on
+function world.recordHits(object)
+	local hits, takeHit = {}, object.takeHit
+	object.takeHit = function(self, damage, ...)
+		if damage > 0 then hits[#hits + 1] = damage end
+		return takeHit(self, damage, ...)
+	end
+	return hits
+end
+
+-- how many steps until it's true, or nil
+function world.stepsUntil(limit, condition)
+	for i = 1, limit do
+		world.step()
+		if condition() then return i end
+	end
+end

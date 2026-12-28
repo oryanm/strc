@@ -1,0 +1,259 @@
+local step, x, heightOf = world.step, world.x, world.heightOf
+
+-- a list, so that they run in this order
+local tests = {}
+local function test(name, run) tests[#tests + 1] = { name = name, run = run } end
+
+local function check(condition, ...)
+	if not condition then error(string.format(...), 2) end
+end
+
+test('claws hurt a clinger on the shell at once', function()
+	world.ride()
+	local clinger = world.enemy('clinger', x(game.turtle) + 160)
+	step(120)
+	check(clinger.latched, 'the clinger should hold on to the shell')
+
+	local cat = world.walk(300)
+	clinger = world.enemy('clinger', x(game.turtle) + 160)
+	step(60)
+	cat:moveTo(x(game.turtle) + 145, game:groundLevel() - 34)
+	cat:face(DIRECTION.LEFT)
+	step(2)
+	cat:attack()
+	local steps = world.stepsUntil(30, function() return clinger.dead end)
+	check(steps and steps <= 2, 'took %s steps', steps)
+end)
+
+test('claws hit whoever they touch once per swing', function()
+	local cat = world.walk(300)
+	local tank = world.dummy('tank', x(cat) + 60)
+	local hits = world.recordHits(tank)
+	cat:attack()
+	step(30)
+	check(#hits == 1, 'one swing hit %d times', #hits)
+	cat:attack()
+	step(30)
+	check(#hits == 2, 'two swings hit %d times', #hits)
+end)
+
+test('claws reach a rat during a small hop', function()
+	for hop = 0, 8, 2 do
+		local cat = world.walk(300)
+		local rat = world.dummy('rat', x(cat) + 38)
+		cat.update = function() end
+		cat:moveTo(x(cat), game:groundLevel() - 33.5 - hop)
+		cat:attack()
+		step(15)
+		check(rat.dead, 'missed from %d px up', hop)
+	end
+end)
+
+test('claws miss whoever is behind the cat', function()
+	local cat = world.walk(300)
+	local rat = world.dummy('rat', x(cat) - 38)
+	cat:face(DIRECTION.RIGHT)
+	cat:attack()
+	step(15)
+	check(not rat.dead, 'the rat is dead')
+end)
+
+test('a shield stops the claws in front and not from behind', function()
+	for _, side in ipairs({ DIRECTION.LEFT, DIRECTION.RIGHT }) do
+		local cat = world.walk(300)
+		local carrier = world.dummy('shield', x(cat) + 45)
+		carrier.direction = side
+		cat:face(DIRECTION.RIGHT)
+		cat:attack()
+		step(15)
+		check((carrier.health < 100) == (side == DIRECTION.RIGHT), 'facing %d it has %d health', side, carrier.health)
+	end
+end)
+
+test('a bullet hurts as soon as it gets there', function()
+	world.ride()
+	local grunt = world.dummy('grunt', x(game.turtle) + 400)
+	local bullet = world.shoot(grunt.shape:center())
+	for _ = 1, 60 do
+		step()
+		local inside = game.objects[bullet.name] and grunt.shape:contains(bullet.shape:center())
+		check(not inside or grunt.health < 50, 'it flies through the grunt without hurting it')
+	end
+	check(grunt.health == 40, 'the grunt has %d health', grunt.health)
+end)
+
+test('a bullet hurts only one enemy', function()
+	world.ride()
+	local grunts = {}
+	for i = 1, 3 do grunts[i] = world.dummy('grunt', x(game.turtle) + 400) end
+	world.shoot(grunts[1].shape:center())
+	step(60)
+	local hurt = 0
+	for _, grunt in ipairs(grunts) do if grunt.health < 50 then hurt = hurt + 1 end end
+	check(hurt == 1, 'it hurt %d', hurt)
+end)
+
+test('a bullet hits the nearest enemy on its way', function()
+	world.ride()
+	-- the bullet gets past both of them in one step
+	local far, near = world.dummy('rat', x(game.turtle) + 409, 0), world.dummy('rat', x(game.turtle) + 400, 0)
+	world.shoot(x(far), select(2, far.shape:center()))
+	step(60)
+	check(near.dead and not far.dead, 'near dead: %s, far dead: %s', near.dead, far.dead)
+end)
+
+test('no bullet passes through an enemy it was aimed at', function()
+	for _, kind in ipairs({ 'rat', 'runner', 'grunt', 'clinger' }) do
+		world.ride()
+		local missed, shots = 0, 0
+		for distance = 130, 680, 11 do
+			for _, part in ipairs({ -0.3, 0, 0.3 }) do
+				local enemy = world.dummy(kind, x(game.turtle) + distance)
+				enemy.health = 1000
+				local enemyX, enemyY = enemy.shape:center()
+				local target = vector.new(enemyX + part * enemy.kind.width, enemyY + part * enemy.kind.height)
+				local muzzle = game.cat.weapons.long:muzzle()
+				if not game.turtle:findHit(muzzle, target - muzzle) then
+					shots = shots + 1
+					world.shoot(target:unpack())
+					step(62)
+					if enemy.health == 1000 then missed = missed + 1 end
+				end
+				enemy:destroy()
+			end
+		end
+		check(shots > 100 and missed == 0, '%d of %d missed a %s', missed, shots, kind)
+	end
+end)
+
+test('the shell and a shield stop bullets', function()
+	world.ride()
+	local rat = world.dummy('rat', x(game.turtle) + 112)
+	world.shoot(rat.shape:center())
+	local carrier = world.dummy('shield', x(game.turtle) + 400)
+	world.shoot(carrier.shape:center())
+	step(60)
+	check(not rat.dead, 'the rat behind the shell is dead')
+	check(carrier.health == 100, 'the shield carrier has %d health', carrier.health)
+end)
+
+test('everybody bites the turtle at a steady pace', function()
+	-- damage per second
+	local expected = { grunt = 18, runner = 19, rat = 6, shield = 18, tank = 16 }
+	for kind, damage in pairs(expected) do
+		world.ride()
+		local enemy = world.enemy(kind, x(game.turtle) + 160)
+		step(120)
+		local hits, total = world.recordHits(game.turtle), 0
+		for _ = 1, 1200 do
+			step()
+			enemy.health = enemy.maxHealth
+		end
+		for _, hit in ipairs(hits) do total = total + hit / 20 end
+		check(math.abs(total - damage) <= damage * 0.15, 'a %s does %.1f damage per second instead of %d', kind, total, damage)
+	end
+end)
+
+test('a bump never teleports anybody', function()
+	local cat = world.walk(300)
+	local grunt = world.enemy('grunt', x(cat) + 60)
+	cat:moveRight()
+	local catX, gruntX, furthest = x(cat), x(grunt), 0
+	for _ = 1, 40 do
+		step()
+		furthest = math.max(furthest, math.abs(x(cat) - catX), math.abs(x(grunt) - gruntX))
+		catX, gruntX = x(cat), x(grunt)
+	end
+	check(cat.health < 100, 'the grunt should have bitten the cat')
+	-- running takes almost 6
+	check(furthest < 10, 'moved %.1f px in one step', furthest)
+end)
+
+test('walking into a rat is not landing on it', function()
+	local cat = world.walk(300)
+	world.dummy('rat', x(cat) + 60)
+	cat:moveRight()
+	local highest = 0
+	for _ = 1, 30 do
+		step()
+		highest = math.max(highest, heightOf(cat))
+	end
+	check(highest < 1, 'the cat was lifted %.1f px', highest)
+end)
+
+test('the cat lands on the back of a tank', function()
+	local cat = world.walk(300)
+	local tank = world.dummy('tank', x(cat))
+	cat:moveTo(x(tank) + 20, game:groundLevel() - 150)
+	step(40)
+	check(math.abs(heightOf(cat) - tank.kind.height) < 5, 'the cat is %.1f px up', heightOf(cat))
+end)
+
+test('nobody walks into the shell', function()
+	for _, kind in ipairs({ 'grunt', 'runner', 'rat', 'shield', 'tank' }) do
+		world.ride()
+		local enemy = world.enemy(kind, x(game.turtle) + 200)
+		for _ = 1, 400 do
+			step()
+			enemy.health = enemy.maxHealth
+			local left = enemy.shape:bbox()
+			local inside = x(game.turtle) + turtleBody.halfWidth - left
+			check(inside < 10, 'a %s is %.1f px in the shell', kind, inside)
+		end
+	end
+end)
+
+test('a charging tank throws the cat and hurts it once', function()
+	local cat = world.walk(400)
+	local tank = world.enemy('tank', x(cat) + 150)
+	local before = x(cat)
+	local hits = world.recordHits(cat)
+	check(world.stepsUntil(120, function() return cat.thrown end), 'the cat was never thrown')
+	step(20)
+	check(#hits >= 1 and cat.health == 80, 'the cat has %d health', cat.health)
+	check(tank.state == 'proud', 'the tank is %s', tank.state)
+	check(before - x(cat) > 100, 'the cat only flew %.0f px', before - x(cat))
+end)
+
+test('a charging tank hurts the turtle and gets dizzy', function()
+	local cat = world.walk(300)
+	local tank = world.dummy('tank', x(game.turtle) + 170)
+	tank.update = nil
+	tank:enter('charge')
+	tank.direction = DIRECTION.LEFT
+	tank.forces[WALK] = vector.new(-9000, 0)
+	cat:moveTo(x(game.turtle) + 600, game:groundLevel() - 34)
+	local hits = world.recordHits(game.turtle)
+	step(20)
+	check(tank.state == 'dizzy', 'the tank is %s', tank.state)
+	check(#hits == 1 and hits[1] == 20, 'the turtle was hit %d times', #hits)
+end)
+
+test('a pig explodes on the turtle once', function()
+	world.ride()
+	world.enemy('pig', x(game.turtle) + 360, 100)
+	local hits = world.recordHits(game.turtle)
+	step(240)
+	check(#hits == 1 and hits[1] == 100, 'the turtle was hit %d times', #hits)
+end)
+
+test('a pounce hurts and throws whoever is around', function()
+	local cat = world.ride()
+	local grunt = world.enemy('grunt', x(game.turtle) + 220)
+	cat:moveRight()
+	check(world.stepsUntil(90, function() return grunt.health < 50 end), 'the grunt is unhurt')
+	check(cat.health == 100, 'the cat has %d health', cat.health)
+	local before = x(grunt)
+	step(20)
+	check(x(grunt) > before, 'the grunt was not thrown away')
+end)
+
+test('a hurt cat is safe for a moment', function()
+	local cat = world.walk(400)
+	for i = 1, 4 do world.enemy('grunt', x(cat) + 40 + i * 5) end
+	check(world.stepsUntil(60, function() return cat.health < 100 end), 'nobody bit the cat')
+	step(25)
+	check(cat.health == 90, 'the cat has %d health', cat.health)
+end)
+
+return tests

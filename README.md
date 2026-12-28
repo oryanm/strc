@@ -43,7 +43,12 @@ Reasons to jump off:
 Levels and their waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
 
 The original design from 2012-13 is transcribed in [design](design/README.md), with a list of the [ideas](design/ideas.md)
-that aren't in the game yet.
+that aren't in the game yet. What's next for movement and collisions is in the [physics plan](design/physics-plan.md).
+
+Tests
+====
+`./test.sh` plays the game without a window and checks how things move and hit each other. `./test.sh numbers` and
+`./test.sh balance 1 120` print how strong bites and bumps are, to compare before and after a change.
 
 Debug level
 ====

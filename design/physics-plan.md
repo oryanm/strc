@@ -1,0 +1,72 @@
+# Physics plan
+
+The goal is collisions and movement that feel tight in an arcade way. This plan is for whoever works on it next, person or
+agent. Tick a box when its check passes, and add what you learned that the next one needs.
+
+## Rules
+
+* Keep HardonCollider and leave LÖVE's physics (Box2D) off. The movement breaks physical rules on purpose: the cat is at
+  full speed in 6 steps, it locks to the middle of the turtle, tanks ignore a push from the cat, and pigs dive on a fixed
+  course. Box2D would only make sense for objects that have to stack, swing or tumble, and then only for those.
+* The game moves in steps of 1/60 second (`DELTA`). Test the steps, not the frames.
+* Write the failing test first, in `tests/tests.lua`. One fix is one commit.
+* Movement and damage are tied to each other. Run `./test.sh numbers` and `./test.sh balance 1 120` (and level 2) before
+  and after every change, and explain each number that moved.
+* `LivingObject:calculatePositionDelta` counts the acceleration twice: the speed already includes it. Leave it alone unless
+  you retune everything. Without it the cat, the turtle and every enemy get slower and jumps get lower.
+
+## Order
+
+Part 1 comes first, because it decides how contacts work. Parts 2 and 3 don't depend on each other. Part 2 edits
+`Cat.lua` and `const.lua`. Part 3 edits drawing code and `main.lua`. Impact effects in part 3 need the moment of the hit,
+which part 1 adds.
+
+## Part 1: collisions
+
+Measured before the fixes with `./test.sh` and `./test.sh numbers`.
+
+| | Problem | Before | Check | Done |
+| --- | --- | --- | --- | --- |
+| 1 | Damage comes when a contact ends, not when it starts | The claws take 13 steps (217 ms) to hurt a clinger on the shell. A bullet flies through an enemy before it hurts, and hurts everybody it overlaps | `claws hurt a clinger`, `a bullet hurts as soon`, `a bullet hurts only one` | [ ] |
+| 2 | How often an enemy bites depends on how far it bounces | A shield carrier does 62 damage per second, a grunt 18 | `everybody bites the turtle` | [ ] |
+| 3 | The side of a contact is guessed from the angle between two centers | Walking into a rat lifts the cat 10 px, as if it landed on it | `walking into a rat` | [ ] |
+| 4 | A bump is a huge force that lasts one step | Everybody jumps 26 px in one step | `a bump never teleports` | [ ] |
+| 5 | The claws end above the feet | They miss a rat when the cat is 2 px up | `claws reach a rat` | [ ] |
+| 6 | Bullets are only checked where they are after each step | Some pass through a corner of an enemy | `no bullet passes`, `a bullet hits the nearest` | [ ] |
+
+## Part 2: jumping and landing
+
+Running is good. Don't change it.
+
+- [ ] **Remember an early jump.** A jump pressed even one step before landing is lost. Remember it for about 0.1 seconds.
+  Check: a jump pressed 1, 3 and 5 steps before landing jumps again. One pressed 15 steps before doesn't.
+- [ ] **Limit the jump without ground.** A cat that slides off the shell can jump in mid-air for as long as it falls, because
+  `jumpTime` only counts after a jump. Allow it for about 0.1 seconds. Check: it can jump 3 steps after it leaves the
+  ground, and can't after 15.
+- [ ] **Keep the direction on the turtle.** Press right in the middle of a jump on the turtle and hold it: the cat never gets
+  off, because `Cat:run` only unlocks when `jumpTime` is 0. Check: it gets off when it lands. A cat that jumps *onto* the
+  turtle while it holds a direction must still stay on.
+- [ ] **Brake in the air.** Let go in a jump and the cat drifts 139 px at full speed. Slow it down in the air, but less than
+  on the ground. A cat that a tank throws doesn't brake. Check: the drift is less than 70 px.
+- [ ] **Slide into the lock.** Landing on the turtle moves the cat up to 28 px in one step. Spread it over about 5 steps. The
+  gun must still work from the first one. Check: the cat never moves more than 10 px in a step.
+- [ ] **Fall faster than it rises.** Try 1.3 to 1.6 times the gravity on the way down. The height of the jump must stay the
+  same (93 px for a tap, 162 px held), because it decides what the cat can get over. This one is about taste, so ask the
+  owner to play it.
+
+## Part 3: drawing and impact
+
+- [ ] **Draw between the steps.** The game moves 60 times a second with vsync off, and draws the last step as it is. Set
+  `vsync` to 1 in `conf.lua`, remember every object's previous position, and draw between the two with
+  `accumulator / DELTA`. The camera needs the same. Don't blend across a jump like `moveTo` on unlock. Check: on a 120 Hz
+  display the turtle moves in every frame.
+- [ ] **Freeze on impact.** Skip 2 to 4 steps when the claws or a pounce hit. Never for bullets, there are 12 a second.
+- [ ] **Shake the camera** a little for a pounce, an exploding pig and a tank that runs into the shell. `camera.rotation` and
+  `camera:move` exist and nobody uses them.
+- [ ] **Flash white** when somebody is hurt, with a small shader. Tanks and shields already flash when something bounces off.
+- [ ] **Squash and stretch** the picture of the cat when it lands and jumps. The shape it collides with must not change.
+- [ ] **Dust and sparks** with `love.graphics.newParticleSystem`.
+- [ ] **Vary the pitch** of hits and shots by a few percent. `speakers:playSoundEffect` already takes a pitch.
+- [ ] **Load sounds once.** TEsound opens the file again for every sound (`love.audio.newSource(sound, "stream")`), also for
+  every shot.
+- [ ] **Gamepad**, with rumble. The joystick module is off in `conf.lua`.
