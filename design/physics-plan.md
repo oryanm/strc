@@ -62,7 +62,7 @@ Running is good. Don't change it.
   turtle while it holds a direction must still stay on.
 - [x] **Brake in the air.** Let go in a jump and the cat drifts 139 px at full speed. Slow it down in the air, but less than
   on the ground. A cat that a tank throws doesn't brake. Check: the drift is less than 70 px.
-- [ ] **Slide into the lock.** Landing on the turtle moves the cat up to 28 px in one step. Spread it over about 5 steps. The
+- [x] **Slide into the lock.** Landing on the turtle moves the cat up to 28 px in one step. Spread it over about 5 steps. The
   gun must still work from the first one. Check: the cat never moves more than 10 px in a step.
 - [ ] **Fall faster than it rises.** Try 1.3 to 1.6 times the gravity on the way down. The height of the jump must stay the
   same (93 px for a tap, 162 px held), because it decides what the cat can get over. This one is about taste, so ask the

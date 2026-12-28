@@ -54,9 +54,10 @@ function Cat:update(dt)
 	if self.jumpWanted > 0 then self:tryToJump() end
 	self.jumpWanted = self.jumpWanted - dt
 	self:limitJump(dt)
+	local previousX = self.shape:center()
 	LivingObject.update(self, dt)
 	self.airTime = self.airTime + dt
-	self:checkForLock()
+	self:checkForLock(previousX)
 	if self.locked then
 		-- face whatever the player is aiming at
 		self:face(mouse.getPosition().x + camera._x < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT)
@@ -105,17 +106,18 @@ function Cat:boundToScreen(positionDelta)
 	return positionDelta
 end
 
--- the cat locks on to the turtle anywhere above the center of the shell
-function Cat:checkForLock()
+-- the cat locks on to the turtle anywhere above the center of the shell.
+-- from there it slides to the middle, no matter where it was running
+function Cat:checkForLock(previousX)
 	local x, y = game.turtle.shape:center()
-	local inLockZone = self.shape:intersectsRay(x, y, 0, -1)
 
-	if inLockZone then
-		if not self.locked then self:lock() end
-		local _, cy = self.shape:center()
-		self:moveTo(x, cy)
+	if self.locked then
+		local _, catY = self.shape:center()
+		self:moveTo(previousX + math.clamp(x - previousX, -LOCK_SLIDE, LOCK_SLIDE), catY)
 	end
 
+	local inLockZone = self.shape:intersectsRay(x, y, 0, -1)
+	if inLockZone and not self.locked then self:lock() end
 	self.locked = inLockZone
 end
 
