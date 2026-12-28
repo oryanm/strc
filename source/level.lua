@@ -6,12 +6,13 @@ level.length = level.finish + 800
 
 -- a wave never runs out of enemies. it only ends once the turtle gets past `ends`
 -- delay: average seconds between enemies, crowd: most enemies alive at once
+-- first: who comes before the random ones, to show what's new
 level.waves =
 {
-	{ ends = 1650, delay = 4.0, crowd = 5, enemies = { 'grunt' } },
-	{ ends = 3150, delay = 3.0, crowd = 7, enemies = { 'grunt', 'grunt', 'runner' } },
-	{ ends = 4650, delay = 2.5, crowd = 8, enemies = { 'grunt', 'runner', 'pig' } },
-	{ ends = level.finish, delay = 1.8, crowd = 10, enemies = { 'grunt', 'runner', 'pig', 'pig' } }
+	{ ends = 1650, delay = 3.5, crowd = 5, first = { 'grunt', 'grunt', 'rat' }, enemies = { 'grunt', 'grunt', 'rat' } },
+	{ ends = 3150, delay = 3.0, crowd = 7, first = { 'tank' }, enemies = { 'grunt', 'grunt', 'runner', 'rat' } },
+	{ ends = 4650, delay = 2.5, crowd = 8, first = { 'pig', 'rat' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'tank' } },
+	{ ends = level.finish, delay = 2.0, crowd = 10, first = { 'rat', 'tank' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'rat', 'tank' } }
 }
 
 function level:start()
@@ -24,6 +25,7 @@ function level:startWave(number)
 	self.wave = number
 	self.waveTime = 0
 	self.spawnTime = 1
+	self.spawned = 0
 end
 
 function level:update(dt)
@@ -49,8 +51,9 @@ function level:spawnEnemies(dt)
 	local wave = self.waves[self.wave]
 	self.spawnTime = self.spawnTime - dt
 
-	if self.spawnTime <= 0 and Enemy.count() < wave.crowd then
-		Enemy:new(wave.enemies[math.random(#wave.enemies)])
+	if self.spawnTime <= 0 and Enemy.crowd() < wave.crowd then
+		self.spawned = self.spawned + 1
+		Enemy.spawn(wave.first[self.spawned] or wave.enemies[math.random(#wave.enemies)])
 		self.spawnTime = wave.delay * (0.6 + 0.8 * math.random())
 	end
 end

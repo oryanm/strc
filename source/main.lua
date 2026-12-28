@@ -25,6 +25,7 @@ require('entities.Weapon')
 require('entities.MeleeWeapon')
 require('entities.Gun')
 require('entities.Projectile')
+require('entities.Drop')
 
 function love.load()
 	-- LOVE stopped seeding math.random itself after 0.8

@@ -7,7 +7,7 @@ function Projectile:initialize(owner, target, shape)
 		shape or game.collider:addPoint(camera._x + 100, camera._y + 300))
 	game.collider:copyGroups(owner.shape, self.shape)
 	self.team = owner.team
-	self.damage = 10
+	self.damage = 10 * owner.owner:strength()
 	-- a bullet barely moves whoever it hits
 	self.knockback = 0.02
 	-- the position self wants to go to

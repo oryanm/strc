@@ -3,9 +3,8 @@ MeleeWeapon = class("MeleeWeapon", Weapon)
 function MeleeWeapon:initialize(owner, shape)
 	Weapon.initialize(self, 'MeleeWeapon', owner, shape or
 		game.collider:addRectangle(0, 0, 50, 50))
-	self.damage = 50
-	-- bullets the cat gets for a kill
-	self.loot = 15
+	self.baseDamage = 50
+	self.breaksArmour = true
 
 	self.reach = 35
 	self:followOwner()
@@ -17,6 +16,7 @@ function MeleeWeapon:attack()
 	if self.ready then
 		self.attacking = true
 		self.ready = false
+		self.damage = self.baseDamage * self.owner:strength()
 		game.collider:setSolid(self.shape)
 
 		game.timer.add(0.2, function()
@@ -34,12 +34,6 @@ function MeleeWeapon:attack()
 
 		speakers:playSoundEffect('mel.wav')
 	end
-end
-
--- this is the only way to get more ammo, so the cat can't stay on the turtle forever
-function MeleeWeapon:onKill(victim)
-	self.owner.weapons.long:addAmmo(self.loot)
-	self.lootTime = game.time
 end
 
 function MeleeWeapon:draw()

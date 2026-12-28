@@ -10,9 +10,6 @@ function Gun:initialize(owner, shape)
 	self.fireRate = 0.08
 	self.clipSize = 30
 	self.loadedAmmo = self.clipSize
-	-- what's left after the clip
-	self.maxAmmo = 60
-	self.ammo = self.maxAmmo
 	self.reloading = false
 	self.reloadDelay = 1
 	-- is the trigger held
@@ -22,14 +19,6 @@ function Gun:initialize(owner, shape)
 	the mouse button while he switches from melee to ranged weapon for the first time ]]
 	self:attack()
 	self:afterAttack()
-end
-
-function Gun:addAmmo(amount)
-	self.ammo = math.min(self.ammo + amount, self.maxAmmo)
-end
-
-function Gun:isEmpty()
-	return self.loadedAmmo + self.ammo <= 0
 end
 
 function Gun:attack()
@@ -88,17 +77,14 @@ function Gun:fireProjectile()
 end
 
 function Gun:reload()
-	if self.reloading or self.ammo <= 0 or self.loadedAmmo >= self.clipSize then return end
+	if self.reloading or self.loadedAmmo >= self.clipSize then return end
 
 	-- stop firing in the middle of a clip
 	game.timer.cancel(self.handle)
 	self.attacking = false
 	self.reloading = true
 	self.loadingHandle = game.timer.add(self.reloadDelay, function()
-		-- fill the clip up with what is left
-		local rounds = math.min(self.ammo, self.clipSize - self.loadedAmmo)
-		self.loadedAmmo = self.loadedAmmo + rounds
-		self.ammo = self.ammo - rounds
+		self.loadedAmmo = self.clipSize
 		self.reloading = false
 		-- keep firing if the trigger is still held
 		if self.triggered then self:attack() end

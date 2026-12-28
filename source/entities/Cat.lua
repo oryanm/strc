@@ -30,9 +30,16 @@ function Cat:initialize(shape)
 
 	self.paralyzed = false
 	self.locked = false
+	-- jumping off the turtle ends with a pounce on whoever is below
+	self.pouncing = false
+	-- how much longer nothing can hurt the cat, and how much longer it hits twice as hard
+	self.safeTime = 0
+	self.powerTime = 0
 end
 
 function Cat:update(dt)
+	self.safeTime = math.max(self.safeTime - dt, 0)
+	self.powerTime = math.max(self.powerTime - dt, 0)
 	self:limitJump(dt)
 	LivingObject.update(self, dt)
 	self:checkForLock()
@@ -80,6 +87,7 @@ function Cat:checkForLock()
 end
 
 function Cat:lock()
+	self.pouncing = false
 	self.weapon = self.weapons.long
 
 	-- the turtle pays for the damage the cat took on foot, but never with its life
@@ -119,14 +127,18 @@ function Cat:draw()
 	local x1, y1, x2 = self.shape:bbox()
 	-- the picture faces right. flip it around its left edge to face left
 	local x = self.direction == DIRECTION.RIGHT and x1 or x2
-	love.graphics.setColor(1, 1, 1)
+	love.graphics.setColor(1, 1, 1, self.safeTime * 12 % 1 > 0.5 and 0.4 or 1)
 	love.graphics.draw(cati, math.floor(x), math.floor(y1), 0, self.direction, 1)
+	love.graphics.setColor(1, 1, 1)
+	self:drawPounce()
 end
 
 function Cat:collide(otherObject)
 	if LivingObject.collide(self, otherObject) == "UP" then
 		-- reset jumping
 		self.jumpTime = 0
+
+		if otherObject == game.earth and self.pouncing then self:pounce() end
 
 		if otherObject == game.turtle then
 			-- start walking
@@ -136,8 +148,9 @@ function Cat:collide(otherObject)
 	end
 
 	if self:isHostileTo(otherObject) then
+		if self.pouncing then self:pounce() end
 		-- bump back, unless the turtle holds the cat in place
-		self.forces[otherObject.name] = not self.locked and self:calculateBump(otherObject) or nil
+		self.forces[otherObject.name] = not self.locked and self.safeTime == 0 and self:calculateBump(otherObject) or nil
 	end
 end
 
@@ -163,8 +176,55 @@ function Cat:takeHit(damage)
 		return
 	end
 
+	if self.safeTime > 0 or self.pouncing then return end
+
 	LivingObject.takeHit(self, damage)
-	self:paralyze()
+	self.safeTime = HIT_SAFE_TIME
+	-- small bites don't stop the cat
+	if damage >= 5 then self:paralyze() end
+end
+
+-- hurt everybody around and throw them away from the turtle
+function Cat:pounce()
+	self.pouncing = false
+	self.safeTime = HIT_SAFE_TIME
+	local x, y = self.shape:center()
+	self.pounceTime, self.pounceX = game.time, x
+	speakers:hitSound()
+
+	for _, enemy in ipairs(Enemy.all()) do
+		local enemyX, enemyY = enemy.shape:center()
+		if math.abs(enemyX - x) < POUNCE_RANGE and math.abs(enemyY - y) < POUNCE_RANGE / 2 then
+			local away = enemyX < game.turtle.shape:center() and -1 or 1
+			enemy.speed = vector.new(away * 300, -700) * (enemy.kind.steady or 1)
+			enemy:takeHit(POUNCE_DAMAGE * self:strength(), true)
+		end
+	end
+end
+
+-- a wave of dust going out from where the cat landed
+function Cat:drawPounce()
+	local age = self.pounceTime and (game.time - self.pounceTime) / 0.25 or 1
+	if age >= 1 then return end
+
+	local reach, ground = POUNCE_RANGE * math.sqrt(age), game:groundLevel()
+	love.graphics.setColor(1, 1, 1, 1 - age)
+	for _, side in ipairs({ -1, 1 }) do
+		love.graphics.circle('fill', self.pounceX + side * reach, ground - 6, 9 - 4 * age)
+		love.graphics.circle('fill', self.pounceX + side * reach * 0.75, ground - 4, 6 - 3 * age)
+	end
+	love.graphics.setLineWidth(3)
+	love.graphics.line(self.pounceX - reach, ground - 2, self.pounceX + reach, ground - 2)
+	love.graphics.setLineWidth(1)
+	love.graphics.setColor(1, 1, 1)
+end
+
+function Cat:powerUp(time)
+	self.powerTime = time
+end
+
+function Cat:strength()
+	return self.powerTime > 0 and 2 or 1
 end
 
 function Cat:die()
@@ -221,6 +281,7 @@ function Cat:unlock(direction)
 	self.weapon:safe()
 	self.weapon = self.weapons.melee
 	self.locked = false
+	self.pouncing = true
 end
 
 function Cat:jump()

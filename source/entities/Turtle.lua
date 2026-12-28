@@ -4,15 +4,42 @@ function Turtle:initialize(shape)
 	LivingObject.initialize(self, 'Turtle', shape or
 		game.collider:addRectangle(50, 300, 200, 100))
 	self.direction = DIRECTION.RIGHT
-	-- the turtle is a tank. it only scratches whoever bumps into it
+	-- the turtle is a tank. it hardly scratches whoever bumps into it
 	self:setHealth(1000)
-	self.damage = 5
+	self.damage = 1
 	self.team = TEAMS.GOODSIDE
 end
 
 function Turtle:draw()
 	local x1,y1, x2,y2 = self.shape:bbox()
 	love.graphics.draw(turtlei, math.floor(x1), math.floor(y1))
+end
+
+function Turtle:heal(amount)
+	self.health = math.min(self.health + amount, self.maxHealth)
+end
+
+-- is somebody too heavy to push standing right in front of the shell
+function Turtle:isBlocked()
+	local left, _, right = self.shape:bbox()
+
+	for _, object in pairs(game.objects) do
+		if instanceOf(Enemy, object) and object.kind.blocks then
+			local otherLeft = object.shape:bbox()
+			if otherLeft > left and otherLeft < right + 40 then return true end
+		end
+	end
+
+	return false
+end
+
+function Turtle:calculatePositionDelta(dt, acceleration)
+	local delta = LivingObject.calculatePositionDelta(self, dt, acceleration)
+	if self:isBlocked() then
+		self.speed.x = math.min(self.speed.x, 0)
+		delta.x = math.min(delta.x, 0)
+	end
+	return delta
 end
 
 function Turtle:drawHealth()

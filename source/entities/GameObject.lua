@@ -25,10 +25,6 @@ end
 function GameObject:drawHealth()
 end
 
--- called when self deals the final blow
-function GameObject:onKill(victim)
-end
-
 function GameObject:isHostileTo(otherObject)
 	return otherObject.team ~= TEAMS.NEUTRAL and self.team ~= otherObject.team
 end

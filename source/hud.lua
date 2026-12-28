@@ -20,7 +20,12 @@ function hud:draw()
 	-- the menu has a title of its own
 	if menu:isOpen() then return end
 
-	if game.state == 'playing' then self:drawBlockedAim() end
+	if game.state == 'playing' then
+		self:drawBlockedAim()
+		if game.cat.locked and game.turtle:isBlocked() then
+			self:print('Something heavy blocks the turtle. Jump off and claw it!', 0, 62, canvas.size.x, 'center')
+		end
+	end
 
 	if not level.started then
 		self:drawTitle('Get on the turtle', 1)
@@ -55,18 +60,15 @@ function hud:drawMap()
 end
 
 function hud:drawWeapon()
-	local gun = game.cat.weapons.long
-	local claws = game.cat.weapons.melee
-	local text = string.format('Claws (gun: %d)', gun.loadedAmmo + gun.ammo)
+	local cat, gun = game.cat, game.cat.weapons.long
+	local text = 'Claws'
 
-	if game.cat.weapon == gun then
-		text = gun.reloading and 'Gun: reloading' or
-			gun:isEmpty() and 'Gun: empty. Claw enemies for ammo' or
-			string.format('Gun: %d / %d', gun.loadedAmmo, gun.ammo)
+	if cat.weapon == gun then
+		text = gun.reloading and 'Gun: reloading' or string.format('Gun: %d / %d', gun.loadedAmmo, gun.clipSize)
 	end
 
-	if claws.lootTime and game.time - claws.lootTime < 1 then
-		text = text .. '  +' .. claws.loot
+	if cat.powerTime > 0 then
+		text = text .. string.format('\nDouble damage: %ds', math.ceil(cat.powerTime))
 	end
 
 	self:print(text, self.margin, self.margin, 260, 'left')

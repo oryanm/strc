@@ -26,8 +26,14 @@ Get the turtle past the finish line.
 * The turtle only walks while the cat rides it.
 * Each wave is endless until the turtle passes the next signpost.
 * The turtle takes the damage while the cat rides. When the cat gets back on, the turtle pays to heal it.
-* The shell blocks shots at enemies right in front of the turtle. A red sign on the mouse shows when it's in the way.
-* Clawing an enemy to death is the only way to get more ammo.
+* The gun never runs out, it only has to reload. But the shell blocks shots at whoever is right in front of the turtle. A red sign on the mouse shows when it's in the way.
+
+Reasons to jump off:
+
+* Rats come in packs and pile up against the shell, where the gun can't reach them. One swing of the claws gets everybody in reach.
+* Tanks stop the turtle. Bullets hardly scratch their armour, but every hit of the claws tears a plate off.
+* Landing after jumping off is a pounce. It hurts everybody around and throws them away from the turtle.
+* Dead enemies sometimes drop a heart for the turtle or double damage for the cat, and tanks always do. They're gone after a few seconds, and only the cat can pick them up.
 
 Waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
 
