@@ -24,6 +24,7 @@ Rules
 Get the turtle past the finish line. There are two levels, and the second one brings new enemies.
 
 * The turtle only walks while the cat rides it.
+* The cat slides off the sides of the shell. Keep moving towards the middle to climb up from there.
 * Each wave is endless until the turtle passes the next signpost.
 * The turtle takes the damage while the cat rides. When the cat gets back on, the turtle pays to heal it.
 * The gun never runs out, it only has to reload. But the shell blocks shots at whoever is right in front of the turtle. A red sign on the mouse shows when it's in the way.

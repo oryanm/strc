@@ -148,8 +148,51 @@ function Cat:draw()
 	self:drawPounce()
 end
 
+-- the cat stands on the flat top of the shell. it slides off the sides, unless it's on its way up
+function Cat:touchShell()
+	local turtleX = game.turtle.shape:center()
+	local x, y = self.shape:center()
+	local left, _, right, feet = self.shape:bbox()
+	local side = x < turtleX and -1 or 1
+	local distance, height = math.abs(x - turtleX), game:groundLevel() - feet
+	-- all of its feet have to fit on top
+	local top, rim = turtleBody.top - 10, turtleBody.rim
+
+	if distance <= top then return LivingObject.collide(self, game.turtle) end
+
+	-- the side of the shell for the middle of the cat: from the edge of the top to where it stands next to the turtle
+	local bottom = turtleBody.halfWidth + (right - left) / 2
+	local slope = (turtleBody.height - rim) / (bottom - top)
+	local climbing = self.speed.x * side < -30 and height >= rim
+	self.forces[TURTLE] = nil
+
+	if climbing then
+		local missing = turtleBody.height - slope * (distance - top) - height
+		if missing > 0 then
+			self:moveTo(x, y - missing)
+			-- a jump goes on
+			self.speed.y = math.min(self.speed.y, 0)
+		end
+	else
+		local edge = math.min(top + (turtleBody.height - height) / slope, bottom)
+		if edge > distance then
+			self:moveTo(turtleX + side * edge, y)
+			self.speed.x = side * math.max(self.speed.x * side, 0)
+		end
+	end
+end
+
 function Cat:collide(otherObject)
-	if LivingObject.collide(self, otherObject) == "UP" then
+	local side
+	if otherObject == game.turtle then
+		-- the shell stops a thrown cat, so it doesn't end up on top
+		if self.thrown then self.thrown, self.speed.x = nil, 0 end
+		side = self:touchShell()
+	else
+		side = LivingObject.collide(self, otherObject)
+	end
+
+	if side == "UP" then
 		-- reset jumping
 		self.jumpTime = 0
 
@@ -161,9 +204,6 @@ function Cat:collide(otherObject)
 			self.forces[RIDE] = FORCES.RIDE
 		end
 	end
-
-	-- the shell stops it
-	if otherObject == game.turtle then self.thrown = nil end
 
 	if self:isHostileTo(otherObject) then
 		if self.pouncing then self:pounce() end

@@ -45,10 +45,10 @@ function Clinger:latch()
 end
 
 function Clinger:cling(dt)
-	local left, _, right = game.turtle.shape:bbox()
 	local _, y = self.shape:center()
-	local edge = self.side == DIRECTION.LEFT and left or right
-	self:moveTo(edge + self.side * (self.kind.width / 2 - 3), y + math.clamp(self.perch - y, -90 * dt, 90 * dt))
+	y = y + math.clamp(self.perch - y, -90 * dt, 90 * dt)
+	local edge = turtleBody.widthAt(game:groundLevel() - y)
+	self:moveTo(game.turtle.shape:center() + self.side * (edge + self.kind.width / 2 - 3), y)
 
 	self.drainTime = self.drainTime - dt
 	if self.drainTime <= 0 then
