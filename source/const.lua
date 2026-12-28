@@ -6,6 +6,10 @@ MAX_JUMP_TIME = 0.15
 HIT_PARALYZE_TIME = 0.2
 HIT_SAFE_TIME = 0.5
 
+-- what a charging tank does to the cat. it can't do anything until it's over
+THROW_SPEED = vector.new(520, 850)
+THROW_TIME = 0.45
+
 -- enough for rats and runners
 POUNCE_DAMAGE = 20
 POUNCE_RANGE = 130

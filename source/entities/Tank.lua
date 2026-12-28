@@ -12,7 +12,7 @@ TANK_STATES =
 {
 	walk = { force = 800, damage = 12 },
 	aim = { time = 0.55, next = 'charge', force = 0, damage = 0 },
-	charge = { time = 0.6, next = 'dizzy', force = 9000, damage = 20, knockback = 1.5 },
+	charge = { time = 0.6, next = 'dizzy', force = 9000, damage = 20, knockback = 0 },
 	-- pleased with itself after hitting the cat
 	proud = { time = 0.7, next = 'walk', force = 0, damage = 0 },
 	dizzy = { time = 1.8, next = 'walk', force = 0, damage = 0, knockback = 0 }
@@ -94,6 +94,8 @@ function Tank:collide(otherObject)
 
 	if otherObject == game.cat then
 		game.cat:takeHit(self.damage)
+		-- that might have killed it
+		if game.cat then game.cat:throw(self.direction) end
 		-- it only gets dizzy when it misses
 		self:enter('proud')
 	elseif otherObject == game.turtle then
@@ -111,14 +113,19 @@ end
 
 -- a pounce or another tank always tears a plate off. the claws only get hold of one while it's dizzy
 function Tank:takeHit(damage, attackKind)
+	local getsThrough = attackKind == 'pounce' or attackKind == 'trample' or (attackKind == 'claws' and self.state == 'dizzy')
+
 	if self.armour > 0 then
 		self.clankTime = game.time
-		if attackKind == 'pounce' or attackKind == 'trample' or (attackKind == 'claws' and self.state == 'dizzy') then
+		if getsThrough then
 			self.armour = self.armour - 1
 		else
 			damage = damage * 0.1
 		end
 	end
+
+	-- which also clears its head, so there's only time for one hit
+	if getsThrough and self.state == 'dizzy' then self:enter('walk') end
 
 	Enemy.takeHit(self, damage)
 end

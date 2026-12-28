@@ -29,6 +29,8 @@ function Cat:initialize(shape)
 	self.maxSizeOfTrail = 100
 
 	self.paralyzed = false
+	-- the speed at which something just threw the cat
+	self.thrown = nil
 	self.locked = false
 	-- jumping off the turtle ends with a pounce on whoever is below
 	self.pouncing = false
@@ -48,6 +50,18 @@ function Cat:update(dt)
 		self:face(mouse.getPosition().x + camera._x < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT)
 	end
 	self:addTrail()
+end
+
+-- while it's thrown nothing slows the cat down, only gravity
+function Cat:calculateSpeed(dt, acceleration)
+	local speed = LivingObject.calculateSpeed(self, dt, acceleration)
+	if self.thrown then
+		speed.x = self.thrown.x
+		-- the push up only counts once
+		speed.y = self.thrown.y or speed.y
+		self.thrown.y = nil
+	end
+	return speed
 end
 
 function Cat:calculatePositionDelta(dt, acceleration)
@@ -88,6 +102,7 @@ end
 
 function Cat:lock()
 	self.pouncing = false
+	self.thrown = nil
 	self.weapon = self.weapons.long
 
 	-- the turtle pays for the damage the cat took on foot, but never with its life
@@ -147,10 +162,13 @@ function Cat:collide(otherObject)
 		end
 	end
 
+	-- the shell stops it
+	if otherObject == game.turtle then self.thrown = nil end
+
 	if self:isHostileTo(otherObject) then
 		if self.pouncing then self:pounce() end
 		-- bump back, unless the turtle holds the cat in place
-		self.forces[otherObject.name] = not self.locked and (self.safeTime == 0 or otherObject.state == 'charge') and self:calculateBump(otherObject) or nil
+		self.forces[otherObject.name] = not self.locked and self.safeTime == 0 and self:calculateBump(otherObject) or nil
 	end
 end
 
@@ -181,7 +199,12 @@ function Cat:takeHit(damage)
 	LivingObject.takeHit(self, damage)
 	self.safeTime = HIT_SAFE_TIME
 	-- small bites don't stop the cat
-	if damage >= 5 then self:paralyze() end
+	if damage >= 5 then self:paralyze(HIT_PARALYZE_TIME) end
+end
+
+function Cat:throw(direction)
+	self.thrown = { x = direction * THROW_SPEED.x, y = -THROW_SPEED.y }
+	self:paralyze(THROW_TIME)
 end
 
 -- hurt everybody around and throw them away from the turtle
@@ -234,11 +257,13 @@ function Cat:die()
 	game:finish('lost')
 end
 
-function Cat:paralyze()
-	-- paralyze self for HIT_PARALYZE_TIME
+function Cat:paralyze(time)
 	self.paralyzed = true
-	game.timer.add(HIT_PARALYZE_TIME, function()
+	-- the latest one decides how long it lasts
+	if self.paralyzeHandle then game.timer.cancel(self.paralyzeHandle) end
+	self.paralyzeHandle = game.timer.add(time, function()
 		self.paralyzed = false
+		self.thrown = nil
 		if not self.locked then keyboard:resumeRunning() end
 	end)
 
