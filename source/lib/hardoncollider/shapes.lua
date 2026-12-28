@@ -417,7 +417,7 @@ function CircleShape:draw(mode, segments)
 end
 
 function PointShape:draw()
-	love.graphics.point(self._pos.x, self._pos.y)
+	love.graphics.points(self._pos.x, self._pos.y)
 end
 
 

@@ -1,7 +1,8 @@
 mouse = {}
 mouse.keys = {}
-mouse.keys.r = {}
-mouse.keys.l = {}
+-- LOVE numbers the buttons: 1 is left, 2 is right
+mouse.keys[1] = {}
+mouse.keys[2] = {}
 
 local function attack()
 	if not game.cat or game.paused then return end
@@ -13,8 +14,8 @@ local function afterAttack()
 	game.cat:afterAttack()
 end
 
-mouse.keys.l.pressed	= attack
-mouse.keys.l.released	= afterAttack
+mouse.keys[1].pressed	= attack
+mouse.keys[1].released	= afterAttack
 
 function mouse:press(key)
 	local key = mouse.keys[key]

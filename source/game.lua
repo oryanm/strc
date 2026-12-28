@@ -99,16 +99,7 @@ function game:setCameraBounds()
 end
 
 function game:toggleFullscreen()
-	local w, h, fullscreen, v, f = love.graphics.getMode()
-
-	if fullscreen then
-		love.graphics.setMode(WIDTH, HEIGHT, not fullscreen, v, f)
-	else
-		-- this should set the resolution to it's current one in fullscreen
-		love.graphics.setMode(0, 0, not fullscreen, v, f)
-		-- a bug in LOVE 0.8 makes it necessary to set the mode again
-		love.graphics.setMode(love.graphics.getWidth(), love.graphics.getHeight(), not fullscreen, v, f)
-	end
+	love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
 
 	canvas:calculateScale()
 

@@ -1,7 +1,7 @@
 -- force const
 -- if activated by key,
 -- the value is the KeyConstant value
-JUMP = ' '
+JUMP = 'space'
 MOVE_RIGHT = 'right'
 MOVE_LEFT = 'left'
 WALK = 'walk'

@@ -22,6 +22,9 @@ require('entities.Gun')
 require('entities.Projectile')
 
 function love.load()
+	-- LOVE stopped seeding math.random itself after 0.8
+	math.randomseed(os.time())
+
 	cati = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "cat5.png")
 	pointer = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "pointer.png")
 	turtlei = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "turtle.png")
@@ -129,7 +132,7 @@ function printToHUD(text)
 	row = row + 10
 end
 
-function love.keypressed(key, unicode)
+function love.keypressed(key)
 	keyboard:press(key)
 end
 
