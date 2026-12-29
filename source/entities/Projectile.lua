@@ -5,11 +5,9 @@ function Projectile:initialize(owner, target, shape)
 	Projectile.sequence = Projectile.sequence + 1
 	GameObject.initialize(self, 'Projectile' .. '#' .. Projectile.sequence,
 		shape or game.collider:addPoint(camera._x + 100, camera._y + 300))
-	-- it looks for whoever it hits by itself
 	game.collider:setGhost(self.shape)
 	self.team = owner.team
 	self.damage = 10 * owner.owner:strength()
-	-- a bullet barely moves whoever it hits
 	self.knockback = 0.02
 	-- the position self wants to go to
 	self.target = target
@@ -25,7 +23,6 @@ function Projectile:update(dt)
 	local victim, hit = self:findVictim(position, step)
 
 	if hit then
-		-- back to where it came from
 		local spot = position + step * hit
 		effects:sparks(spot.x, spot.y, 4, math.atan2(-step.y, -step.x))
 	end
@@ -38,8 +35,6 @@ function Projectile:update(dt)
 	end
 end
 
--- a step is long enough to jump over a rat or the corner of the shell, so look at all of it.
--- returns the first enemy on the way, and how far along the step anything is. nil if nothing is. the shell protects whoever hides behind it
 function Projectile:findVictim(position, step)
 	local victim
 	local nearest = game.turtle:findHit(position, step)

@@ -1,14 +1,3 @@
--- force: how hard it pushes forward. friction with earth turns it into a steady speed
--- topSpeed: for enemies without friction to slow them down
--- altitude: how high above earth it flies. every enemy picks its own between the lowest and the highest
--- pack: how many come at once
--- blocks: the turtle can't walk past it
--- steady: how much of a bump it feels, knockback: how much of a bump it gives
--- bite: seconds from one bite to the next while it touches somebody
--- drop: the chance that it leaves something behind
--- crush: small enough for a fast turtle to run over. how much of its pace that costs, out of 1
--- title: for a boss, shown when it comes in
--- class: for enemies that do more than walk or fly at the turtle
 ENEMIES =
 {
 	grunt = { width = 20, height = 20, health = 50, damage = 10, bite = 0.55, force = 1000, drop = 0.1, crush = 0.3, color = { 0.80, 0.27, 0.22 } },
@@ -32,14 +21,12 @@ function Enemy.all()
 	return enemies
 end
 
--- how crowded it is. a pack counts as one enemy
 function Enemy.crowd()
 	local crowd = 0
 	for _, enemy in ipairs(Enemy.all()) do crowd = crowd + 1 / (enemy.kind.pack or 1) end
 	return crowd
 end
 
--- x and altitude: only for the debug level. returns the last one of a pack
 function Enemy.spawn(kind, x, altitude)
 	x = x or camera._x + game:screenWidth() + 60
 	local enemy
@@ -71,7 +58,6 @@ end
 function Enemy:update(dt)
 	LivingObject.update(self, dt)
 
-	-- it can't come back from here
 	local _, top, right = self.shape:bbox()
 	if right < camera._x - 100 or top > game:mapHeight() then
 		self:destroy()
@@ -79,15 +65,12 @@ function Enemy:update(dt)
 end
 
 function Enemy:collide(otherObject, push)
-	-- the cat is too light to stop anybody
 	if otherObject == game.earth or otherObject == game.turtle then
 		LivingObject.collide(self, otherObject, push)
 	end
 end
 
--- one bite, and then it takes a moment until the next one
 function Enemy:strike(otherObject)
-	-- it can touch the claws too, but not bite them
 	if not instanceOf(LivingObject, otherObject) or not self:isHostileTo(otherObject) then return end
 	if otherObject == game.turtle and game.turtle:runOver(self) then return end
 	if game.time < self.nextBite then return end
@@ -102,7 +85,6 @@ function Enemy:bump(attacker)
 	self.speed = before + (self.speed - before) * (self.kind.steady or 1)
 end
 
--- how far along the path a bullet hits it: 0 is the start, 1 is the end. nil if it doesn't
 function Enemy:findHit(start, path)
 	local left, top, right, bottom = self.shape:bbox()
 	return math.findEntry({ vector.new(left, bottom), vector.new(right, bottom), vector.new(right, top), vector.new(left, top) },
@@ -113,7 +95,6 @@ function Enemy:die()
 	game.kills = game.kills + 1
 	local x, y = self.shape:center()
 	LivingObject.die(self)
-	-- the bigger it was, the more there is left
 	effects:bits(x, y, math.ceil(self.kind.width / 3), self.kind.color)
 
 	if math.random() < self.kind.drop then
@@ -123,7 +104,6 @@ end
 
 function Enemy:draw()
 	local x1, y1, x2, y2 = self.shape:bbox()
-	-- rats are drawn a bit bigger than they are, or they'd be hard to see
 	if self.kind.pack then x1, y1, x2 = x1 - 2, y1 - 3, x2 + 2 end
 	local width, height = x2 - x1, y2 - y1
 
@@ -131,7 +111,6 @@ function Enemy:draw()
 	love.graphics.rectangle('fill', x1, y1, width, height, 4)
 
 	if self.kind.pack then
-		-- an ear and a tail
 		love.graphics.circle('fill', x1 + 9, y1, 4)
 		love.graphics.setLineWidth(2)
 		love.graphics.setColor(0.90, 0.55, 0.60)
@@ -144,14 +123,12 @@ function Enemy:draw()
 	love.graphics.setColor(1, 1, 1)
 end
 
--- does the cat stand on its back
 function Enemy:carriesCat()
 	local x1, _, x2, feet = game.cat.shape:bbox()
 	local left, top, right = self.shape:bbox()
 	return x2 > left and x1 < right and feet < top + 15
 end
 
--- stars around the head of somebody dizzy
 function Enemy:drawStars(x, y)
 	love.graphics.setColor(1, 0.90, 0.30)
 	for i = 0, 2 do
@@ -161,7 +138,6 @@ function Enemy:drawStars(x, y)
 	end
 end
 
--- a big exclamation mark standing on x, y
 function Enemy:drawWarning(x, y)
 	love.graphics.setColor(0, 0, 0, 0.6)
 	love.graphics.polygon('fill', x - 8, y - 36, x + 8, y - 36, x + 5, y - 10, x - 5, y - 10)
@@ -171,7 +147,6 @@ function Enemy:drawWarning(x, y)
 	love.graphics.circle('fill', x, y - 3, 4)
 end
 
--- whoever comes in a pack dies from a single hit
 function Enemy:drawHealth()
 	if not self.kind.pack then LivingObject.drawHealth(self) end
 end

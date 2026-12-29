@@ -4,11 +4,8 @@ game.map.width = -1
 game.map.height = -1
 game.objects = {}
 game.paused = false
--- how much of the last step is drawn, from 0 to 1
 game.blend = 1
--- how many more steps it stands still for
 game.frozen = 0
--- 'title', 'playing', 'won', 'lost' or 'stopped'
 game.state = 'stopped'
 game.timer = require('lib.hump.timer')
 
@@ -29,7 +26,6 @@ function game:start()
 	self.earth = Earth:new()
 	self.turtle = Turtle:new()
 	self.cat = Cat:new()
-	-- the cat can't leave the screen, so this can't wait for the first step
 	effects:clear()
 	camera:stopShaking()
 	camera:positionCamera()
@@ -39,7 +35,6 @@ function game:start()
 	self.state = 'playing'
 end
 
--- the level shows behind the title, but nobody can play it yet
 function game:showTitle()
 	level.endless = false
 	level:choose(1)
@@ -53,7 +48,6 @@ function game:isRunning()
 end
 
 function game:update(dt)
-	-- also when nobody moves, or they'd be drawn between their last two positions forever
 	for _, object in pairs(self.objects) do object:rememberPosition() end
 	if not self:isRunning() then return end
 	if self.frozen > 0 then
@@ -64,32 +58,25 @@ function game:update(dt)
 
 	-- update timers in the game, wherever they are
 	self.timer.update(dt)
-	-- move stuff around
-	-- one of them can remove another before its turn, or add something new
 	local objects = {}
 	for _, object in pairs(self.objects) do objects[#objects + 1] = object end
 	for _, object in ipairs(objects) do
 		if self.objects[object.name] == object then object:update(dt) end
-		-- the turtle might have just died
 		if not self:isRunning() then return end
 	end
 
-	-- check for collisions. this comes after moving, or everybody would be drawn inside whatever they run into
 	self.contacts = {}
 	self.collider:update(dt)
 	self:strikeContacts()
-	-- the cat or the turtle might have just died
 	if not self:isRunning() then return end
 
 	level:update(dt)
 end
 
--- stand still for a moment, so that a hit feels heavy
 function game:freeze(steps)
 	self.frozen = math.max(self.frozen, steps)
 end
 
--- strength: how many pixels
 function game:shake(strength)
 	camera:shake(strength)
 	gamepad:rumble(strength / MAX_SHAKE, SHAKE_TIME)
@@ -105,7 +92,6 @@ function game:strikeContacts()
 	end
 end
 
--- in the order they're drawn. the names keep it the same in every frame
 function game:objectsByLayer()
 	local objects = {}
 	for _, object in pairs(self.objects) do objects[#objects + 1] = object end
@@ -135,8 +121,7 @@ function game:pause(paused)
 
 	if self.paused then
 		if self.state == 'playing' then menu:open() end
-		-- an unfocused window doesn't hear about released keys, so let go of them now
-		keyboard:releaseAll()
+		keyboard:releaseMovement()
 		mouse:releaseAll()
 		speakers.sound.pause('music')
 	else
@@ -173,7 +158,6 @@ function game:mapHeight()
 	return self.map.height
 end
 
--- the height at which things stand on earth
 function game:groundLevel()
 	return self.map.height - 20
 end

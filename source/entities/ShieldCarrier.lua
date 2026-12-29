@@ -1,8 +1,6 @@
--- only a hammer gets through its shield. it turns around to whoever is behind it, but that takes a moment
 ShieldCarrier = class('ShieldCarrier', Enemy)
 ENEMIES.shield.class = ShieldCarrier
 
--- how close the cat has to be for it to turn to it, and how long that takes
 SHIELD_SIGHT = 300
 SHIELD_TURN_TIME = 1
 SHIELD_COLOR = { 0.80, 0.65, 0.30 }
@@ -28,7 +26,6 @@ function ShieldCarrier:update(dt)
 	Enemy.update(self, dt)
 end
 
--- which side it wants to face: the cat when it's near and on foot, or else the turtle
 function ShieldCarrier:threatSide()
 	local x = self.shape:center()
 	local threat = game.turtle.shape:center()
@@ -47,7 +44,6 @@ function ShieldCarrier:suffer(attacker)
 	end
 end
 
--- the shield takes the whole hit, but from now on everything gets through
 function ShieldCarrier:loseShield()
 	self.shielded = false
 	self.blockTime = nil
@@ -56,7 +52,6 @@ function ShieldCarrier:loseShield()
 	speakers:hitSound()
 end
 
--- what counts is where the bullet or the claws come from. they may have gone past it by now
 function ShieldCarrier:isShieldedFrom(attacker)
 	if not self.shielded then return false end
 
@@ -64,7 +59,6 @@ function ShieldCarrier:isShieldedFrom(attacker)
 	return (x < self.shape:center()) == (self.direction == DIRECTION.LEFT)
 end
 
--- is the player shooting at a shield. the hud explains why that doesn't help
 function ShieldCarrier.isAnyBlocking()
 	for _, enemy in ipairs(Enemy.all()) do
 		if instanceOf(ShieldCarrier, enemy) and enemy.blockTime and game.time - enemy.blockTime < 1.5 then return true end
@@ -78,12 +72,10 @@ function ShieldCarrier:draw()
 
 	love.graphics.push()
 	love.graphics.translate((x1 + x2) / 2, y1)
-	-- it's drawn facing left
 	love.graphics.scale(-self.direction, 1)
 
 	love.graphics.setColor(self.kind.color)
 	love.graphics.rectangle('fill', -width / 2 + 4, 0, width - 4, height, 4)
-	-- a helmet, and an eye above the shield
 	love.graphics.setColor(0.45, 0.48, 0.55)
 	love.graphics.rectangle('fill', -width / 2 + 2, -4, width, 9, 3)
 	love.graphics.setColor(0.1, 0.1, 0.1)
@@ -95,7 +87,6 @@ function ShieldCarrier:draw()
 	love.graphics.setColor(1, 1, 1)
 end
 
--- it flashes when it stops something, and swings away while its owner turns
 function ShieldCarrier:drawShield(x, height)
 	local flash = self.blockTime and game.time - self.blockTime < 0.06
 	local swing = 8 * self.turning / SHIELD_TURN_TIME

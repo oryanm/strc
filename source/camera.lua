@@ -1,10 +1,8 @@
 camera = {}
 camera._x = 0
 camera._y = 0
--- where it's drawn. nothing in the game depends on it
 camera.viewX = 0
 camera.viewY = 0
--- how strong the last shake was, and how long ago
 camera.shakeStrength = 0
 camera.shakeAge = 0
 camera.scaleX = 1
@@ -22,7 +20,6 @@ function camera:unset()
   love.graphics.pop()
 end
 
--- what the next frame shows. the turtle is drawn between two steps, and the camera stays with it
 function camera:look()
 	local x, y = 0, 0
 	if game.turtle then x, y = game.turtle:drawOffset() end
@@ -35,7 +32,6 @@ function camera:update(dt)
 	self.shakeAge = self.shakeAge + dt
 end
 
--- a weak shake doesn't stop a stronger one
 function camera:shake(strength)
 	if strength > self:shakeLeft() then self.shakeStrength, self.shakeAge = strength, 0 end
 end
@@ -44,7 +40,6 @@ function camera:shakeLeft()
 	return self.shakeStrength * math.max(1 - self.shakeAge / SHAKE_TIME, 0)
 end
 
--- mostly up and down, like whatever fell to the ground. in whole pixels like everything else
 function camera:shakeOffset()
 	local left = self:shakeLeft()
 	return math.floor(0.5 * left * math.sin(self.shakeAge * 63) + 0.5), math.floor(left * math.cos(self.shakeAge * 80) + 0.5)
@@ -54,8 +49,6 @@ function camera:stopShaking()
 	self.shakeStrength = 0
 end
 
--- the camera is positioned 20% of the screen's width behind turtle's center
--- so that it follows turtle when he moves
 function camera:positionCamera()
 	if game.turtle then
 		local turtleXCenter,turtleYCenter = game.turtle.shape:center()

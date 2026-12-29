@@ -8,7 +8,6 @@ function hud:load()
 	love.graphics.setFont(self.font)
 end
 
--- drawn in front of the camera, in screen coordinates
 function hud:draw()
 	if game.state == 'title' then return end
 
@@ -17,7 +16,6 @@ function hud:draw()
 		self:drawWeapon()
 	end
 
-	-- the menu has a title of its own
 	if menu:isOpen() then return end
 
 	if game.state == 'playing' then
@@ -37,9 +35,7 @@ function hud:draw()
 	love.graphics.setColor(1, 1, 1)
 end
 
--- the newest weapon, and how to get back to the others
 function hud:drawNews()
-	-- the level before might have had it already
 	local before = level.all[level.number - 1]
 	local news = game.cat.arsenal[#game.cat.arsenal].news
 	if not news or before and #before.arsenal == #level.arsenal then return end
@@ -50,7 +46,6 @@ function hud:switchKey()
 	return gamepad.active and 'B' or 'Q'
 end
 
--- what to do about enemies the gun can't handle, by what the cat fights with on foot
 local HINTS =
 {
 	claws =
@@ -82,7 +77,6 @@ function hud:hint()
 	return ''
 end
 
--- where the turtle is in the level and how many waves are ahead
 function hud:drawMap()
 	local x, y, height = (canvas.size.x - self.mapWidth) / 2, self.margin + 4, 8
 	local function position(levelX) return x + self.mapWidth * math.clamp(levelX / level.finish, 0, 1) end
@@ -125,11 +119,9 @@ function hud:drawWeapon()
 		text = text .. string.format('\nDouble damage: %ds', math.ceil(cat.powerTime))
 	end
 
-	-- below the spawner in the debug level
 	self:print(text, self.margin, level.endless and 82 or self.margin, 260, 'left')
 end
 
--- where the gun points, when there's no mouse to show it
 function hud:drawCrosshair()
 	local target = gamepad:pointer()
 	if not target or game.cat.weapon ~= game.cat.weapons.long then return end
@@ -145,7 +137,6 @@ function hud:drawCrosshair()
 	love.graphics.setColor(1, 1, 1)
 end
 
--- a no entry sign on the mouse and a line to the shell, when the turtle is in the way of the shot
 function hud:drawBlockedAim()
 	local gun = game.cat.weapons.long
 	local hit = game.cat.weapon == gun and gun:blockedAt()
@@ -155,7 +146,6 @@ function hud:drawBlockedAim()
 	local target = mouse.getPosition()
 	hit = hit - corner
 
-	-- dark and wide below, red and thin above, so it can be seen over anything
 	for _, stroke in ipairs({ { 5, 0.15, 0, 0, 0.6 }, { 2.5, 1, 0.25, 0.2, 1 } }) do
 		love.graphics.setLineWidth(stroke[1])
 		love.graphics.setColor(stroke[2], stroke[3], stroke[4], stroke[5])
@@ -172,7 +162,6 @@ function hud:drawBlockedAim()
 	love.graphics.setColor(1, 1, 1)
 end
 
--- a ring around the mouse, which closes when the gun is ready
 function hud:drawReload()
 	local gun = game.cat.weapons.long
 	if not gun.reloading then return end
@@ -205,7 +194,6 @@ function hud:drawTitle(title, alpha)
 	love.graphics.setFont(self.font)
 end
 
--- white text with a shadow, so it can be read over anything
 function hud:print(text, x, y, width, align, alpha)
 	love.graphics.setColor(0, 0, 0, 0.7 * (alpha or 1))
 	love.graphics.printf(text, x + 1, y + 1, width, align)

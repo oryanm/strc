@@ -12,7 +12,6 @@ function Gun:initialize(owner, shape)
 	self.loadedAmmo = self.clipSize
 	self.reloading = false
 	self.reloadDelay = 1
-	-- is the trigger held
 	self.triggered = false
 
 	--[[ fire blank shot. this is done for the scenario when the player is still holding
@@ -45,12 +44,10 @@ function Gun:muzzle()
 	return vector.new(self.shape:center()) + vector.new(10 * self.owner.direction, 0)
 end
 
--- what the player is aiming at
 function Gun:target()
 	return mouse.getPosition() + vector.new(camera._x, camera._y)
 end
 
--- where the turtle's shell stops a shot before it reaches the target. nil if the way is clear
 function Gun:blockedAt()
 	local muzzle = self:muzzle()
 	local path = self:target() - muzzle
@@ -79,7 +76,6 @@ end
 function Gun:reload()
 	if self.reloading or self.loadedAmmo >= self.clipSize then return end
 
-	-- stop firing in the middle of a clip
 	game.timer.cancel(self.handle)
 	self.attacking = false
 	self.reloading = true
@@ -87,12 +83,10 @@ function Gun:reload()
 	self.loadingHandle = game.timer.add(self.reloadDelay, function()
 		self.loadedAmmo = self.clipSize
 		self.reloading = false
-		-- keep firing if the trigger is still held
 		if self.triggered then self:attack() end
 	end)
 end
 
--- how much of the reload is done, from 0 to 1
 function Gun:reloadProgress()
 	return math.clamp((game.time - self.reloadStart) / self.reloadDelay, 0, 1)
 end

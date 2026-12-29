@@ -1,6 +1,5 @@
 Turtle = class('Turtle', LivingObject)
 
--- how close an enemy gets to the shell before the turtle hides its head
 HEAD_SAFE_DISTANCE = 130
 
 function Turtle:initialize(shape)
@@ -11,24 +10,19 @@ function Turtle:initialize(shape)
 	end
 	LivingObject.initialize(self, 'Turtle', shape or game.collider:addPolygon(unpack(points)))
 	self.direction = DIRECTION.RIGHT
-	-- the turtle is a tank. it hardly scratches whoever bumps into it
 	self:setHealth(1000)
 	self.damage = 1
 	self.team = TEAMS.GOODSIDE
 	self.layer = 1
-	-- how far the head is out of the shell, from 0 to 1. a bit more when it runs
 	self.headOut = 1
-	-- how long nobody has touched it, and how fast that made it: 0 is walking, 1 is as fast as it gets
 	self.clearTime = 0
 	self.pace = 0
-	-- once it's fast it runs over whoever is small, until that has cost it all of its pace
 	self.running = false
 end
 
 function Turtle:update(dt)
 	self:gainPace(dt)
 	LivingObject.update(self, dt)
-	-- it's in at once, but takes its time to come out
 	local hides = self:isThreatened() and not self.running
 	self.headOut = math.clamp(self.headOut + (hides and -8 or 1.5) * dt, 0, 1 + 0.25 * self.pace)
 	if self.running then self:kickUpDust(dt) end
@@ -42,14 +36,12 @@ function Turtle:gainPace(dt)
 	if self.pace == 1 then self.running = true end
 end
 
--- it also takes a while until it gets faster again
 function Turtle:losePace(amount)
 	self.clearTime = 0
 	self.pace = math.max(self.pace - amount, 0)
 	if self.pace == 0 then self.running = false end
 end
 
--- returns whether it's fast enough for that, and the enemy is small enough and in front of it
 function Turtle:runOver(enemy)
 	local x, y = enemy.shape:center()
 	if not self.running or not enemy.kind.crush or x < self.shape:center() then return false end
@@ -87,11 +79,9 @@ end
 function Turtle:draw()
 	local x = self.shape:center()
 	local _, _, _, bottom = self.shape:bbox()
-	-- the feet stay where they are on the ground, also between two steps
 	turtleBody.draw(x, bottom, x + self:drawOffset(), self.headOut, game.time)
 end
 
--- somebody bites it all the time, so it would never stop
 function Turtle:isFlashing()
 	return false
 end
@@ -100,7 +90,6 @@ function Turtle:heal(amount)
 	self.health = math.min(self.health + amount, self.maxHealth)
 end
 
--- is somebody too heavy to push standing right in front of the shell
 function Turtle:isBlocked()
 	local left, _, right = self.shape:bbox()
 
@@ -114,7 +103,6 @@ function Turtle:isBlocked()
 	return false
 end
 
--- how many clingers hold on to the shell
 function Turtle:countClingers()
 	local count = 0
 	for _, object in pairs(game.objects) do
@@ -134,7 +122,6 @@ function Turtle:calculatePositionDelta(dt, acceleration)
 end
 
 function Turtle:drawHealth()
-	-- below the turtle. the cat is in the way above it
 	local x1, _, x2, y2 = self.shape:bbox()
 	self:drawHealthBar(x1, y2 + 9, x2 - x1)
 end
@@ -146,17 +133,14 @@ function Turtle:collide(otherObject, push)
 	end
 end
 
--- nothing moves the turtle. whoever bites it gets scratched and bounces off
 function Turtle:suffer(attacker)
 	self:takeHit(attacker.damage)
 	if not self.dead then attacker:suffer(self) end
 end
 
--- how far along the path a bullet hits the shell: 0 is the start, 1 is the end. nil if it doesn't
 function Turtle:findHit(start, path)
 	local center = self.shape:center()
 	local _, _, _, bottom = self.shape:bbox()
-	-- the same way up as the outline
 	return math.findEntry(turtleBody.outline, vector.new(start.x - center, bottom - start.y), vector.new(path.x, -path.y))
 end
 

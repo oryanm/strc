@@ -5,7 +5,6 @@ function debugInfo:toggle()
 	self.enabled = not self.enabled
 end
 
--- drawn through the camera, in level coordinates
 function debugInfo:draw()
 	if not self.enabled or not game.cat then return end
 	local cat = game.cat

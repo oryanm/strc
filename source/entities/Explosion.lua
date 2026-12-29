@@ -1,4 +1,3 @@
--- only what an explosion looks like. whoever explodes decides who gets hurt
 EXPLOSION_TIME = 0.4
 
 Explosion = class('Explosion', GameObject)

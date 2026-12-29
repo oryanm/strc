@@ -1,15 +1,12 @@
 MeleeWeapon = class("MeleeWeapon", Weapon)
--- the claws, and whatever else the cat finds. a level says which ones it has
 MELEE_WEAPONS = { claws = MeleeWeapon }
 MeleeWeapon.label = 'Claws'
 
 function MeleeWeapon:initialize(owner, shape)
 	Weapon.initialize(self, 'MeleeWeapon', owner, shape or
-		-- as high as the cat, to reach a rat at its feet
 		game.collider:addRectangle(0, 0, 50, 67))
 	self.baseDamage = 50
 	self.attackKind = 'claws'
-	-- how long a swing hurts, and how long until the next one
 	self.hitTime = 0.2
 	self.swingTime = 0.4
 
@@ -17,7 +14,6 @@ function MeleeWeapon:initialize(owner, shape)
 	self:followOwner()
 	game.collider:setGhost(self.shape)
 	self.ready = true
-	-- whoever this swing has already hit
 	self.struck = {}
 end
 
@@ -35,7 +31,6 @@ function MeleeWeapon:swing()
 	self:hit()
 end
 
--- hurt whoever it touches from now on, for a moment
 function MeleeWeapon:hit()
 	self.struck = {}
 	self.attacking = true
@@ -58,7 +53,6 @@ function MeleeWeapon:swingSound()
 	speakers:playSoundEffect('mel.wav')
 end
 
--- the first hit of a swing
 function MeleeWeapon:impact()
 	game:freeze(CLAW_FREEZE)
 	gamepad:rumble(0.3, 0.1)
@@ -66,7 +60,6 @@ end
 
 function MeleeWeapon:strike(otherObject)
 	if not self:isHostileTo(otherObject) or self.struck[otherObject] then return end
-	-- once per swing. it might hit a whole pack one by one
 	if not next(self.struck) then self:impact() end
 	self.struck[otherObject] = true
 	local x, y = otherObject.shape:center()
@@ -77,7 +70,6 @@ end
 function MeleeWeapon:draw()
 	if not self.attacking then return end
 
-	-- three claw marks
 	local x1, y1, x2, y2 = self.shape:bbox()
 	love.graphics.setLineWidth(3)
 	for i = 0, 2 do

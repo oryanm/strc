@@ -1,11 +1,8 @@
--- the debug level's menu, which adds enemies while the game goes on.
--- number keys put them where the mouse is, clicking brings them in from the right like in a real wave
 spawner = {}
 spawner.top = 12
 spawner.itemWidth = 90
 spawner.itemHeight = 26
 
--- every kind of enemy, so new ones show up here by themselves
 spawner.items = {}
 for kind in pairs(ENEMIES) do
 	spawner.items[#spawner.items + 1] = { label = kind, color = ENEMIES[kind].color, pick = function(x, altitude)
@@ -23,7 +20,6 @@ function spawner:isOpen()
 	return level.endless and game:acceptsInput()
 end
 
--- returns whether the key was for the spawner
 function spawner:press(key)
 	if not self:isOpen() then return false end
 
@@ -37,7 +33,6 @@ function spawner:press(key)
 	return false
 end
 
--- returns whether the click was on the spawner
 function spawner:click()
 	if not self:isOpen() then return false end
 
@@ -51,7 +46,6 @@ function spawner:click()
 	return false
 end
 
--- where the mouse is in the level, but never inside the turtle
 function spawner:spotAtMouse()
 	local position = mouse.getPosition()
 	local x = position.x + camera._x
@@ -67,7 +61,6 @@ function spawner:itemBounds(index)
 		self.itemWidth, self.itemHeight
 end
 
--- drawn in screen coordinates
 function spawner:draw()
 	for index, item in ipairs(self.items) do
 		local x, y, width, height = self:itemBounds(index)

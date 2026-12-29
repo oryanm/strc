@@ -1,13 +1,10 @@
--- flies up to the turtle, stops for a moment, and dives at it to explode
 Pig = class('Pig', Enemy)
 ENEMIES.pig.class = Pig
 
--- how far from the turtle's center it stops to aim, and for how long
 DIVE_DISTANCE = 340
 DIVE_WARNING = 0.6
 DIVE_SPEED = 420
 
--- the turtle gets the pig's whole damage. the cat only gets hurt on foot
 BLAST_RADIUS = 60
 BLAST_CAT_DAMAGE = 20
 
@@ -15,7 +12,6 @@ function Pig:initialize(kind, x, altitude)
 	Enemy.initialize(self, kind, x, altitude)
 	self.forces[GRAVITY] = nil
 	self.maxSpeed = vector.new(self.kind.topSpeed, MAX_SPEED.y)
-	-- 'fly', 'aim' or 'dive'
 	self.state = 'fly'
 end
 
@@ -28,7 +24,6 @@ function Pig:update(dt)
 	end
 
 	if self.state == 'dive' then
-		-- nothing pushes it off course
 		self.speed = self.course:clone()
 	else
 		self.forces[FLY] = self:calculateFlyingForce()
@@ -54,7 +49,6 @@ function Pig:dive()
 	self.maxSpeed = vector.new(DIVE_SPEED, DIVE_SPEED)
 end
 
--- a spring which holds it at its altitude
 function Pig:calculateFlyingForce()
 	local _, y = self.shape:center()
 	local cruise = game:groundLevel() - self.altitude - self.kind.height / 2
@@ -70,13 +64,11 @@ function Pig:collide(otherObject, push)
 	end
 end
 
--- it doesn't bite, it explodes
 function Pig:strike()
 end
 
 function Pig:explode()
 	local x, y = self.shape:center()
-	-- nobody killed it, so it doesn't count and leaves nothing behind
 	self:destroy()
 	Explosion:new(x, y, BLAST_RADIUS)
 	speakers:explosionSound()
@@ -87,7 +79,6 @@ function Pig:explode()
 	if not game.cat.locked and game.cat:distanceTo(x, y) < BLAST_RADIUS then
 		game.cat:takeHit(BLAST_CAT_DAMAGE)
 	end
-	-- the cat might have just died
 	if game:isRunning() and game.turtle:distanceTo(x, y) < BLAST_RADIUS then
 		game.turtle:takeHit(self.damage)
 	end
@@ -100,13 +91,11 @@ function Pig:draw()
 
 	love.graphics.push()
 	love.graphics.translate(x + shake, y)
-	-- it's drawn facing left
 	if self.state == 'dive' then
 		love.graphics.scale(self.course.x > 0 and -1 or 1, 1)
 		love.graphics.rotate(-math.atan2(self.course.y, math.abs(self.course.x)))
 	end
 
-	-- it blinks red while it aims
 	if self.state == 'aim' and self.aimTime * 10 % 1 > 0.5 then
 		love.graphics.setColor(1, 0.30, 0.25)
 	else
@@ -115,7 +104,6 @@ function Pig:draw()
 	love.graphics.rectangle('fill', -width / 2, -height / 2, width, height, 4)
 	love.graphics.rectangle('fill', -width / 2 - 5, -2, 8, 8, 2)
 
-	-- a wing, which it folds for the dive
 	love.graphics.setColor(1, 1, 1)
 	local flap = self.state == 'dive' and -4 or 16 * math.sin(game.time * 18)
 	love.graphics.polygon('fill', -2, -3, 10, -3, 12, -3 + flap)

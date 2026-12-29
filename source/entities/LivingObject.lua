@@ -4,7 +4,6 @@ function LivingObject:initialize(name, shape)
 	GameObject.initialize(self, name, shape)
 	-- a living object has hp, dp and a direction in life
 	self:setHealth(50)
-	-- only counts in the debug level, where the cat and the turtle go on
 	self.deaths = 0
 	self.damage = 10
 	self.direction = DIRECTION.LEFT
@@ -92,13 +91,11 @@ function LivingObject:die()
 	speakers:deathSound()
 end
 
--- get out of something solid. returns the side of it that self is on
 function LivingObject:collide(otherObject, push)
 	self.forces[otherObject.name] = nil
 
 	if math.abs(push.x) > math.abs(push.y) then
 		self:move(push)
-		-- hitting a side doesn't stop a jump or a fall
 		if self.speed.x * push.x < 0 then self.speed.x = -RESTITUTION * self.speed.x end
 		return push.x > 0 and "RIGHT" or "LEFT"
 	end
@@ -106,8 +103,7 @@ function LivingObject:collide(otherObject, push)
 	self.speed = vector.new(self.speed.x * SURFACE_FRICTION, 0)
 	if push.y > 0 then return "DOWN" end
 
-	-- staying in it by half a pixel keeps the contact. without that self would stutter
-	if push.y < -0.5 then self:move(vector.new(push.x, push.y + 0.5)) end
+	if push.y < -CONTACT_OVERLAP then self:move(vector.new(push.x, push.y + CONTACT_OVERLAP)) end
 	self.forces[otherObject.name] = FORCES.EARTH
 	return "UP"
 end
@@ -116,17 +112,14 @@ function LivingObject:rebound(otherObject)
 	self.forces[otherObject.name] = nil
 end
 
--- attacker hits self
 function LivingObject:suffer(attacker)
 	self:bump(attacker)
 	self:takeHit(attacker.damage, attacker.attackKind)
 end
 
--- throw self away from whoever hits it
 function LivingObject:bump(attacker)
 	local away = self.shape:center() < attacker.shape:center() and -1 or 1
 	local bump = BUMP_SPEED * (attacker.knockback or 1)
-	-- only off the ground, or whoever runs along with self would lift it higher and higher
 	self.speed = self.speed + vector.new(away * bump.x, self.forces[EARTH] and bump.y or 0)
 end
 

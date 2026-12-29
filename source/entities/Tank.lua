@@ -1,32 +1,23 @@
--- an armoured enemy which stops the turtle, and fights back when the cat comes down to claw it.
--- it aims at the cat, charges, and is dizzy afterwards. that's when it's safe to get close
 Tank = class('Tank', Enemy)
 ENEMIES.tank.class = Tank
 
--- how close the cat has to be for the tank to go after it
 TANK_SIGHT = 240
 
--- time: how long it lasts, before the next one. force: how hard it pushes forward
--- damage and knockback: what happens to whoever touches it
 TANK_STATES =
 {
 	walk = { force = 800, damage = 12 },
 	aim = { time = 0.55, next = 'charge', force = 0, damage = 0 },
 	charge = { time = 0.6, next = 'dizzy', force = 9000, damage = 20, knockback = 0 },
-	-- pleased with itself after hitting the cat
 	proud = { time = 0.7, next = 'walk', force = 0, damage = 0 },
 	dizzy = { time = 1.8, next = 'walk', force = 0, damage = 0, knockback = 0 }
 }
 
--- running into the shell hurts. the cat also needs time to come down from the turtle
 DIZZY_FROM_SHELL = 2.5
 
--- what other enemies get when they're in the way of a charge
 TRAMPLE_DAMAGE = 50
 
 function Tank:initialize(kind, x)
 	Enemy.initialize(self, kind, x)
-	-- how many plates it has left. until they're gone most hits hardly do anything
 	self.armour = self.kind.armour
 	self.maxSpeed = vector.new(430, MAX_SPEED.y)
 	self:enter('walk')
@@ -37,7 +28,6 @@ function Tank:enter(state, time)
 	self.stateTime = time or TANK_STATES[state].time or 0
 	self.damage = TANK_STATES[state].damage
 	self.knockback = TANK_STATES[state].knockback
-	-- whatever it does next doesn't have to wait for its last bite
 	self.nextBite = 0
 
 	if state == 'walk' then
@@ -45,7 +35,6 @@ function Tank:enter(state, time)
 	elseif state == 'aim' then
 		self.direction = game.cat.shape:center() < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT
 	elseif state == 'charge' then
-		-- whoever this charge has already run over
 		self.trampled = {}
 	end
 	self.forces[WALK] = vector.new(self.direction * TANK_STATES[state].force, 0)
@@ -62,7 +51,6 @@ function Tank:update(dt)
 
 	if self.state == 'charge' then self:trample() end
 
-	-- it holds still for the claws, but the cat can't reach it from its back
 	if self.state == 'dizzy' then
 		self.knockback = self:carriesCat() and 0.6 or 0
 	end
@@ -79,7 +67,6 @@ function Tank:trample()
 	end
 end
 
--- it can't reach the cat on top of the turtle
 function Tank:seesCat()
 	return not game.cat.locked and math.abs(game.cat.shape:center() - self.shape:center()) < TANK_SIGHT
 end
@@ -87,12 +74,10 @@ end
 function Tank:strike(otherObject)
 	local charging = self.state == 'charge'
 	Enemy.strike(self, otherObject)
-	-- that might have killed any of them
 	if not charging or self.dead then return end
 
 	if otherObject == game.cat then
 		game.cat:throw(self.direction)
-		-- it only gets dizzy when it misses
 		self:enter('proud')
 	elseif otherObject == game.turtle then
 		self:enter('dizzy', DIZZY_FROM_SHELL)
@@ -102,13 +87,10 @@ function Tank:strike(otherObject)
 	end
 end
 
--- the cat is too light to push it, except with its claws
 function Tank:bump(attacker)
 	if attacker ~= game.cat then Enemy.bump(self, attacker) end
 end
 
--- a pounce or another tank always tears a plate off. the claws only get hold of one while it's dizzy.
--- the hammer always gets a plate, but the rest of the tank only feels it while it's dizzy
 function Tank:takeHit(damage, attackKind)
 	local getsThrough = attackKind == 'pounce' or attackKind == 'trample'
 		or ((attackKind == 'claws' or attackKind == 'hammer') and self.state == 'dizzy')
@@ -119,13 +101,11 @@ function Tank:takeHit(damage, attackKind)
 		if not getsThrough then damage = damage * 0.1 end
 	end
 
-	-- which also clears its head, so there's only time for one hit
 	if getsThrough and self.state == 'dizzy' then self:enter('walk') end
 
 	Enemy.takeHit(self, damage)
 end
 
--- only the plates flash when they stop a hit
 function Tank:isFlashing()
 	return Enemy.isFlashing(self) and self.clankTime ~= self.hurtTime
 end
@@ -133,7 +113,6 @@ end
 function Tank:draw()
 	local x1, y1, x2, y2 = self.shape:bbox()
 	local width, height = x2 - x1, y2 - y1
-	-- the feet stay on the ground when it leans
 	local lean = 0
 	if self.state == 'aim' then
 		lean = 0.18 + 0.03 * math.sin(self.stateTime * 90)
@@ -143,7 +122,6 @@ function Tank:draw()
 
 	love.graphics.push()
 	love.graphics.translate((x1 + x2) / 2, y2)
-	-- it's drawn facing left
 	love.graphics.scale(-self.direction, 1)
 	love.graphics.shear(-lean, 0)
 	self:drawBody(-width / 2, -height, width, height)
@@ -161,11 +139,9 @@ function Tank:drawBody(x, y, width, height)
 	love.graphics.setColor(self.kind.color)
 	love.graphics.rectangle('fill', x, y, width, height, 4)
 
-	-- a horn
 	love.graphics.setColor(0.95, 0.92, 0.80)
 	love.graphics.polygon('fill', x, y + 18, x, y + 32, x - 18, y + 14)
 
-	-- one plate for every hit it still takes. they flash when something bounces off
 	local flash = self.clankTime and game.time - self.clankTime < 0.05
 	local plate = (width - 12) / self.kind.armour
 	for i = 1, self.armour do
@@ -176,7 +152,6 @@ function Tank:drawBody(x, y, width, height)
 		love.graphics.rectangle('fill', left + 2, y - 3, plate - 5, height - 8, 4)
 	end
 
-	-- the eye is red when it's after the cat
 	if self.state == 'aim' or self.state == 'charge' then
 		love.graphics.setColor(1, 0.15, 0.10)
 		love.graphics.circle('fill', x + 6, y + 9, 4)

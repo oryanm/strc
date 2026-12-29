@@ -1,19 +1,15 @@
--- slow and heavy. it breaks shields and tears plates off, no matter which side it comes from
 Hammer = class('Hammer', MeleeWeapon)
 MELEE_WEAPONS.hammer = Hammer
 Hammer.label = 'Warhammer'
 Hammer.news = "You found a warhammer! It's slow, but it breaks shields and plates from the front."
 
--- how far it's turned: 0 is straight up, more is towards the front. it rests on the shoulder
 local RESTING, RAISED, DOWN = -0.9, -1.9, 1.75
--- how much of the windup it comes down for, and how long it stays down
 local FALL_TIME, DOWN_TIME = 0.08, 0.2
 
 function Hammer:initialize(owner)
 	MeleeWeapon.initialize(self, owner, game.collider:addRectangle(0, 0, 70, 67))
 	self.baseDamage = 100
 	self.attackKind = 'hammer'
-	-- even somebody steady feels it
 	self.knockback = 1.5
 	self.hitTime = 0.1
 	self.swingTime = HAMMER_TIME
@@ -22,7 +18,6 @@ function Hammer:initialize(owner)
 	self:followOwner()
 end
 
--- it only hits once it's down
 function Hammer:swing()
 	self.swingStart = game.time
 	self.swingHandle = game.timer.add(HAMMER_WINDUP, function()
@@ -44,7 +39,6 @@ function Hammer:impact()
 	game:shake(HAMMER_SHAKE)
 end
 
--- a swing that isn't down yet never happened
 function Hammer:safe()
 	if not self.swingHandle then return end
 
@@ -66,13 +60,11 @@ function Hammer:angle()
 end
 
 function Hammer:draw()
-	-- there's no room for it on the turtle
 	if self.owner.weapon ~= self then return end
 
 	local x, y = self.owner.shape:center()
 	love.graphics.push()
 	love.graphics.translate(x + 6 * self.owner.direction, y + 4)
-	-- it's drawn facing right
 	love.graphics.scale(self.owner.direction, 1)
 	love.graphics.rotate(self:angle())
 

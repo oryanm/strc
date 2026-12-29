@@ -1,4 +1,3 @@
--- what dead enemies leave behind. only the cat can pick it up, and only for a few seconds
 DROPS =
 {
 	heart = { color = { 0.90, 0.20, 0.25 }, pickUp = function() game.turtle:heal(80) end },
@@ -16,10 +15,8 @@ function Drop:initialize(kind, x, y)
 	self.kind = kind
 	GameObject.initialize(self, 'Drop#' .. Drop.sequence,
 		game.collider:addRectangle(x - DROP_SIZE / 2, y - DROP_SIZE / 2, DROP_SIZE, DROP_SIZE))
-	-- it goes through everything
 	game.collider:setGhost(self.shape)
 	self.age = 0
-	-- pops out of the enemy
 	self.speed = vector.new(0, -260)
 end
 
@@ -41,7 +38,6 @@ function Drop:update(dt)
 end
 
 function Drop:draw()
-	-- blink before it's gone
 	if self.age > DROP_TIME - 2 and self.age * 8 % 1 < 0.4 then return end
 
 	local x, y = self.shape:center()

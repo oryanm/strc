@@ -39,7 +39,6 @@ require('entities.Drop')
 require('spawner')
 
 function love.load()
-	-- LOVE stopped seeding math.random itself after 0.8
 	math.randomseed(os.time())
 
 	cati = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "cat5.png")
@@ -74,7 +73,6 @@ function love.update(dt)
 	end
 
 	game.blend = accumulator / DELTA
-	-- they fly on while the game freezes
 	effects:update(frameTime)
 	camera:look()
 end
@@ -83,7 +81,6 @@ end
 function on_collide(dt, shape_a, shape_b, x, y)
 	local a, b = shape_a.object, shape_b.object
 
-	-- an earlier collision might have ended the game or killed one of them
 	if not game:isRunning() or a.dead or b.dead then return end
 
 	b:collide(a, vector.new(-x, -y))
@@ -94,7 +91,6 @@ end
 function done_collide(dt, shape_a, shape_b)
 	if not game:isRunning() then return end
 
-	-- they don't touch anymore
 	shape_b.object:rebound(shape_a.object)
 	shape_a.object:rebound(shape_b.object)
 end
@@ -169,7 +165,6 @@ function love.mousemoved()
 end
 
 function love.focus(f)
-	-- pause the game when out of focus. coming back to a running game leaves it on the menu
 	if not f then
 		game:pause(true)
 	elseif game.state ~= 'playing' then

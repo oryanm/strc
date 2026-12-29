@@ -1,15 +1,7 @@
 level = {}
 
--- the debug level: it goes on forever, nobody dies and the only enemies are those from the spawner
 level.endless = false
 
--- finish: the turtle wins the level by getting its center past this point
--- a wave never runs out of enemies. it only ends once the turtle gets past `ends`
--- delay: average seconds between enemies, crowd: most enemies alive at once
--- boss: somebody who comes in when the wave starts. then the level ends when it's dead, and not at the finish
--- first: who comes before the random ones, to show what's new
--- arsenal: the MELEE_WEAPONS the cat has so far, the newest one last
--- sky and hills: the colors behind it, the hills from far to near
 level.all =
 {
 	{
@@ -78,7 +70,6 @@ function level:isLast()
 end
 
 function level:start()
-	-- nothing attacks until the cat first rides the turtle
 	self.started = false
 	self.bossBeaten = false
 	self:startWave(1)
@@ -93,7 +84,6 @@ function level:startWave(number)
 	self.boss = boss and Enemy.spawn(boss)
 end
 
--- nobody fights on without their king. the level is over in a moment
 function level:beatBoss()
 	self.bossBeaten = true
 	for _, enemy in ipairs(Enemy.all()) do enemy:die() end
@@ -142,7 +132,6 @@ function level:draw()
 	love.graphics.draw(pointer, 0, 200)
 	if self.endless then return end
 
-	-- a signpost where each wave ends
 	for i = 1, #self.waves - 1 do
 		local x = self.waves[i].ends
 		love.graphics.setColor(0.35, 0.25, 0.18)
@@ -152,7 +141,6 @@ function level:draw()
 		love.graphics.printf(self.waves[i + 1].boss and 'Boss' or 'Wave ' .. i + 1, x - 32, ground - 74, 64, 'center')
 	end
 
-	-- the finish line. nobody gets to it when there's a boss
 	if self.waves[#self.waves].boss then return end
 	for row = 0, 17 do
 		for column = 0, 1 do

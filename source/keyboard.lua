@@ -64,7 +64,6 @@ local function pauseGame()
 	game:togglePause()
 end
 
--- only when debugging: S is too close to the movement keys
 local function spawnEnemy()
 	if debugInfo.enabled and game:acceptsInput() then Enemy:new('grunt') end
 end
@@ -124,14 +123,12 @@ function keyboard:release(key)
 	if key.released ~= nil then key.released() end
 end
 
--- f11 acts when it's released, so only let go of the keys that move the cat
-function keyboard:releaseAll()
+function keyboard:releaseMovement()
 	for _, name in ipairs({ 'right', 'left', 'd', 'a', 'up', 'w', 'space', 'e' }) do
 		if keyboard.keys[name].held then keyboard:release(name) end
 	end
 end
 
--- keep running in the held direction after something interrupted the cat
 function keyboard:resumeRunning()
 	for _, name in ipairs({ 'right', 'left', 'd', 'a' }) do
 		if keyboard.keys[name].held then keyboard.keys[name].pressed() end

@@ -1,13 +1,11 @@
 scenery = {}
 
--- hills are rows of circles. the further away a row is the slower it moves
 scenery.hills =
 {
 	{ speed = 0.15, spacing = 420, radius = 330, rise = 190 },
 	{ speed = 0.40, spacing = 300, radius = 260, rise = 95 }
 }
 
--- drawn behind the camera, in screen coordinates
 function scenery:draw()
 	local width, height = canvas.size:unpack()
 

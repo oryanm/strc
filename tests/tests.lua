@@ -1,6 +1,5 @@
 local step, x, heightOf = world.step, world.x, world.heightOf
 
--- a list, so that they run in this order
 local tests = {}
 local function test(name, run) tests[#tests + 1] = { name = name, run = run } end
 
@@ -70,7 +69,6 @@ test('a shield stops the claws in front and not from behind', function()
 	end
 end)
 
--- the first level with the hammer
 local HAMMER_LEVEL = 3
 
 test('the cat has claws until the level with the hammer', function()
@@ -78,7 +76,6 @@ test('the cat has claws until the level with the hammer', function()
 		local cat = world.walk(300, number)
 		check(cat.weapon.class == weapon, 'in level %d it has a %s', number, cat.weapon.class.name)
 	end
-	-- nothing stays from the last level
 	check(world.walk(300, 1).weapon.class == MeleeWeapon, 'the hammer stays in the first level')
 end)
 
@@ -144,7 +141,6 @@ test('a hammer is slower than the claws', function()
 		local tank = world.dummy('tank', x(cat) + 60)
 		tank.health = 10000
 		local hits = world.recordHits(tank)
-		-- whoever hammers the button
 		for _ = 1, 240 do
 			cat:attack()
 			step()
@@ -225,7 +221,6 @@ test('getting on the turtle puts the hammer away', function()
 	check(cat.melee.ready, 'the hammer is not ready for the next time')
 end)
 
--- the debug level with the cat on foot and the king in front of it, about to do something
 local function meetKing(state, distance)
 	local cat = world.walk(420)
 	local king = world.enemy('king', x(cat) + (distance or 200))
@@ -251,7 +246,6 @@ test('a leap of the king hurts the cat once, and not when it takes off', functio
 	world.stepsUntil(60, function() return king.state == 'leap' end)
 	step(12)
 	check(#hits == 0, 'the king hurts whoever is next to it when it takes off')
-	-- nothing else protects the cat
 	for _ = 1, 40 do
 		cat.safeTime = 0
 		if king.state == 'leap' then step() end
@@ -260,14 +254,12 @@ test('a leap of the king hurts the cat once, and not when it takes off', functio
 end)
 
 test('the king is dizzy after a leap that misses', function()
-	-- run away, or jump over the wave
 	for _, dodge in ipairs({ 'run', 'jump' }) do
 		local cat, king = meetKing('crouch', 330)
 		world.stepsUntil(60, function() return king.state == 'leap' end)
 		if dodge == 'run' then
 			cat:moveLeft()
 		else
-			-- far enough from its body to only need the jump
 			cat:moveTo(x(cat) - 100, game:groundLevel() - 34)
 			step(20)
 			cat:jump()
@@ -313,7 +305,6 @@ test('the king calls rats, but not more and more of them', function()
 	world.ride()
 	local king = world.enemy('king', x(game.turtle) + 400)
 	local most, called = 0, 0
-	-- nobody kills any rats
 	for _ = 1, 3000 do
 		step()
 		local rats = #Enemy.all() - 1
@@ -328,7 +319,6 @@ test('the king stays on the screen, on the right side of the turtle', function()
 	local king = world.enemy('king', x(game.turtle) + 400)
 	cat.takeHit = function() end
 	for i = 1, 2400 do
-		-- the cat runs all over the place
 		if i % 240 == 1 then cat:afterMoveLeft() cat:moveRight() elseif i % 240 == 121 then cat:afterMoveRight() cat:moveLeft() end
 		if i % 50 == 0 then cat:jump() end
 		step()
@@ -367,7 +357,6 @@ test('the king blocks the turtle', function()
 	check(x(game.turtle) - before < 40, 'the turtle walked %.0f px', x(game.turtle) - before)
 end)
 
--- how far the turtle walks in a second
 local function walkingSpeed()
 	local before = x(game.turtle)
 	step(60)
@@ -467,7 +456,6 @@ end)
 
 test('a bullet hits the nearest enemy on its way', function()
 	world.ride()
-	-- the bullet gets past both of them in one step
 	local far, near = world.dummy('rat', x(game.turtle) + 409, 0), world.dummy('rat', x(game.turtle) + 400, 0)
 	world.shoot(x(far), select(2, far.shape:center()))
 	step(60)
@@ -477,7 +465,6 @@ end)
 test('no bullet passes through the corner of an enemy', function()
 	for _, kind in ipairs({ 'rat', 'clinger' }) do
 		world.ride()
-		-- or the shell gets in the way of some bullets
 		game.turtle.update = function() end
 		local missed, shots = 0, 0
 		for distance = 130, 680, 25 do
@@ -512,7 +499,6 @@ test('the shell and a shield stop bullets', function()
 end)
 
 test('everybody bites the turtle at a steady pace', function()
-	-- damage per second
 	local expected = { grunt = 18, runner = 19, rat = 6, shield = 18, tank = 16 }
 	for kind, damage in pairs(expected) do
 		world.ride()
@@ -539,7 +525,6 @@ test('a bump never teleports anybody', function()
 		catX, gruntX = x(cat), x(grunt)
 	end
 	check(cat.health < 100, 'the grunt should have bitten the cat')
-	-- running takes almost 6
 	check(furthest < 10, 'moved %.1f px in one step', furthest)
 end)
 
@@ -595,7 +580,6 @@ end)
 test('the cat stays on the screen', function()
 	for _, side in ipairs({ DIRECTION.LEFT, DIRECTION.RIGHT }) do
 		local cat = world.walk(300)
-		-- far enough for the camera to leave the start of the level
 		game.turtle:moveTo(1000, select(2, game.turtle.shape:center()))
 		step()
 		cat:moveTo(1000 + side * 150, game:groundLevel() - 34)
@@ -604,7 +588,6 @@ test('the cat stays on the screen', function()
 		cat:afterMoveLeft()
 		cat:afterMoveRight()
 		step(30)
-		-- the camera follows the turtle, not the cat
 		game.turtle:moveTo(1000 - side * 30, select(2, game.turtle.shape:center()))
 		step(300)
 		local left, _, right = cat.shape:bbox()
@@ -692,7 +675,6 @@ test('a hurt cat is safe for a moment', function()
 	check(cat.health == 90, 'the cat has %d health', cat.health)
 end)
 
--- how many steps a full jump takes
 local function jumpLength()
 	local cat = world.walk(300)
 	cat:jump()
@@ -700,7 +682,6 @@ local function jumpLength()
 	return 3 + world.stepsUntil(90, function() return heightOf(cat) < 1 end)
 end
 
--- how high the cat gets in that many steps
 local function highest(cat, steps)
 	local height = 0
 	for _ = 1, steps do
@@ -739,7 +720,6 @@ test('a tap just before landing is a small jump', function()
 end)
 
 test('the cat can jump just after it lost the ground, but not later', function()
-	-- how high the cat is a moment after it lost the ground, and maybe tried to jump
 	local function fall(late, jumps)
 		local cat = world.walk(300)
 		cat:moveTo(x(cat), game:groundLevel() - 434)
@@ -852,7 +832,6 @@ test('a jump falls faster than it rises and is as high as ever', function()
 end)
 
 test('nobody sinks into the floor or hops when they land', function()
-	-- from different heights, because it depends on where the last step before the landing ends
 	for height = 100, 130, 3 do
 		for _, floor in ipairs({ 0, turtleBody.height }) do
 			local cat = floor == 0 and world.walk(300) or world.ride()
@@ -879,7 +858,6 @@ test('everybody is drawn between the steps', function()
 	local cat = world.walk(300)
 	cat:moveRight()
 	step(20)
-	-- twice as many frames as steps
 	world.frame(DELTA / 2)
 	local last = x(cat) + cat:drawOffset()
 	for _ = 1, 40 do
@@ -921,7 +899,6 @@ test('nobody shakes when the game stands still', function()
 end)
 
 test('getting off the turtle is drawn as a slide', function()
-	-- right away, and with the direction pressed during a jump on the turtle
 	for _, jumps in ipairs({ false, true }) do
 		for _, direction in ipairs({ 1, -1 }) do
 			local cat = world.ride()
@@ -933,7 +910,6 @@ test('getting off the turtle is drawn as a slide', function()
 			if direction == 1 then cat:moveRight() else cat:moveLeft() end
 			for i = 1, 160 do
 				local moved = (drawn() - last) * direction
-				-- it's as fast as the turtle until it gets off
 				check(moved >= -1 and moved <= 9, 'the picture moves %d px in a frame', moved)
 				last = drawn()
 				if not cat.locked then off = off or i end
@@ -1058,7 +1034,6 @@ test('dust, sparks and bits come out where something happens', function()
 	check(burstsOf(function() step(60) end).dust == 0, 'standing makes dust')
 	check(burstsOf(function() cat:jump() step(60) end).dust > 0, 'a jump makes no dust')
 
-	-- the shell is in the way
 	cat = world.ride()
 	check(burstsOf(function() world.shoot(x(game.turtle) + 90, game:groundLevel() - 20) step(30) end).sparks > 0,
 		'a bullet makes no sparks on the shell')

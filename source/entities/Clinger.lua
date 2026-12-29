@@ -1,18 +1,13 @@
--- runs to the turtle and holds on to the shell, where the gun can't reach it.
--- from there it drains the turtle and slows it down, until the cat claws it off
 Clinger = class('Clinger', Enemy)
 ENEMIES.clinger.class = Clinger
 
--- how much it drains and how often
 DRAIN_DAMAGE = 4
 DRAIN_TIME = 0.5
--- how much slower each one makes the turtle: two of them halve its speed
 CLINGER_WEIGHT = 0.5
 
 function Clinger:initialize(kind, x)
 	Enemy.initialize(self, kind, x)
 	self.latched = false
-	-- they climb to different heights so they can be told apart, all of them in reach of the claws
 	self.perch = game:groundLevel() - 12 - 19 * (Enemy.sequence % 3)
 end
 
@@ -25,7 +20,6 @@ function Clinger:update(dt)
 end
 
 function Clinger:collide(otherObject, push)
-	-- nothing moves it once it holds on
 	if self.latched then return end
 
 	if otherObject == game.turtle then
@@ -35,7 +29,6 @@ function Clinger:collide(otherObject, push)
 	end
 end
 
--- it's busy once it holds on, so it doesn't bite anybody
 function Clinger:strike(otherObject)
 	if not self.latched then Enemy.strike(self, otherObject) end
 end
@@ -59,7 +52,6 @@ function Clinger:cling(dt)
 	end
 end
 
--- a single hit of the claws kills it there
 function Clinger:drawHealth()
 	if not self.latched then Enemy.drawHealth(self) end
 end
@@ -67,10 +59,8 @@ end
 function Clinger:draw()
 	local x, y = self.shape:center()
 	local size = self.kind.width / 2
-	-- it swells with every gulp
 	if self.latched then size = size + 2 * (1 - self.drainTime / DRAIN_TIME) end
 
-	-- legs
 	love.graphics.setColor(0.10, 0.30, 0.28)
 	love.graphics.setLineWidth(2)
 	for i = -1, 1 do

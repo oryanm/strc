@@ -1,9 +1,5 @@
--- plays through the keyboard: every button stands for a key, so both do exactly the same.
--- only aiming is different, because there's no mouse
 gamepad = {}
--- whether the player uses it. the mouse takes over when it moves
 gamepad.active = false
--- where the right stick points, or pointed last
 gamepad.aim = vector.new(1, 0)
 gamepad.aimDistance = 240
 
@@ -14,17 +10,14 @@ local KEYS =
 }
 local MENU_KEYS = { a = 'return', b = 'escape' }
 
--- the keys for both ends of an axis
 local AXES =
 {
 	leftx = { 'a', 'd' },
 	lefty = { 'w', 's', onlyInMenu = true },
 	triggerright = { nil, 'e' }
 }
--- a stick has to go further to press a key than to let go of it, or it would flicker in between
 local PRESS, LET_GO = 0.5, 0.3
 
--- the key that every button and axis holds down
 local held = {}
 
 local function hold(input, key)
@@ -72,13 +65,11 @@ function gamepad:move(joystick, axis, value)
 	if math.abs(value) < LET_GO then
 		hold(axis, nil)
 	elseif held[axis] ~= key then
-		-- it might have gone straight to the other side
 		hold(axis, nil)
 		if math.abs(value) > PRESS and (menu:isOpen() or not keys.onlyInMenu) then hold(axis, key) end
 	end
 end
 
--- it ran out of battery, or somebody pulled the plug
 function gamepad:remove(joystick)
 	if joystick ~= self.joystick then return end
 	for input in pairs(held) do hold(input, nil) end
@@ -87,13 +78,11 @@ function gamepad:remove(joystick)
 	self.joystick = nil
 end
 
--- where it aims on the screen, or nil if nobody uses it
 function gamepad:pointer()
 	if not self.active or not game.cat then return nil end
 	return vector.new(game.cat.shape:center()) - vector.new(camera._x, camera._y) + self.aim * self.aimDistance
 end
 
--- strength: from 0 to 1
 function gamepad:rumble(strength, time)
 	if self.active then self.joystick:setVibration(strength, strength, time) end
 end

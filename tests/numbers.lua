@@ -1,4 +1,3 @@
--- what the game feels like in numbers, to compare before and after a change
 local step, x, heightOf = world.step, world.x, world.heightOf
 local numbers = {}
 
@@ -102,7 +101,6 @@ local function run(cat, direction)
 	if direction == 1 then cat:moveRight() elseif direction == -1 then cat:moveLeft() end
 end
 
--- rides and shoots at whoever is nearest
 local function shoot(cat)
 	local nearest
 	for _, enemy in ipairs(Enemy.all()) do
@@ -113,7 +111,6 @@ local function shoot(cat)
 	if not cat.weapon.triggered then cat:attack() end
 end
 
--- whoever is at the shell or close to it, where the gun doesn't help
 local function findTrouble(range)
 	local trouble
 	for _, enemy in ipairs(Enemy.all()) do
@@ -124,7 +121,6 @@ local function findTrouble(range)
 	return trouble
 end
 
--- shoots, but jumps off to clear the shell, and gets back on when that's done or when it's hurt
 local function clear(cat)
 	if cat.paralyzed then cat.runs = nil return end
 	cat:afterJump()
@@ -146,7 +142,6 @@ local function clear(cat)
 	local side = distance > 0 and 1 or -1
 	local state = trouble.state
 	if state == 'aim' or state == 'charge' then
-		-- over its back
 		run(cat, state == 'charge' and side or 0)
 		if state == 'charge' and math.abs(distance) < 170 then cat:jump() end
 	else
@@ -159,7 +154,6 @@ local function clear(cat)
 	end
 end
 
--- how: 'clear' for somebody who jumps off to fight, or else it never does
 function numbers.balance(number, seconds, how)
 	local play = how == 'clear' and clear or shoot
 	math.randomseed(1)
@@ -186,13 +180,11 @@ function numbers.balance(number, seconds, how)
 	show('level %d, damage to the turtle in %d seconds:\n    %s', number, seconds, table.concat(all, '\n    '))
 end
 
--- shoots at the boss from the turtle and never jumps off
 local function ride(cat, boss)
 	world.aim = vector.new(boss.shape:center()) - vector.new(camera._x, camera._y + 20)
 	if not cat.weapon.triggered then cat:attack() end
 end
 
--- runs away from every leap, hits the boss while it's dizzy, and only gets on the turtle to heal
 local function fight(cat, boss)
 	if cat.paralyzed then cat.runs = nil return end
 	local distance = x(boss) - x(cat)
@@ -201,7 +193,6 @@ local function fight(cat, boss)
 	cat:afterJump()
 
 	if cat.locked then
-		-- the boss has to come closer first
 		if distance < 500 then cat.runs = nil run(cat, 1) else ride(cat, boss) end
 	elseif boss.state == 'dizzy' then
 		local near = math.abs(distance) < 100
@@ -209,22 +200,18 @@ local function fight(cat, boss)
 		cat:face(side)
 		if near then cat:attack() end
 	elseif boss.state == 'leap' then
-		-- to where there's more room, and over the wave
 		run(cat, right - x(cat) > x(cat) - left and 1 or -1)
 		if boss.stateTime < 0.2 then cat:jump() end
 	elseif cat.health < 50 then
-		-- the turtle heals it
 		run(cat, x(cat) > x(game.turtle) and -1 or 1)
 		cat:jump()
 	else
-		-- in the open, behind the boss. over its back if it has to be
 		local goal = math.min(x(boss) + 230, right)
 		run(cat, math.abs(goal - x(cat)) > 15 and (goal > x(cat) and 1 or -1) or 0)
 		if distance > 0 and distance < 170 then cat:jump() end
 	end
 end
 
--- how the fight against the boss of a level goes for somebody who rides, and for somebody who fights on foot
 function numbers.boss(number)
 	for name, play in pairs({ ['on the turtle'] = ride, ['on foot with claws'] = fight, ['on foot with a hammer'] = fight }) do
 		local all = {}

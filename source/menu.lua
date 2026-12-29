@@ -1,7 +1,5 @@
--- shown whenever nobody is playing: before the game, while it's paused and after it ends
 menu = {}
 menu.selected = 1
--- how long a menu that opens by itself ignores the player, who is still busy fighting
 menu.deafTime = 0.6
 menu.deaf = 0
 
@@ -11,7 +9,6 @@ menu.itemHeight = 38
 
 local function restart()
 	game:reset()
-	-- it might have been picked from the pause menu
 	game:pause(false)
 end
 
@@ -34,7 +31,6 @@ local fullscreen =
 }
 local debugLevel = { label = 'Debug level', pick = function()
 	level.endless = true
-	-- to try every weapon
 	level:choose(#level.all)
 	restart()
 end }
@@ -80,7 +76,6 @@ function menu:isOpen()
 	return self:screen() ~= nil
 end
 
--- start listening from the first item
 function menu:open(deaf)
 	self.selected = 1
 	self.deaf = deaf or 0
@@ -106,7 +101,6 @@ local keys =
 }
 keys.w, keys.s, keys.kpenter = keys.up, keys.down, keys['return']
 
--- returns whether the key was for the menu
 function menu:press(key)
 	if not self:isOpen() or not keys[key] then return false end
 	if self.deaf == 0 then keys[key]() end
@@ -118,7 +112,6 @@ function menu:itemBounds(index)
 		self.itemWidth, self.itemHeight
 end
 
--- select the item under the mouse. returns whether there is one
 function menu:point()
 	for index in ipairs(self:screen().items) do
 		if mouse.isOver(self:itemBounds(index)) then
@@ -134,7 +127,6 @@ function menu:click()
 	if self.deaf == 0 and self:point() then self:pick() end
 end
 
--- drawn in screen coordinates
 function menu:draw()
 	local screen = self:screen()
 	if not screen then return end
