@@ -56,6 +56,8 @@ function Cat:update(dt)
 	if self.jumpWanted > 0 then self:tryToJump() end
 	self.jumpWanted = self.jumpWanted - dt
 	self:limitJump(dt)
+	local catchUp = UNLOCK_DISTANCE / UNLOCK_SLIDE_STEPS
+	self.slide = self.slide - math.clamp(self.slide, -catchUp, catchUp)
 	-- back to normal, but not forever by smaller and smaller bits
 	self.stretch = 1 + (self.stretch - 1) * 0.85
 	if math.abs(self.stretch - 1) < 0.02 then self.stretch = 1 end
@@ -261,7 +263,7 @@ function Cat:squash(speed)
 end
 
 function Cat:kickUpDust(count)
-	local x = self.shape:center()
+	local x = self.shape:center() + self.slide
 	local _, _, _, feet = self.shape:bbox()
 	effects:dust(x, feet, count)
 end
@@ -408,10 +410,10 @@ end
 
 function Cat:unlock(direction)
 	local x = game.turtle.shape:center()
-	local _, cy = self.shape:center()
+	local cx, cy = self.shape:center()
 	-- launch cat off of turtle
-	self:moveTo(x + 50 * direction, cy)
-	self.previousX = nil
+	self:moveTo(x + UNLOCK_DISTANCE * direction, cy)
+	self.slide = cx - self.shape:center()
 	self:startJump(FORCES.DISMOUNT)
 	self.holdingJump = true
 	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)

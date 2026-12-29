@@ -548,12 +548,34 @@ test('nobody shakes when the game stands still', function()
 	end
 end)
 
-test('getting off the turtle is not drawn as a slide', function()
-	local cat = world.ride()
-	step(10)
-	cat:moveRight()
-	check(cat:drawOffset() == 0, 'the cat is drawn %.1f px off', cat:drawOffset())
+test('getting off the turtle is drawn as a slide', function()
+	-- right away, and with the direction pressed during a jump on the turtle
+	for _, jumps in ipairs({ false, true }) do
+		for _, direction in ipairs({ 1, -1 }) do
+			local cat = world.ride()
+			step(10)
+			world.frame(DELTA / 2)
+			local function drawn() return math.floor((cat.shape:bbox())) + cat:drawOffset() end
+			if jumps then cat:jump() step(6) end
+			local last, off = drawn(), nil
+			if direction == 1 then cat:moveRight() else cat:moveLeft() end
+			for i = 1, 160 do
+				local moved = (drawn() - last) * direction
+				-- it's as fast as the turtle until it gets off
+				check(moved >= -1 and moved <= 9, 'the picture moves %d px in a frame', moved)
+				last = drawn()
+				if not cat.locked then off = off or i end
+				if off and i == off + 20 then
+					check(cat.slide == 0, 'the picture is still %.1f px behind', cat.slide)
+					break
+				end
+				world.frame(DELTA / 2)
+			end
+			check(off, 'the cat never got off')
+		end
+	end
 end)
+
 
 test('the game freezes for a moment when the claws hit, once per swing', function()
 	local cat = world.walk(300)

@@ -15,6 +15,8 @@ function GameObject:initialize(name, shape)
 	self.team = TEAMS.NEUTRAL
 	-- higher ones are drawn in front of lower ones: earth, turtle, everybody else, explosions
 	self.layer = 2
+	-- how far its picture still is from where it was just moved to
+	self.slide = 0
 end
 
 function GameObject:update(dt)
@@ -33,18 +35,19 @@ function GameObject:isFlashing()
 end
 
 function GameObject:rememberPosition()
-	self.previousX, self.previousY = self.shape:bbox()
+	local x, y = self.shape:bbox()
+	self.previousX, self.previousY = x + self.slide, y
 end
 
 -- how far from its position it's drawn, because a frame comes somewhere between two steps.
 -- in whole pixels, or whoever moves together would shake against each other
 function GameObject:drawOffset()
-	-- it's new, or it was just put somewhere else
+	-- it's new
 	if not self.previousX then return 0, 0 end
 
 	local x, y = self.shape:bbox()
 	local missing = 1 - game.blend
-	return math.floor(x + (self.previousX - x) * missing) - math.floor(x),
+	return math.floor(x + self.slide * game.blend + (self.previousX - x) * missing) - math.floor(x),
 		math.floor(y + (self.previousY - y) * missing) - math.floor(y)
 end
 

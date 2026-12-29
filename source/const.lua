@@ -12,6 +12,9 @@ HIT_SAFE_TIME = 0.5
 
 -- how far a locked cat slides to the middle of the turtle in a step
 LOCK_SLIDE = 6
+-- how far getting off the turtle moves the cat at once, to get it out of the lock. its picture catches up in a few steps
+UNLOCK_DISTANCE = 50
+UNLOCK_SLIDE_STEPS = 6
 
 -- what a charging tank does to the cat. it can't do anything until it's over
 THROW_SPEED = vector.new(520, 850)

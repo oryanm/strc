@@ -81,7 +81,8 @@ How it works now:
 * Constants to play with, all in `const.lua`: `JUMP_MEMORY`, `JUMP_GRACE`, `AIR_FRICTION`, `LOCK_SLIDE` and `FALL_GRAVITY`.
   `FALL_GRAVITY` is 1.4, and the owner hasn't played it yet. A full jump falls in 17 steps instead of 20, and a leap off the
   turtle lands 236 px away instead of 248 (231 since landing no longer hops).
-* Still open: getting off the turtle moves the cat 50 px in one step (`Cat:unlock`), to get it out of the lock zone.
+* Getting off the turtle still moves the cat 50 px in one step (`Cat:unlock`), to get it out of the lock zone. Only its
+  picture slides there, in 6 steps. Without the move every leap would be 50 px shorter.
 
 ## Part 3: drawing and impact
 
@@ -103,8 +104,8 @@ How it works now:
 How drawing and impact work now:
 
 * `game.blend` is how much of the last step is drawn. `GameObject:drawOffset` turns it into whole pixels, and `love.draw` moves
-  every object's picture by that. An object that is put somewhere else at once sets `previousX` to nil, so that it isn't
-  drawn as a slide.
+  every object's picture by that. An object that is put somewhere else at once can set `slide` to how far its
+  picture stays behind, and shrink it every step.
 * The game uses `camera._x`. Everything that draws uses `camera.viewX`, which also has the shake in it. Never let the game
   depend on the view.
 * `game:freeze(steps)` skips steps, and `game.time` with them. `game:shake(pixels)` shakes the camera and the gamepad.
