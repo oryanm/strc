@@ -122,6 +122,7 @@ function Cat:checkForLock(previousX)
 
 	local inLockZone = self.shape:intersectsRay(x, y, 0, -1)
 	if inLockZone and not self.locked then self:lock() end
+	if self.locked and not inLockZone then self:stopRiding() end
 	self.locked = inLockZone
 end
 
@@ -335,7 +336,7 @@ function Cat:paralyze(time)
 	self.paralyzeHandle = game.timer.add(time, function()
 		self.paralyzed = false
 		self.thrown = nil
-		if not self.locked then keyboard:resumeRunning() end
+		keyboard:resumeRunning()
 	end)
 
 	-- disable all player applied forces

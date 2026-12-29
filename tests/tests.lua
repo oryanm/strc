@@ -211,13 +211,18 @@ end)
 
 test('getting on the turtle puts the hammer away', function()
 	local cat = world.walk(300, HAMMER_LEVEL)
-	local tank = world.dummy('tank', x(game.turtle) + 60)
+	local struck = false
+	for _, side in ipairs({ -1, 1 }) do
+		local tank = world.dummy('tank', x(game.turtle) + side * 60)
+		tank:moveTo(x(tank), game:groundLevel() - turtleBody.height - 34)
+		tank.suffer = function(_, attacker) struck = struck or attacker == cat.melee end
+	end
 	cat:attack()
 	step(2)
 	cat:moveTo(x(game.turtle), game:groundLevel() - 140)
 	step(60)
 	check(cat.locked, 'the cat should be on the turtle')
-	check(tank.armour == 3, 'the hammer still came down')
+	check(not struck, 'the hammer still came down')
 	check(cat.melee.ready, 'the hammer is not ready for the next time')
 end)
 
@@ -260,8 +265,10 @@ test('a leap of the king hurts the cat once, and not when it takes off', functio
 	local cat, king = meetKing('crouch', 80)
 	local hits = world.recordHits(cat)
 	world.stepsUntil(60, function() return king.state == 'leap' end)
-	step(12)
-	check(#hits == 0, 'the king hurts whoever is next to it when it takes off')
+	cat:moveTo(x(king), game:groundLevel() - 34)
+	cat.safeTime = 0
+	step(5)
+	check(king.state == 'leap' and #hits == 0, 'the king hurts whoever is next to it when it takes off')
 	for _ = 1, 40 do
 		cat.safeTime = 0
 		if king.state == 'leap' then step() end
@@ -321,14 +328,16 @@ end)
 test('the king calls rats, but not more and more of them', function()
 	world.ride()
 	local king = world.enemy('king', x(game.turtle) + 400)
-	local most, called = 0, 0
-	for _ = 1, 3000 do
-		step()
-		local rats = #Enemy.all() - 1
-		if rats > most then called = called + 1 end
-		most = math.max(most, rats)
+	check(world.stepsUntil(1500, function() return #Enemy.all() > 1 end), 'the king never calls')
+
+	for rats, calls in pairs({ [KING_ENOUGH_RATS - 1] = true, [KING_ENOUGH_RATS] = false }) do
+		world.ride()
+		king = world.enemy('king', x(game.turtle) + 400)
+		for i = 1, rats do world.dummy('rat', x(game.turtle) + 250 + i * 10) end
+		king.moves = 2
+		world.stepsUntil(200, function() return king.state ~= 'walk' end)
+		check((king.state == 'call') == calls, 'with %d rats around the king is in %s', rats, king.state)
 	end
-	check(called >= 1 and most <= 16, 'there are %d rats after %d calls', most, called)
 end)
 
 test('the king stays on the screen, on the right side of the turtle', function()
@@ -686,10 +695,13 @@ end)
 
 test('a hurt cat is safe for a moment', function()
 	local cat = world.walk(400)
-	for i = 1, 4 do world.enemy('grunt', x(cat) + 40 + i * 5) end
-	check(world.stepsUntil(60, function() return cat.health < 100 end), 'nobody bit the cat')
+	cat:takeHit(10)
 	step(25)
+	cat:takeHit(10)
 	check(cat.health == 90, 'the cat has %d health', cat.health)
+	step(10)
+	cat:takeHit(10)
+	check(cat.health == 80, 'the cat stays safe with %d health', cat.health)
 end)
 
 local function jumpLength()
@@ -844,7 +856,7 @@ test('a jump falls faster than it rises and is as high as ever', function()
 			end
 		end
 		check(math.abs(top - expected) < 4, 'the jump is %.0f px high', top)
-		check(fall < rise, 'it rises for %d steps and falls for %d', rise, fall)
+		check(fall < 0.8 * rise, 'it rises for %d steps and falls for %d', rise, fall)
 	end
 end)
 
@@ -1160,10 +1172,62 @@ test('a stick that is held during a pause still moves the cat', function()
 		love.gamepadpressed(pad, 'start')
 		love.gamepadreleased(pad, 'start')
 	end
-	check(not game.paused, 'the game is still paused')
-	love.gamepadaxis(pad, 'leftx', 0.9)
-	check(cat.forces[MOVE_RIGHT], 'the cat ignores the stick')
+	check(not game.paused and cat.forces[MOVE_RIGHT], 'the cat ignores the stick')
 	love.gamepadaxis(pad, 'leftx', 0)
+	check(not cat.forces[MOVE_RIGHT], 'the cat runs on')
+end)
+
+test('a key that is held during a pause still moves the cat, but not off the turtle', function()
+	local cat = world.walk(300)
+	love.keypressed('d')
+	love.keypressed('escape')
+	check(not cat.forces[MOVE_RIGHT], 'the cat runs during the pause')
+	love.keypressed('escape')
+	check(cat.forces[MOVE_RIGHT], 'the cat ignores the key')
+	love.keypressed('escape')
+	love.keyreleased('d')
+	love.keypressed('escape')
+	check(not cat.forces[MOVE_RIGHT], 'the cat runs without the key')
+
+	cat = world.ride()
+	keyboard.keys.d.held = true
+	game:pause(true)
+	game:pause(false)
+	keyboard.keys.d.held = false
+	check(cat.locked, 'the cat got off')
+end)
+
+test('a quick click fires one bullet, and clicking is not faster than holding', function()
+	local cat = world.ride()
+	local gun = cat.weapons.long
+	cat:attack()
+	cat:afterAttack()
+	step(10)
+	check(gun.loadedAmmo == gun.clipSize - 1, 'a click fired %d bullets', gun.clipSize - gun.loadedAmmo)
+
+	local function fired(clicks)
+		gun.loadedAmmo = gun.clipSize
+		for _ = 1, 60 do
+			cat:attack()
+			step()
+			if clicks then cat:afterAttack() end
+		end
+		cat:afterAttack()
+		step(10)
+		return gun.clipSize - gun.loadedAmmo
+	end
+	local held, clicked = fired(false), fired(true)
+	check(held >= 10 and clicked >= 10 and clicked <= held, 'holding fires %d bullets, clicking %d', held, clicked)
+end)
+
+test('the turtle stops when the cat is pushed away in the air', function()
+	local cat = world.ride()
+	cat:jump()
+	step(10)
+	check(cat.locked and game.turtle.forces[WALK], 'the turtle should walk while the cat jumps on it')
+	cat:moveTo(x(cat) + 200, select(2, cat.shape:center()))
+	step(2)
+	check(not cat.locked and not game.turtle.forces[WALK], 'the turtle walks on without the cat')
 end)
 
 test('a gamepad picks from the menu', function()

@@ -13,30 +13,27 @@ function Gun:initialize(owner, shape)
 	self.reloading = false
 	self.reloadDelay = 1
 	self.triggered = false
-
-	--[[ fire blank shot. this is done for the scenario when the player is still holding
-	the mouse button while he switches from melee to ranged weapon for the first time ]]
-	self:attack()
-	self:afterAttack()
+	self.nextShot = 0
 end
 
 function Gun:attack()
 	self.triggered = true
+	if self.reloading or self.attacking then return end
+	if self.loadedAmmo <= 0 then return self:reload() end
 
-	if not self.reloading and not self.attacking then
-		-- if clip is empty
-		if self.loadedAmmo <= 0 then
-			self:reload()
-		else
-			self.attacking = true
-			self.handle = game.timer.addPeriodic(self.fireRate, self:fireProjectile())
-		end
-	end
+	self.attacking = true
+	if game.time >= self.nextShot then self:fireProjectile() end
+	self.handle = game.timer.addPeriodic(self.fireRate, function() return self:fireProjectile() end)
+end
+
+function Gun:stopFiring()
+	if self.handle then game.timer.cancel(self.handle) end
+	self.handle = nil
+	self.attacking = false
 end
 
 function Gun:afterAttack()
-	game.timer.cancel(self.handle)
-	self.attacking = false
+	self:stopFiring()
 	self.triggered = false
 end
 
@@ -57,27 +54,21 @@ function Gun:blockedAt()
 end
 
 function Gun:fireProjectile()
-	return function()
-		-- if clip is empty
-		if self.loadedAmmo <= 0 then
-			-- can't fire
-			self.attacking = false
-			self:reload()
-			return false
-		else
-			self.loadedAmmo = self.loadedAmmo - 1
-			-- fire the projectile towards the mouse
-			Projectile:new(self, self:target(), game.collider:addPoint(self:muzzle():unpack()))
-			speakers:playSoundEffect('fireProjectile.wav')
-		end
+	if self.loadedAmmo <= 0 then
+		self:reload()
+		return false
 	end
+
+	self.loadedAmmo = self.loadedAmmo - 1
+	self.nextShot = game.time + self.fireRate
+	Projectile:new(self, self:target(), game.collider:addPoint(self:muzzle():unpack()))
+	speakers:playSoundEffect('fireProjectile.wav')
 end
 
 function Gun:reload()
 	if self.reloading or self.loadedAmmo >= self.clipSize then return end
 
-	game.timer.cancel(self.handle)
-	self.attacking = false
+	self:stopFiring()
 	self.reloading = true
 	self.reloadStart = game.time
 	self.loadingHandle = game.timer.add(self.reloadDelay, function()

@@ -121,7 +121,6 @@ function game:pause(paused)
 
 	if self.paused then
 		if self.state == 'playing' then menu:open() end
-		gamepad:letGo()
 		keyboard:releaseMovement()
 		mouse:releaseAll()
 		speakers.sound.pause('music')
