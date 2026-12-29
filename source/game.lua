@@ -89,6 +89,12 @@ function game:freeze(steps)
 	self.frozen = math.max(self.frozen, steps)
 end
 
+-- strength: how many pixels
+function game:shake(strength)
+	camera:shake(strength)
+	gamepad:rumble(strength / MAX_SHAKE, SHAKE_TIME)
+end
+
 -- let whoever touches each other hit each other. the collider calls in any order, so this waits until it's done.
 -- otherwise the ground could stop somebody who was just thrown
 function game:strikeContacts()

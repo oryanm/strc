@@ -21,6 +21,7 @@ function hud:draw()
 	if menu:isOpen() then return end
 
 	if game.state == 'playing' then
+		self:drawCrosshair()
 		self:drawBlockedAim()
 		self:drawReload()
 		self:print(self:hint(), 0, 62, canvas.size.x, 'center')
@@ -86,6 +87,22 @@ function hud:drawWeapon()
 	end
 
 	self:print(text, self.margin, self.margin, 260, 'left')
+end
+
+-- where the gun points, when there's no mouse to show it
+function hud:drawCrosshair()
+	local target = gamepad:pointer()
+	if not target or game.cat.weapon ~= game.cat.weapons.long then return end
+
+	for _, stroke in ipairs({ { 4, 0 }, { 2, 1 } }) do
+		love.graphics.setLineWidth(stroke[1])
+		love.graphics.setColor(stroke[2], stroke[2], stroke[2], 0.8)
+		love.graphics.circle('line', target.x, target.y, 8)
+		love.graphics.line(target.x - 13, target.y, target.x + 13, target.y)
+		love.graphics.line(target.x, target.y - 13, target.x, target.y + 13)
+	end
+	love.graphics.setLineWidth(1)
+	love.graphics.setColor(1, 1, 1)
 end
 
 -- a no entry sign on the mouse and a line to the shell, when the turtle is in the way of the shot

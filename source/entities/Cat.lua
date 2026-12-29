@@ -301,6 +301,7 @@ function Cat:takeHit(damage)
 
 	LivingObject.takeHit(self, damage)
 	self.safeTime = HIT_SAFE_TIME
+	gamepad:rumble(0.5, 0.2)
 	-- small bites don't stop the cat
 	if damage >= 5 then self:paralyze(HIT_PARALYZE_TIME) end
 end
@@ -317,7 +318,7 @@ function Cat:pounce()
 	local x, y = self.shape:center()
 	self.pounceTime, self.pounceX = game.time, x
 	speakers:hitSound()
-	camera:shake(POUNCE_SHAKE)
+	game:shake(POUNCE_SHAKE)
 	self:kickUpDust(10)
 
 	for _, enemy in ipairs(Enemy.all()) do

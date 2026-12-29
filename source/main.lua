@@ -14,6 +14,7 @@ require('turtleBody')
 require('debugInfo')
 require('keyboard')
 require('mouse')
+require('gamepad')
 require('speakers')
 require('effects')
 require('force')
@@ -136,6 +137,7 @@ function love.keyreleased(key)
 end
 
 function love.mousepressed(x, y, button)
+	gamepad:putAway()
 	mouse:press(button)
 end
 
@@ -143,7 +145,24 @@ function love.mousereleased(x, y, button)
 	mouse:release(button)
 end
 
+function love.gamepadpressed(joystick, button)
+	gamepad:press(joystick, button)
+end
+
+function love.gamepadreleased(joystick, button)
+	gamepad:release(button)
+end
+
+function love.gamepadaxis(joystick, axis, value)
+	gamepad:move(joystick, axis, value)
+end
+
+function love.joystickremoved(joystick)
+	gamepad:remove(joystick)
+end
+
 function love.mousemoved()
+	gamepad:putAway()
 	if menu:isOpen() then menu:point() end
 end
 

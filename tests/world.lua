@@ -67,6 +67,11 @@ function world.dummy(kind, x, altitude)
 	return enemy
 end
 
+-- a gamepad that remembers how strong it rumbled
+function world.pad()
+	return { rumbled = 0, setVibration = function(self, strength) self.rumbled = math.max(self.rumbled, strength) end }
+end
+
 -- fires from the gun at a point in the level
 function world.shoot(x, y)
 	local gun = game.cat.weapons.long

@@ -37,8 +37,9 @@ function mouse:releaseAll()
 	afterAttack()
 end
 
+-- where the player is pointing at on the screen
 function mouse.getPosition()
-	return (vector.new(love.mouse.getPosition()) - canvas.offset) / canvas.scale
+	return gamepad:pointer() or (vector.new(love.mouse.getPosition()) - canvas.offset) / canvas.scale
 end
 
 function mouse.isOver(x, y, width, height)

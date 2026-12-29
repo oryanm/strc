@@ -43,7 +43,10 @@ end
 function MeleeWeapon:strike(otherObject)
 	if not self:isHostileTo(otherObject) or self.struck[otherObject] then return end
 	-- once per swing. it might hit a whole pack one by one
-	if not next(self.struck) then game:freeze(CLAW_FREEZE) end
+	if not next(self.struck) then
+		game:freeze(CLAW_FREEZE)
+		gamepad:rumble(0.3, 0.1)
+	end
 	self.struck[otherObject] = true
 	local x, y = otherObject.shape:center()
 	effects:sparks(x, y, 7)

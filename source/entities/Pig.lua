@@ -80,7 +80,7 @@ function Pig:explode()
 	self:destroy()
 	Explosion:new(x, y, BLAST_RADIUS)
 	speakers:explosionSound()
-	camera:shake(EXPLOSION_SHAKE)
+	game:shake(EXPLOSION_SHAKE)
 	effects:sparks(x, y, 24)
 	effects:bits(x, y, 10, self.kind.color)
 

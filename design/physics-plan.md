@@ -98,4 +98,4 @@ How it works now:
 - [x] **Vary the pitch** of hits and shots by a few percent. `speakers:playSoundEffect` already takes a pitch.
 - [x] **Load sounds once.** TEsound opens the file again for every sound (`love.audio.newSource(sound, "stream")`), also for
   every shot.
-- [ ] **Gamepad**, with rumble. The joystick module is off in `conf.lua`.
+- [x] **Gamepad**, with rumble. The joystick module is off in `conf.lua`.
