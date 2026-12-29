@@ -1,3 +1,4 @@
 # Local copy of the LÖVE runtime, used by run.sh
 .love/
 .DS_Store
+.idea/

@@ -95,7 +95,7 @@ end
 function level:beatBoss()
 	self.bossBeaten = true
 	for _, enemy in ipairs(Enemy.all()) do enemy:die() end
-	game.timer.add(BOSS_DEATH_TIME, function() game:finish('won') end)
+	game.timer.after(BOSS_DEATH_TIME, function() game:finish('won') end)
 end
 
 function level:update(dt)

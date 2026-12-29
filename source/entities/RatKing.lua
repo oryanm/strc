@@ -175,7 +175,7 @@ end
 
 function RatKing.isHere()
 	for _, enemy in ipairs(Enemy.all()) do
-		if instanceOf(RatKing, enemy) then return true end
+		if enemy:isInstanceOf(RatKing) then return true end
 	end
 	return false
 end

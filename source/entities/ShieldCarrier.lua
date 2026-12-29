@@ -61,7 +61,7 @@ end
 
 function ShieldCarrier.isAnyBlocking()
 	for _, enemy in ipairs(Enemy.all()) do
-		if instanceOf(ShieldCarrier, enemy) and enemy.blockTime and game.time - enemy.blockTime < 1.5 then return true end
+		if enemy:isInstanceOf(ShieldCarrier) and enemy.blockTime and game.time - enemy.blockTime < 1.5 then return true end
 	end
 	return false
 end

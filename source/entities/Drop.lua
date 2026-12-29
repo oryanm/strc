@@ -14,7 +14,7 @@ function Drop:initialize(kind, x, y)
 	Drop.sequence = Drop.sequence + 1
 	self.kind = kind
 	GameObject.initialize(self, 'Drop#' .. Drop.sequence,
-		game.collider:addRectangle(x - DROP_SIZE / 2, y - DROP_SIZE / 2, DROP_SIZE, DROP_SIZE))
+		game.collider:rectangle(x - DROP_SIZE / 2, y - DROP_SIZE / 2, DROP_SIZE, DROP_SIZE))
 	game.collider:setGhost(self.shape)
 	self.age = 0
 	self.speed = vector.new(0, -260)
