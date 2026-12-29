@@ -6,6 +6,7 @@
 -- steady: how much of a bump it feels, knockback: how much of a bump it gives
 -- bite: seconds from one bite to the next while it touches somebody
 -- drop: the chance that it leaves something behind
+-- title: for a boss, shown when it comes in
 -- class: for enemies that do more than walk or fly at the turtle
 ENEMIES =
 {
@@ -15,7 +16,8 @@ ENEMIES =
 	rat = { width = 16, height = 10, health = 10, damage = 2, bite = 0.33, force = 2200, pack = 8, knockback = 0.3, drop = 0.03, color = { 0.86, 0.80, 0.90 } },
 	tank = { width = 58, height = 52, health = 150, damage = 12, bite = 0.74, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } },
 	shield = { width = 26, height = 44, health = 100, damage = 10, bite = 0.55, force = 900, steady = 0.1, drop = 0.3, color = { 0.45, 0.35, 0.62 } },
-	clinger = { width = 18, height = 18, health = 40, damage = 3, bite = 0.5, force = 2400, drop = 0.1, color = { 0.25, 0.70, 0.62 } }
+	clinger = { width = 18, height = 18, health = 40, damage = 3, bite = 0.5, force = 2400, drop = 0.1, color = { 0.25, 0.70, 0.62 } },
+	king = { title = 'The Rat King', width = 120, height = 96, health = 1200, damage = 15, bite = 0.74, force = 800, blocks = true, steady = 0.05, drop = 0, color = { 0.50, 0.46, 0.56 } }
 }
 
 Enemy = class('Enemy', LivingObject)
@@ -36,13 +38,15 @@ function Enemy.crowd()
 	return crowd
 end
 
--- x and altitude: only for the debug level
+-- x and altitude: only for the debug level. returns the last one of a pack
 function Enemy.spawn(kind, x, altitude)
 	x = x or camera._x + game:screenWidth() + 60
+	local enemy
 	for i = 1, ENEMIES[kind].pack or 1 do
-		(ENEMIES[kind].class or Enemy):new(kind, x, altitude)
+		enemy = (ENEMIES[kind].class or Enemy):new(kind, x, altitude)
 		x = x + ENEMIES[kind].width * (0.7 + math.random())
 	end
+	return enemy
 end
 
 function Enemy:initialize(kind, x, altitude)
@@ -136,6 +140,23 @@ function Enemy:draw()
 	love.graphics.setColor(0.1, 0.1, 0.1)
 	love.graphics.rectangle('fill', x1 + 4, y1 + 5, 3, 4)
 	love.graphics.setColor(1, 1, 1)
+end
+
+-- does the cat stand on its back
+function Enemy:carriesCat()
+	local x1, _, x2, feet = game.cat.shape:bbox()
+	local left, top, right = self.shape:bbox()
+	return x2 > left and x1 < right and feet < top + 15
+end
+
+-- stars around the head of somebody dizzy
+function Enemy:drawStars(x, y)
+	love.graphics.setColor(1, 0.90, 0.30)
+	for i = 0, 2 do
+		local angle = game.time * 6 + i * 2 * math.pi / 3
+		local starX, starY = x + 20 * math.cos(angle), y + 5 * math.sin(angle)
+		love.graphics.polygon('fill', starX - 4, starY, starX, starY - 4, starX + 4, starY, starX, starY + 4)
+	end
 end
 
 -- a big exclamation mark standing on x, y

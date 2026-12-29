@@ -225,6 +225,148 @@ test('getting on the turtle puts the hammer away', function()
 	check(cat.melee.ready, 'the hammer is not ready for the next time')
 end)
 
+-- the debug level with the cat on foot and the king in front of it, about to do something
+local function meetKing(state, distance)
+	local cat = world.walk(420)
+	local king = world.enemy('king', x(cat) + (distance or 200))
+	step(5)
+	king:enter(state)
+	return cat, king
+end
+
+test('the king leaps at a cat that stands still, and throws it', function()
+	local cat, king = meetKing('crouch')
+	local before = x(cat)
+	check(world.stepsUntil(90, function() return cat.health < 100 end), 'the cat is unhurt')
+	check(cat.health == 100 - KING_STATES.leap.damage, 'the cat has %d health', cat.health)
+	check(cat.thrown, 'the cat was not thrown')
+	step(20)
+	check(king.state ~= 'dizzy', 'the king gets dizzy although it hit')
+	check(math.abs(x(cat) - before) > 60, 'the cat only flew %.0f px', math.abs(x(cat) - before))
+end)
+
+test('a leap of the king hurts the cat once, and not when it takes off', function()
+	local cat, king = meetKing('crouch', 80)
+	local hits = world.recordHits(cat)
+	world.stepsUntil(60, function() return king.state == 'leap' end)
+	step(12)
+	check(#hits == 0, 'the king hurts whoever is next to it when it takes off')
+	-- nothing else protects the cat
+	for _ = 1, 40 do
+		cat.safeTime = 0
+		if king.state == 'leap' then step() end
+	end
+	check(#hits == 1, 'the leap hit the cat %d times', #hits)
+end)
+
+test('the king is dizzy after a leap that misses', function()
+	-- run away, or jump over the wave
+	for _, dodge in ipairs({ 'run', 'jump' }) do
+		local cat, king = meetKing('crouch', 330)
+		world.stepsUntil(60, function() return king.state == 'leap' end)
+		if dodge == 'run' then
+			cat:moveLeft()
+		else
+			-- far enough from its body to only need the jump
+			cat:moveTo(x(cat) - 100, game:groundLevel() - 34)
+			step(20)
+			cat:jump()
+		end
+		world.stepsUntil(60, function() return king.state ~= 'leap' end)
+		check(cat.health == 100, 'the %s did not help, the cat has %d health', dodge, cat.health)
+		check(king.state == 'dizzy', 'after a %s the king is in %s', dodge, king.state)
+		check(heightOf(king) < 1, 'the king is %.0f px up', heightOf(king))
+	end
+end)
+
+test('the king leaps at the turtle when the cat rides, or hides behind it', function()
+	for _, hides in ipairs({ false, true }) do
+		local cat = hides and world.walk(-180) or world.ride()
+		if hides then cat.takeHit = function() end end
+		local king = world.enemy('king', x(game.turtle) + 400)
+		step(5)
+		king:enter('crouch')
+		local hits = world.recordHits(game.turtle)
+		world.stepsUntil(60, function() return king.state == 'leap' end)
+		world.stepsUntil(60, function() return king.state ~= 'leap' end)
+		check(hits[1] == KING_CRASH_DAMAGE, 'the turtle lost %s', hits[1])
+		check(king.state == 'walk', 'the king is in %s', king.state)
+		check((king.shape:bbox()) - x(game.turtle) > turtleBody.halfWidth - 1, 'the king is in the shell')
+	end
+end)
+
+test('the fur of the king stops most of a hit, unless it is dizzy', function()
+	for state, expected in pairs({ walk = KING_FUR, dizzy = 1 }) do
+		world.ride()
+		local king = world.dummy('king', x(game.turtle) + 400)
+		king:enter(state)
+		king.damage = 0
+		world.shoot(king.shape:center())
+		step(60)
+		local lost = king.maxHealth - king.health
+		check(math.abs(lost - 10 * expected) < 0.01, 'in %s a bullet costs it %.1f', state, lost)
+		check(not king:isFlashing(), 'it flickers while it gets shot')
+	end
+end)
+
+test('the king calls rats, but not more and more of them', function()
+	world.ride()
+	local king = world.enemy('king', x(game.turtle) + 400)
+	local most, called = 0, 0
+	-- nobody kills any rats
+	for _ = 1, 3000 do
+		step()
+		local rats = #Enemy.all() - 1
+		if rats > most then called = called + 1 end
+		most = math.max(most, rats)
+	end
+	check(called >= 1 and most <= 16, 'there are %d rats after %d calls', most, called)
+end)
+
+test('the king stays on the screen, on the right side of the turtle', function()
+	local cat = world.walk(300)
+	local king = world.enemy('king', x(game.turtle) + 400)
+	cat.takeHit = function() end
+	for i = 1, 2400 do
+		-- the cat runs all over the place
+		if i % 240 == 1 then cat:afterMoveLeft() cat:moveRight() elseif i % 240 == 121 then cat:afterMoveRight() cat:moveLeft() end
+		if i % 50 == 0 then cat:jump() end
+		step()
+		local left, _, right = king.shape:bbox()
+		check(left > x(game.turtle) + turtleBody.halfWidth - 2, 'the king is in the shell in %s', king.state)
+		check(right < camera._x + game:screenWidth() + 1, 'the king leaves the screen in %s', king.state)
+	end
+end)
+
+test('a level with a boss ends when the boss is dead, and not at the finish', function()
+	local cat, king = world.boss(4)
+	check(king.kind == ENEMIES.king and level.wave == #level.waves, 'there is no king')
+	king.update = function() end
+	king:moveTo(level.finish + 300, select(2, king.shape:center()))
+	game.turtle:moveTo(level.finish + 10, select(2, game.turtle.shape:center()))
+	step(10)
+	check(game.state == 'playing', 'the turtle got past the boss, and the game is %s', game.state)
+
+	Enemy.spawn('rat')
+	king:enter('dizzy')
+	king:takeHit(king.health)
+	step(20)
+	check(#Enemy.all() == 0, '%d enemies survive their king', #Enemy.all())
+	check(game.state == 'playing', 'there is no time to see the king die')
+	step(math.ceil(BOSS_DEATH_TIME / DELTA))
+	check(game.state == 'won', 'the game is %s', game.state)
+end)
+
+test('the king blocks the turtle', function()
+	local cat, king = world.boss(4)
+	game.turtle:setHealth(1e6)
+	step(1200)
+	check(game.turtle:isBlocked(), 'nothing blocks the turtle')
+	local before = x(game.turtle)
+	step(300)
+	check(x(game.turtle) - before < 40, 'the turtle walked %.0f px', x(game.turtle) - before)
+end)
+
 test('a bullet hurts as soon as it gets there', function()
 	world.ride()
 	local grunt = world.dummy('grunt', x(game.turtle) + 400)

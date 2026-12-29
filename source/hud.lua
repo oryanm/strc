@@ -31,7 +31,7 @@ function hud:draw()
 		self:drawTitle('Get on the turtle', 1)
 		self:drawNews()
 	elseif level.waveTime < 2.5 and not level.endless then
-		self:drawTitle('Wave ' .. level.wave, math.min(1, 2.5 - level.waveTime))
+		self:drawTitle(level.boss and level.boss.kind.title or 'Wave ' .. level.wave, math.min(1, 2.5 - level.waveTime))
 	end
 
 	love.graphics.setColor(1, 1, 1)
@@ -39,8 +39,10 @@ end
 
 -- the newest weapon, and how to get back to the others
 function hud:drawNews()
+	-- the level before might have had it already
+	local before = level.all[level.number - 1]
 	local news = game.cat.arsenal[#game.cat.arsenal].news
-	if not news then return end
+	if not news or before and #before.arsenal == #level.arsenal then return end
 	self:print(string.format('%s\n%s switches weapons.', news, self:switchKey()), 0, 160, canvas.size.x, 'center')
 end
 
@@ -70,7 +72,7 @@ function hud:hint()
 	local hints = HINTS[game.cat.melee.attackKind]
 
 	if game.turtle:isBlocked() then
-		return hints.tank
+		return RatKing.isHere() and "The Rat King blocks the turtle. Jump off, dodge its leap and hit it while it's dizzy!" or hints.tank
 	elseif game.turtle:countClingers() > 0 then
 		return hints.clinger
 	elseif ShieldCarrier.isAnyBlocking() then
@@ -95,6 +97,10 @@ function hud:drawMap()
 	love.graphics.setColor(1, 1, 1)
 	for _, wave in ipairs(level.waves) do
 		love.graphics.rectangle('fill', position(wave.ends) - 1, y - 4, 2, height + 8)
+	end
+	if level.waves[#level.waves].boss then
+		RatKing.drawCrown(x + self.mapWidth + 16, y + height + 3, 20)
+		love.graphics.setColor(1, 1, 1)
 	end
 	love.graphics.circle('fill', turtleX, y + height / 2, 7)
 	love.graphics.setColor(0.35, 0.55, 0.05)

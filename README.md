@@ -23,7 +23,7 @@ STRC runs on LÖVE 11.5. Unzip `love.app` from https://love2d.org into `.love/` 
 
 Rules
 ====
-Get the turtle past the finish line. There are three levels. The second one brings new enemies, and in the third one the cat finds a warhammer.
+Get the turtle past the finish line. There are four levels. The second one brings new enemies, in the third one the cat finds a warhammer, and the fourth one ends with a boss instead of a finish line.
 
 * The turtle only walks while the cat rides it.
 * The cat slides off the sides of the shell. Keep moving towards the middle to climb up from there.
@@ -41,6 +41,7 @@ Reasons to jump off:
 * Clingers run to the shell and hold on to it, where the gun can't reach them. Each one drains the turtle and slows it down until the claws get it off.
 * Landing after jumping off is a pounce. It hurts everybody around and throws them away from the turtle.
 * From the third level on the cat has a warhammer next to its claws. New weapons are added to the ones it has, and it starts with the newest. Switching waits for the end of a swing. The hammer takes a moment to come down and is less than half as fast as the claws, but it hits harder and reaches further. It breaks a shield from the front, and after that bullets get through. It always tears a plate off a tank, but only really hurts it while it's dizzy or has no plates left.
+* The Rat King waits at the end of the fourth level and blocks the turtle. Its fur stops most of every hit. It crouches, and then leaps at the cat, or at the turtle if the cat rides it or hides behind it. Run away or jump over the wave when it lands: a leap that only hits the ground makes it dizzy, and then every hit counts, also those of the gun. Every now and then it calls rats. It gets faster the more it's hurt, and when it dies everybody else does too.
 * Dead enemies sometimes drop a heart for the turtle or double damage for the cat, and tanks always do. They're gone after a few seconds, and only the cat can pick them up.
 
 Levels, their waves and what the cat fights with are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
@@ -51,7 +52,8 @@ that aren't in the game yet. What's next for movement and collisions is in the [
 Tests
 ====
 `./test.sh` plays the game without a window and checks how things move and hit each other. `./test.sh numbers` and
-`./test.sh balance 1 120` print how strong bites and bumps are, to compare before and after a change.
+`./test.sh balance 1 120` print how strong bites and bumps are, to compare before and after a change. `./test.sh boss 4` lets a
+simple player fight the boss of level 4, once from the turtle and once on foot with each weapon.
 
 Debug level
 ====

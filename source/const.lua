@@ -28,6 +28,9 @@ POUNCE_RANGE = 130
 HAMMER_WINDUP = 0.25
 HAMMER_TIME = 0.9
 
+-- how long the player gets to see a boss die before the level ends
+BOSS_DEATH_TIME = 1.5
+
 SURFACE_FRICTION = 0.7
 -- for a cat in the air which nobody steers
 AIR_FRICTION = 0.92
@@ -37,12 +40,14 @@ RESTITUTION = 0.1
 CLAW_FREEZE = 3
 POUNCE_FREEZE = 4
 HAMMER_FREEZE = 5
+BOSS_DEATH_FREEZE = 12
 
 -- how many pixels the camera shakes by, and for how long
 POUNCE_SHAKE = 4
 HAMMER_SHAKE = 3
 EXPLOSION_SHAKE = 6
 TANK_SHAKE = 8
+KING_SHAKE = 8
 MAX_SHAKE = 8
 SHAKE_TIME = 0.3
 

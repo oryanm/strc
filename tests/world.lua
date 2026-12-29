@@ -32,7 +32,7 @@ end
 
 -- the debug level with the cat on the turtle. number: the level which says what the cat fights with, 1 without it
 function world.ride(number)
-	if game.state ~= 'stopped' and game.turtle then game:stop() end
+	if game.state ~= 'stopped' then game:stop() end
 	level.endless = true
 	level:choose(number or 1)
 	game:start()
@@ -53,6 +53,21 @@ function world.walk(distance, number)
 	world.step(40)
 	assert(not cat.locked and world.heightOf(cat) < 1, 'the cat should be on the ground')
 	return cat
+end
+
+-- the real level, at the moment its boss comes in. the cat is on the turtle. returns the cat and the boss
+function world.boss(number)
+	world.ride(number)
+	level.endless = false
+	local x = level.waves[#level.waves - 1].ends
+	level:startWave(#level.waves - 1)
+	game.turtle:moveTo(x, select(2, game.turtle.shape:center()))
+	game.cat:moveTo(x, game:groundLevel() - 140)
+	-- the boss comes in from the edge of the screen
+	camera:positionCamera()
+	world.step(30)
+	assert(level.boss and game.cat.locked, 'the boss should be here')
+	return game.cat, level.boss
 end
 
 function world.enemy(kind, x, altitude)

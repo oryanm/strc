@@ -349,18 +349,8 @@ function Cat:drawPounce()
 	local age = self.pounceTime and (game.time - self.pounceTime) / 0.25 or 1
 	if age >= 1 then return end
 
-	local reach, ground = POUNCE_RANGE * math.sqrt(age), game:groundLevel()
 	-- it stays where the cat landed, also between two steps
-	local x = self.pounceX - self:drawOffset()
-	love.graphics.setColor(1, 1, 1, 1 - age)
-	for _, side in ipairs({ -1, 1 }) do
-		love.graphics.circle('fill', x + side * reach, ground - 6, 9 - 4 * age)
-		love.graphics.circle('fill', x + side * reach * 0.75, ground - 4, 6 - 3 * age)
-	end
-	love.graphics.setLineWidth(3)
-	love.graphics.line(x - reach, ground - 2, x + reach, ground - 2)
-	love.graphics.setLineWidth(1)
-	love.graphics.setColor(1, 1, 1)
+	effects:drawWave(self.pounceX - self:drawOffset(), POUNCE_RANGE, age)
 end
 
 function Cat:powerUp(time)

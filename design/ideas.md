@@ -7,7 +7,6 @@ pages say what, the "how" is a suggestion.
 
 | Idea | Page | How it could work now | Work |
 | --- | --- | --- | --- |
-| **Boss wave** at the end of a level | 5 | The last wave ends with one big enemy instead of just the finish line. It blocks the turtle like a tank does. | Medium |
 | **Fast turtle runs over small enemies** | 2 | The turtle picks up speed while the cat rides and nothing is in the way. Once it's fast it crushes rats and grunts. Clingers and tanks slow it down again. | Small |
 | **Push back** when the cat is off and an enemy hits hard enough | 2 | A charging tank or an exploding pig shoves the turtle back when nobody rides it. Staying on foot costs ground. | Small |
 | **Sword** on foot | 1, 8 | Fast and wide, and "less health" is its price. Another subclass of `MeleeWeapon`, like the hammer. A level that adds it to the `arsenal` hands it out. | Small |
@@ -35,7 +34,7 @@ smaller one is a new weapon after every level.
 | Idea | Page | In the game |
 | --- | --- | --- |
 | Moving tower defence, up to the end of the level | 4, 5 | Yes |
-| Endless waves which end when the turtle passes a point | 4, 5 | Yes, four in each level, and they get harder |
+| Endless waves which end when the turtle passes a point | 4, 5 | Yes, three or four in each level, and they get harder |
 | Lock zone, and jumping without leaving it | 2 | Yes |
 | Shift + left / right to get off | 2 | Yes, but without Shift |
 | Turtle with a lot of health, cat with some | 2 | Yes, 1000 and 100 |
@@ -43,6 +42,7 @@ smaller one is a new weapon after every level.
 | The turtle pays to heal the cat | 2 | Yes |
 | Warhammer on foot | 1, 8 | Yes, next to the claws from the third level on |
 | Long range on the turtle, melee off it | 2, 5 | Yes, both with the left mouse button |
+| A boss wave at the end of a level | 5 | Yes, the Rat King in the fourth level. Any wave can have a `boss` |
 | Bonus items: power and HP | 10 | Yes, double damage for the cat and a heart for the turtle |
 | Flying pigs | 1 | Yes, and they explode |
 | Health bars, map with the waves ahead, weapon and powers | 6 | Yes, only rats and clingers on the shell go without a bar |

@@ -6,6 +6,7 @@ level.endless = false
 -- finish: the turtle wins the level by getting its center past this point
 -- a wave never runs out of enemies. it only ends once the turtle gets past `ends`
 -- delay: average seconds between enemies, crowd: most enemies alive at once
+-- boss: somebody who comes in when the wave starts. then the level ends when it's dead, and not at the finish
 -- first: who comes before the random ones, to show what's new
 -- arsenal: the MELEE_WEAPONS the cat has so far, the newest one last
 -- sky and hills: the colors behind it, the hills from far to near
@@ -49,6 +50,18 @@ level.all =
 		},
 		sky = { 0.64, 0.72, 0.83 },
 		hills = { { 0.52, 0.61, 0.73 }, { 0.41, 0.50, 0.62 } }
+	},
+	{
+		finish = 4200,
+		arsenal = { 'claws', 'hammer' },
+		waves =
+		{
+			{ ends = 1650, delay = 3.2, crowd = 7, first = { 'rat', 'rat', 'grunt' }, enemies = { 'grunt', 'runner', 'rat', 'rat', 'clinger' } },
+			{ ends = 3150, delay = 2.9, crowd = 8, first = { 'tank', 'pig' }, enemies = { 'runner', 'pig', 'rat', 'rat', 'clinger', 'shield' } },
+			{ ends = 4200, delay = 7, crowd = 4, boss = 'king', first = {}, enemies = { 'grunt', 'pig', 'clinger' } }
+		},
+		sky = { 0.78, 0.65, 0.42 },
+		hills = { { 0.68, 0.54, 0.30 }, { 0.56, 0.45, 0.24 } }
 	}
 }
 
@@ -67,6 +80,7 @@ end
 function level:start()
 	-- nothing attacks until the cat first rides the turtle
 	self.started = false
+	self.bossBeaten = false
 	self:startWave(1)
 end
 
@@ -75,6 +89,15 @@ function level:startWave(number)
 	self.waveTime = 0
 	self.spawnTime = 1
 	self.spawned = 0
+	local boss = self.waves[number].boss
+	self.boss = boss and Enemy.spawn(boss)
+end
+
+-- nobody fights on without their king. the level is over in a moment
+function level:beatBoss()
+	self.bossBeaten = true
+	for _, enemy in ipairs(Enemy.all()) do enemy:die() end
+	game.timer.add(BOSS_DEATH_TIME, function() game:finish('won') end)
 end
 
 function level:update(dt)
@@ -83,7 +106,10 @@ function level:update(dt)
 
 	local x = game.turtle.shape:center()
 
-	if x >= self.finish then
+	if self.bossBeaten then return end
+	if self.boss and self.boss.dead then return self:beatBoss() end
+
+	if x >= self.finish and not self.boss then
 		game:finish('won')
 		return
 	end
@@ -91,7 +117,7 @@ function level:update(dt)
 	if not self.started then return end
 
 	self.waveTime = self.waveTime + dt
-	if x >= self.waves[self.wave].ends then
+	if x >= self.waves[self.wave].ends and not self.boss then
 		self:startWave(self.wave + 1)
 	end
 
@@ -123,10 +149,11 @@ function level:draw()
 		love.graphics.rectangle('fill', x - 2, ground - 60, 4, 60)
 		love.graphics.rectangle('fill', x - 32, ground - 78, 64, 22)
 		love.graphics.setColor(1, 1, 1)
-		love.graphics.printf('Wave ' .. i + 1, x - 32, ground - 74, 64, 'center')
+		love.graphics.printf(self.waves[i + 1].boss and 'Boss' or 'Wave ' .. i + 1, x - 32, ground - 74, 64, 'center')
 	end
 
-	-- the finish line
+	-- the finish line. nobody gets to it when there's a boss
+	if self.waves[#self.waves].boss then return end
 	for row = 0, 17 do
 		for column = 0, 1 do
 			local shade = (row + column) % 2 == 0 and 1 or 0.1

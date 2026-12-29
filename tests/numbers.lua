@@ -126,4 +126,69 @@ function numbers.balance(number, seconds)
 	show('level %d, damage to the turtle in %d seconds: %s', number, seconds, table.concat(all, ', '))
 end
 
+-- shoots at the boss from the turtle and never jumps off
+local function ride(cat, boss)
+	world.aim = vector.new(boss.shape:center()) - vector.new(camera._x, camera._y + 20)
+	if not cat.weapon.triggered then cat:attack() end
+end
+
+local function run(cat, direction)
+	if direction == cat.runs then return end
+	cat.runs = direction
+	cat:afterMoveLeft()
+	cat:afterMoveRight()
+	if direction == 1 then cat:moveRight() elseif direction == -1 then cat:moveLeft() end
+end
+
+-- runs away from every leap, hits the boss while it's dizzy, and only gets on the turtle to heal
+local function fight(cat, boss)
+	if cat.paralyzed then cat.runs = nil return end
+	local distance = x(boss) - x(cat)
+	local side = distance > 0 and 1 or -1
+	local left, right = x(game.turtle) + 130, camera._x + game:screenWidth() - 40
+	cat:afterJump()
+
+	if cat.locked then
+		-- the boss has to come closer first
+		if distance < 500 then cat.runs = nil run(cat, 1) else ride(cat, boss) end
+	elseif boss.state == 'dizzy' then
+		local near = math.abs(distance) < 100
+		run(cat, not near and side or 0)
+		cat:face(side)
+		if near then cat:attack() end
+	elseif boss.state == 'leap' then
+		-- to where there's more room, and over the wave
+		run(cat, right - x(cat) > x(cat) - left and 1 or -1)
+		if boss.stateTime < 0.2 then cat:jump() end
+	elseif cat.health < 50 then
+		-- the turtle heals it
+		run(cat, x(cat) > x(game.turtle) and -1 or 1)
+		cat:jump()
+	else
+		-- in the open, behind the boss. over its back if it has to be
+		local goal = math.min(x(boss) + 230, right)
+		run(cat, math.abs(goal - x(cat)) > 15 and (goal > x(cat) and 1 or -1) or 0)
+		if distance > 0 and distance < 170 then cat:jump() end
+	end
+end
+
+-- how the fight against the boss of a level goes for somebody who rides, and for somebody who fights on foot
+function numbers.boss(number)
+	for name, play in pairs({ ['on the turtle'] = ride, ['on foot with claws'] = fight, ['on foot with a hammer'] = fight }) do
+		local all = {}
+		for try = 1, 6 do
+			math.randomseed(try)
+			local cat, boss = world.boss(tonumber(number))
+			if name:find('claws') then cat:switchMelee() end
+			local steps = world.stepsUntil(7200, function()
+				if game.state == 'playing' and not boss.dead then play(cat, boss) end
+				return game.state ~= 'playing' or boss.dead
+			end)
+			all[try] = string.format('%s after %.0f s (boss %.0f, turtle %.0f, cat %.0f)', boss.dead and 'won' or 'lost', (steps or 7200) / 60,
+				math.max(boss.health, 0), game.turtle and game.turtle.health or 0, game.cat and game.cat.health or 0)
+		end
+		show('%s:\n    %s', name, table.concat(all, '\n    '))
+	end
+end
+
 return numbers

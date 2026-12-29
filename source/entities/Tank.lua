@@ -84,12 +84,6 @@ function Tank:seesCat()
 	return not game.cat.locked and math.abs(game.cat.shape:center() - self.shape:center()) < TANK_SIGHT
 end
 
-function Tank:carriesCat()
-	local x1, _, x2, feet = game.cat.shape:bbox()
-	local left, top, right = self.shape:bbox()
-	return x2 > left and x1 < right and feet < top + 15
-end
-
 function Tank:strike(otherObject)
 	local charging = self.state == 'charge'
 	Enemy.strike(self, otherObject)
@@ -189,14 +183,5 @@ function Tank:drawBody(x, y, width, height)
 	else
 		love.graphics.setColor(0.1, 0.1, 0.1)
 		love.graphics.rectangle('fill', x + 4, y + 7, 3, 4)
-	end
-end
-
-function Tank:drawStars(x, y)
-	love.graphics.setColor(1, 0.90, 0.30)
-	for i = 0, 2 do
-		local angle = game.time * 6 + i * 2 * math.pi / 3
-		local starX, starY = x + 20 * math.cos(angle), y + 5 * math.sin(angle)
-		love.graphics.polygon('fill', starX - 4, starY, starX, starY - 4, starX + 4, starY, starX, starY + 4)
 	end
 end
