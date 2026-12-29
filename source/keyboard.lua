@@ -123,12 +123,6 @@ function keyboard:release(key)
 	if key.released ~= nil then key.released() end
 end
 
-function keyboard:releaseMovement()
-	for _, name in ipairs({ 'right', 'left', 'd', 'a', 'up', 'w', 'space', 'e' }) do
-		if keyboard.keys[name].held then keyboard.keys[name].released() end
-	end
-end
-
 function keyboard:resumeRunning()
 	if game.cat and game.cat.locked then return end
 	for _, name in ipairs({ 'right', 'left', 'd', 'a' }) do

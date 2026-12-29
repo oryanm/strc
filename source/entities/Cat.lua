@@ -61,10 +61,12 @@ function Cat:update(dt)
 	LivingObject.update(self, dt)
 	self.airTime = self.airTime + dt
 	self:checkForLock(previousX)
-	if self.locked then
-		self:face(mouse.getPosition().x + camera._x < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT)
-	end
+	if self.locked then self:faceAim() end
 	self:addTrail()
+end
+
+function Cat:faceAim()
+	self:face(mouse.getPosition().x + camera._x < self.shape:center() and DIRECTION.LEFT or DIRECTION.RIGHT)
 end
 
 function Cat:calculateAcceleration()
@@ -122,7 +124,7 @@ function Cat:checkForLock(previousX)
 
 	local inLockZone = self.shape:intersectsRay(x, y, 0, -1)
 	if inLockZone and not self.locked then self:lock() end
-	if self.locked and not inLockZone then self:stopRiding() end
+	if self.locked and not inLockZone then self:getOff() end
 	self.locked = inLockZone
 end
 
@@ -378,13 +380,17 @@ function Cat:unlock(direction)
 	self:startJump(FORCES.DISMOUNT)
 	self.holdingJump = true
 	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)
+	self:getOff()
+	self.pouncing = true
+end
+
+function Cat:getOff()
 	-- release the trigger and switch weapons
 	self.weapon:safe()
 	self.weapon = self.melee
 	self.locked = false
 	self.leaving = nil
 	self:stopRiding()
-	self.pouncing = true
 end
 
 function Cat:jump()

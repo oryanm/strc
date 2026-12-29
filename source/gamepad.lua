@@ -16,6 +16,7 @@ local AXES =
 	lefty = { 'w', 's', onlyInMenu = true },
 	triggerright = { nil, 'e' }
 }
+local AIM_AXES = { rightx = 'x', righty = 'y' }
 local PRESS, LET_GO = 0.5, 0.3
 
 local held = {}
@@ -41,7 +42,10 @@ end
 
 function gamepad:use(joystick)
 	if self.active and self.joystick == joystick then return end
-	if self.joystick ~= joystick then self:letGo() end
+	if self.joystick ~= joystick then
+		self:letGo()
+		self.stick = nil
+	end
 	self.active, self.joystick = true, joystick
 	love.mouse.setVisible(false)
 end
@@ -62,19 +66,19 @@ function gamepad:release(joystick, button)
 end
 
 function gamepad:move(joystick, axis, value)
+	if not AXES[axis] and not AIM_AXES[axis] then return end
 	-- a stick is never quite still
 	if math.abs(value) > LET_GO then self:use(joystick) end
 	if joystick ~= self.joystick then return end
 
-	if axis == 'rightx' or axis == 'righty' then
+	if AIM_AXES[axis] then
 		self.stick = self.stick or vector.new()
-		self.stick[axis == 'rightx' and 'x' or 'y'] = value
+		self.stick[AIM_AXES[axis]] = value
 		if self.stick:len() > PRESS then self.aim = self.stick:normalized() end
 		return
 	end
 
 	local keys = AXES[axis]
-	if not keys then return end
 	local key = keys[value < 0 and 1 or 2]
 	if math.abs(value) < LET_GO then
 		hold(axis, nil)

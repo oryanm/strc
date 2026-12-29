@@ -232,8 +232,12 @@ test('a swing ends when the cat gets back on the turtle', function()
 		cat:attack()
 		step(math.ceil(windup / DELTA) + 2)
 		check(cat.melee.attacking, 'the %s should be hitting', cat.melee.label)
-		local tank, struck = world.dummy('tank', x(game.turtle) + 60), false
-		tank.suffer = function(_, attacker) struck = struck or attacker == cat.melee end
+		local struck = false
+		for _, side in ipairs({ -1, 1 }) do
+			local tank = world.dummy('tank', x(game.turtle) + side * 60)
+			tank:moveTo(x(tank), game:groundLevel() - turtleBody.height - 34)
+			tank.suffer = function(_, attacker) struck = struck or attacker == cat.melee end
+		end
 		cat:lock()
 		cat:moveTo(x(game.turtle), game:groundLevel() - 140)
 		check(not cat.melee.attacking, 'the %s goes on', cat.melee.label)
@@ -1144,8 +1148,16 @@ test('a second gamepad takes over from the first', function()
 	love.gamepadaxis(first, 'leftx', 1)
 	love.gamepadaxis(second, 'leftx', 0.1)
 	check(cat.forces[MOVE_RIGHT], 'a gamepad nobody touches stops the cat')
+	love.gamepadaxis(first, 'righty', -1)
+	love.gamepadaxis(second, 'triggerleft', 1)
+	check(cat.forces[MOVE_RIGHT], 'an axis that does nothing stops the cat')
 	love.gamepadaxis(second, 'rightx', 1)
 	check(not cat.forces[MOVE_RIGHT], 'the cat runs on for the first one')
+	check(gamepad.aim.y == 0, 'it still aims with the stick of the first one')
+	love.gamepadpressed(second, 'a')
+	love.gamepadreleased(first, 'a')
+	check(cat.holdingJump, 'the first one ends the jump of the second')
+	love.gamepadreleased(second, 'a')
 	love.gamepadaxis(second, 'leftx', 1)
 	love.gamepadaxis(first, 'leftx', 0)
 	love.joystickremoved(first)
@@ -1174,6 +1186,13 @@ test('a stick that is held during a pause still moves the cat', function()
 	end
 	check(not game.paused and cat.forces[MOVE_RIGHT], 'the cat ignores the stick')
 	love.gamepadaxis(pad, 'leftx', 0)
+	love.gamepadpressed(pad, 'start')
+	love.gamepadreleased(pad, 'start')
+	love.gamepadaxis(pad, 'leftx', 0.8)
+	love.gamepadpressed(pad, 'start')
+	love.gamepadreleased(pad, 'start')
+	check(not game.paused and cat.forces[MOVE_RIGHT], 'the cat ignores a stick that was pushed during the pause')
+	love.gamepadaxis(pad, 'leftx', 0)
 	check(not cat.forces[MOVE_RIGHT], 'the cat runs on')
 end)
 
@@ -1181,7 +1200,6 @@ test('a key that is held during a pause still moves the cat, but not off the tur
 	local cat = world.walk(300)
 	love.keypressed('d')
 	love.keypressed('escape')
-	check(not cat.forces[MOVE_RIGHT], 'the cat runs during the pause')
 	love.keypressed('escape')
 	check(cat.forces[MOVE_RIGHT], 'the cat ignores the key')
 	love.keypressed('escape')
@@ -1195,6 +1213,48 @@ test('a key that is held during a pause still moves the cat, but not off the tur
 	game:pause(false)
 	keyboard.keys.d.held = false
 	check(cat.locked, 'the cat got off')
+end)
+
+test('a pause in the middle of a jump does not keep the cat on the turtle', function()
+	local cat = world.ride()
+	cat:jump()
+	cat:afterJump()
+	step(8)
+	love.keypressed('d')
+	love.keypressed('escape')
+	love.keypressed('escape')
+	step(60)
+	love.keyreleased('d')
+	check(not cat.locked, 'the cat stays on the turtle')
+end)
+
+test('a cat that got hurt runs on while the key is held', function()
+	local cat = world.walk(300)
+	love.keypressed('d')
+	cat:takeHit(10)
+	check(not cat.forces[MOVE_RIGHT], 'the hit does not stop the cat')
+	step(20)
+	check(cat.forces[MOVE_RIGHT], 'the cat stands still')
+	love.keyreleased('d')
+end)
+
+test('a click shoots at where the mouse is now, also behind the cat', function()
+	local cat, aim = world.ride(), world.aim
+	for _, side in ipairs({ -1, 1 }) do
+		world.aim = vector.new(x(cat) - camera._x - side * 300, 300)
+		step(2)
+		world.aim = vector.new(x(cat) - camera._x + side * 300, 300)
+		cat:attack()
+		cat:afterAttack()
+		local bullet
+		for _, object in pairs(game.objects) do
+			if instanceOf(Projectile, object) then bullet = object end
+		end
+		check(bullet and (x(bullet) - x(cat)) * side > 0, 'the bullet starts on the wrong side')
+		bullet:destroy()
+		step(10)
+	end
+	world.aim = aim
 end)
 
 test('a quick click fires one bullet, and clicking is not faster than holding', function()
@@ -1220,14 +1280,16 @@ test('a quick click fires one bullet, and clicking is not faster than holding', 
 	check(held >= 10 and clicked >= 10 and clicked <= held, 'holding fires %d bullets, clicking %d', held, clicked)
 end)
 
-test('the turtle stops when the cat is pushed away in the air', function()
+test('the turtle stops and the gun is put away when the cat is pushed away in the air', function()
 	local cat = world.ride()
+	cat:attack()
 	cat:jump()
 	step(10)
 	check(cat.locked and game.turtle.forces[WALK], 'the turtle should walk while the cat jumps on it')
 	cat:moveTo(x(cat) + 200, select(2, cat.shape:center()))
 	step(2)
 	check(not cat.locked and not game.turtle.forces[WALK], 'the turtle walks on without the cat')
+	check(cat.weapon == cat.melee and not cat.weapons.long.attacking, 'the cat keeps the gun')
 end)
 
 test('a gamepad picks from the menu', function()

@@ -3,6 +3,7 @@
 -- altitude: how high above earth it flies. every enemy picks its own between the lowest and the highest
 -- pack: how many come at once
 -- blocks: the turtle can't walk past it
+-- armour: how many plates it has. until they're gone most hits hardly do anything
 -- steady: how much of a bump it feels, knockback: how much of a bump it gives
 -- bite: seconds from one bite to the next while it touches somebody
 -- drop: the chance that it leaves something behind

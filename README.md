@@ -53,7 +53,7 @@ that aren't in the game yet. What's next for movement and collisions is in the [
 Tests
 ====
 `./test.sh` plays the game without a window and checks how things move and hit each other. `./test.sh numbers` and
-`./test.sh balance 1 120` print how strong bites and bumps are, to compare before and after a change. The results of `balance` differ a bit from run to run. `./test.sh boss 4` lets a
+`./test.sh balance 1 120` print how strong bites and bumps are, to compare before and after a change. The results of `balance` differ a lot from run to run, so compare several. `./test.sh boss 4` lets a
 simple player fight the boss of level 4, once from the turtle and once on foot with each weapon. The player of `balance` never gets off the turtle, unless there's
 `clear` after the seconds: then it jumps off to clear the shell.
 

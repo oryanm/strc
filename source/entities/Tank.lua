@@ -3,7 +3,7 @@ ENEMIES.tank.class = Tank
 
 TANK_SIGHT = 240
 
--- time: how long it lasts, before the next one. force: how hard it pushes forward
+-- time: how long it lasts, next: the state after that. force: how hard it pushes forward
 -- damage and knockback: what happens to whoever touches it
 TANK_STATES =
 {

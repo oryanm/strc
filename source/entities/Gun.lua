@@ -22,7 +22,10 @@ function Gun:attack()
 	if self.loadedAmmo <= 0 then return self:reload() end
 
 	self.attacking = true
-	if game.time >= self.nextShot then self:fireProjectile() end
+	if game.time >= self.nextShot then
+		self.owner:faceAim()
+		self:fireProjectile()
+	end
 	self.handle = game.timer.addPeriodic(self.fireRate, function() return self:fireProjectile() end)
 end
 
