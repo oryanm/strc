@@ -80,7 +80,7 @@ How it works now:
 * A cat that leaps off the turtle, was thrown or was just hurt doesn't brake in the air.
 * Constants to play with, all in `const.lua`: `JUMP_MEMORY`, `JUMP_GRACE`, `AIR_FRICTION`, `LOCK_SLIDE` and `FALL_GRAVITY`.
   `FALL_GRAVITY` is 1.4, and the owner hasn't played it yet. A full jump falls in 17 steps instead of 20, and a leap off the
-  turtle lands 236 px away instead of 248.
+  turtle lands 236 px away instead of 248 (231 since landing no longer hops).
 * Still open: getting off the turtle moves the cat 50 px in one step (`Cat:unlock`), to get it out of the lock zone.
 
 ## Part 3: drawing and impact
