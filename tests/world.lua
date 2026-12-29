@@ -5,7 +5,6 @@ local function silent() return setmetatable({}, { __index = function() return fu
 love.graphics = silent()
 dofile(source .. 'main.lua')
 for name, value in pairs(speakers) do if type(value) == 'function' then speakers[name] = function() end end end
-speakers.sound = silent()
 menu.open = function() end
 local bursts = {}
 effects.burst = function(_, kind, _, _, count) bursts[kind] = (bursts[kind] or 0) + count end

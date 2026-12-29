@@ -31,7 +31,7 @@ function Hammer:swing()
 end
 
 function Hammer:swingSound()
-	speakers:playSoundEffect('mel.wav', nil, 1, 0.6)
+	speakers:playSoundEffect('mel.wav', 0.6)
 end
 
 function Hammer:impact()

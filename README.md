@@ -50,4 +50,3 @@ STRC runs on [LÖVE](https://love2d.org) 11.5. These libraries are in `source/li
 * [HC](https://github.com/vrld/HC) (used to be HardonCollider), from December 2025
 * [hump](https://github.com/vrld/hump), `timer` and `vector` from March 2021
 * [middleclass](https://github.com/kikito/middleclass) 4.1.1
-* [TEsound](https://github.com/drhayes/TESound) 1.3, with our own fixes for LÖVE 11

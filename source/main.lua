@@ -57,13 +57,12 @@ function love.update(dt)
 	menu:update(dt)
 	-- pause the game by not updating
 	if game.paused then return end
+	speakers:update()
 
 	local frameTime = math.min(dt, 0.166666667)
 	accumulator = accumulator + frameTime
 
 	while accumulator >= DELTA do
-		speakers.sound.cleanup()
-
 		game:update(DELTA)
 
 		camera:positionCamera()

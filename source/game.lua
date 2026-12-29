@@ -122,9 +122,9 @@ function game:pause(paused)
 	if self.paused then
 		if self.state == 'playing' then menu:open() end
 		mouse:releaseAll()
-		speakers.sound.pause('music')
+		speakers:pauseMusic()
 	else
-		speakers.sound.resume('music')
+		speakers:resumeMusic()
 		keyboard:resumeRunning()
 	end
 end
