@@ -8,7 +8,7 @@ pages say what, the "how" is a suggestion.
 | Idea | Page | How it could work now | Work |
 | --- | --- | --- | --- |
 | **Push back** when the cat is off and an enemy hits hard enough | 2 | A charging tank or an exploding pig shoves the turtle back when nobody rides it. Staying on foot costs ground. | Small |
-| **Sword** on foot | 1, 8 | Fast and wide, and "less health" is its price. Another subclass of `MeleeWeapon`, like the hammer. A level that adds it to the `arsenal` hands it out. | Small |
+| **Sword** on foot | 1, 8 | Fast and wide, and "less health" is its price. The cat finds it in one of the levels, like the hammer. | Small |
 | **Retractable arm / boomerang** | 1, 8 | Grab the shell from far away to get back on, or pull a clinger or a shield off. | Medium |
 | **Frag** as secondary fire | 1, 2 | Right mouse button, thrown in an arc. It gets over the shell, where the gun can't reach, so it needs a long cooldown or there's no reason to jump off. | Small |
 | **Lazer** | 1 | A drop instead of a weapon of its own: for a few seconds the gun goes through everybody in a line. | Small |
@@ -42,7 +42,7 @@ smaller one is a new weapon after every level.
 | The turtle pays to heal the cat | 2 | Yes |
 | Warhammer on foot | 1, 8 | Yes, next to the claws from the third level on |
 | Long range on the turtle, melee off it | 2, 5 | Yes, both with the left mouse button |
-| A boss wave at the end of a level | 5 | Yes, the Rat King in the fourth level. Any wave can have a `boss` |
+| A boss wave at the end of a level | 5 | Yes, the Rat King in the fourth level |
 | Bonus items: power and HP | 10 | Yes, double damage for the cat and a heart for the turtle |
 | Flying pigs | 1 | Yes, and they explode |
 | Health bars, map with the waves ahead, weapon and powers | 6 | Yes, only rats and clingers on the shell go without a bar |
