@@ -555,4 +555,51 @@ test('getting off the turtle is not drawn as a slide', function()
 	check(cat:drawOffset() == 0, 'the cat is drawn %.1f px off', cat:drawOffset())
 end)
 
+test('the game freezes for a moment when the claws hit, once per swing', function()
+	local cat = world.walk(300)
+	world.dummy('tank', x(cat) + 60)
+	world.dummy('tank', x(cat) + 66)
+	cat:attack()
+	local frozen = world.countFrozen(20)
+	check(frozen == CLAW_FREEZE, 'it froze for %d steps', frozen)
+
+	cat = world.walk(300)
+	cat:attack()
+	frozen = world.countFrozen(20)
+	check(frozen == 0, 'missing froze it for %d steps', frozen)
+end)
+
+test('the game freezes for a pounce that hits, and never for a bullet', function()
+	for _, distance in ipairs({ 175, 700 }) do
+		local cat = world.ride()
+		world.dummy('grunt', x(game.turtle) + distance)
+		cat:moveRight()
+		local frozen = world.countFrozen(60)
+		check(frozen == (distance == 175 and POUNCE_FREEZE or 0), 'from %d px it froze for %d steps', distance, frozen)
+	end
+
+	world.ride()
+	local grunt = world.dummy('grunt', x(game.turtle) + 400)
+	world.shoot(grunt.shape:center())
+	local frozen = world.countFrozen(60)
+	check(grunt.health < grunt.maxHealth and frozen == 0, 'a bullet froze it for %d steps', frozen)
+end)
+
+test('the camera shakes for a moment, but the game does not notice', function()
+	local cat = world.ride()
+	world.enemy('pig', x(game.turtle) + 60, 200).state = 'dive'
+	local pig = Enemy.all()[1]
+	pig:dive()
+	local furthest, still = 0, 0
+	for _ = 1, 120 do
+		world.frame(DELTA)
+		local shift = math.abs(camera.viewY - camera._y)
+		furthest = math.max(furthest, shift)
+		still = shift == 0 and still + 1 or 0
+	end
+	check(furthest >= 3 and furthest <= MAX_SHAKE, 'it shook by %.1f px', furthest)
+	check(still > 40, 'it never stopped')
+	check(camera._y == 0, 'the camera of the game moved')
+end)
+
 return tests

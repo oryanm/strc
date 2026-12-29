@@ -6,6 +6,8 @@ game.objects = {}
 game.paused = false
 -- how much of the last step is drawn, from 0 to 1
 game.blend = 1
+-- how many more steps it stands still for
+game.frozen = 0
 -- 'title', 'playing', 'won', 'lost' or 'stopped'
 game.state = 'stopped'
 game.timer = require('lib.hump.timer')
@@ -18,6 +20,7 @@ game.cat = {}
 
 function game:start()
 	self.time = 0
+	self.frozen = 0
 	self.kills = 0
 	self:setMapBounds()
 	self:setCameraBounds()
@@ -27,6 +30,7 @@ function game:start()
 	self.turtle = Turtle:new()
 	self.cat = Cat:new()
 	-- the cat can't leave the screen, so this can't wait for the first step
+	camera:stopShaking()
 	camera:positionCamera()
 	camera:look()
 
@@ -51,6 +55,10 @@ function game:update(dt)
 	-- also when nobody moves, or they'd be drawn between their last two positions forever
 	for _, object in pairs(self.objects) do object:rememberPosition() end
 	if not self:isRunning() then return end
+	if self.frozen > 0 then
+		self.frozen = self.frozen - 1
+		return
+	end
 	self.time = self.time + dt
 
 	-- update timers in the game, wherever they are
@@ -73,6 +81,11 @@ function game:update(dt)
 	if not self:isRunning() then return end
 
 	level:update(dt)
+end
+
+-- stand still for a moment, so that a hit feels heavy
+function game:freeze(steps)
+	self.frozen = math.max(self.frozen, steps)
 end
 
 -- let whoever touches each other hit each other. the collider calls in any order, so this waits until it's done.

@@ -4,6 +4,9 @@ camera._y = 0
 -- where it's drawn. nothing in the game depends on it
 camera.viewX = 0
 camera.viewY = 0
+-- how strong the last shake was, and how long ago
+camera.shakeStrength = 0
+camera.shakeAge = 0
 camera.scaleX = 1
 camera.scaleY = 1
 camera.rotation = 0
@@ -23,8 +26,32 @@ end
 function camera:look()
 	local x, y = 0, 0
 	if game.turtle then x, y = game.turtle:drawOffset() end
-	self.viewX = math.clamp(self._x + x, self._bounds.minx, self._bounds.maxx)
-	self.viewY = math.clamp(self._y + y, self._bounds.miny, self._bounds.maxy)
+	local shakeX, shakeY = self:shakeOffset()
+	self.viewX = math.clamp(self._x + x, self._bounds.minx, self._bounds.maxx) + shakeX
+	self.viewY = math.clamp(self._y + y, self._bounds.miny, self._bounds.maxy) + shakeY
+end
+
+function camera:update(dt)
+	self.shakeAge = self.shakeAge + dt
+end
+
+-- a weak shake doesn't stop a stronger one
+function camera:shake(strength)
+	if strength > self:shakeLeft() then self.shakeStrength, self.shakeAge = strength, 0 end
+end
+
+function camera:shakeLeft()
+	return self.shakeStrength * math.max(1 - self.shakeAge / SHAKE_TIME, 0)
+end
+
+-- mostly up and down, like whatever fell to the ground. in whole pixels like everything else
+function camera:shakeOffset()
+	local left = self:shakeLeft()
+	return math.floor(0.5 * left * math.sin(self.shakeAge * 63) + 0.5), math.floor(left * math.cos(self.shakeAge * 80) + 0.5)
+end
+
+function camera:stopShaking()
+	self.shakeStrength = 0
 end
 
 -- the camera is positioned 20% of the screen's width behind turtle's center

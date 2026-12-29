@@ -102,6 +102,7 @@ function Tank:strike(otherObject)
 		self:enter('proud')
 	elseif otherObject == game.turtle then
 		self:enter('dizzy', DIZZY_FROM_SHELL)
+		camera:shake(TANK_SHAKE)
 	end
 end
 

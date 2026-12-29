@@ -116,7 +116,8 @@ function Earth:draw()
 	local left, width = camera.viewX, game:screenWidth()
 
 	love.graphics.setColor(0.27, 0.20, 0.15)
-	love.graphics.rectangle('fill', left, ground, width, 20)
+	-- there's a bit more of it below the screen, for when the camera shakes
+	love.graphics.rectangle('fill', left, ground, width, 20 + MAX_SHAKE)
 	love.graphics.setColor(0.36, 0.52, 0.20)
 	love.graphics.rectangle('fill', left, ground, width, 5)
 

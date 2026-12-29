@@ -80,6 +80,17 @@ function world.recordHits(object)
 	return hits
 end
 
+-- how many of the next steps the game stands still for
+function world.countFrozen(limit)
+	local frozen = 0
+	for _ = 1, limit do
+		local before = game.time
+		world.step()
+		if game.time == before then frozen = frozen + 1 end
+	end
+	return frozen
+end
+
 -- how many steps until it's true, or nil
 function world.stepsUntil(limit, condition)
 	for i = 1, limit do

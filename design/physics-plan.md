@@ -89,8 +89,8 @@ How it works now:
   `vsync` to 1 in `conf.lua`, remember every object's previous position, and draw between the two with
   `accumulator / DELTA`. The camera needs the same. Don't blend across a jump like `moveTo` on unlock. Check: on a 120 Hz
   display the turtle moves in every frame.
-- [ ] **Freeze on impact.** Skip 2 to 4 steps when the claws or a pounce hit. Never for bullets, there are 12 a second.
-- [ ] **Shake the camera** a little for a pounce, an exploding pig and a tank that runs into the shell. `camera.rotation` and
+- [x] **Freeze on impact.** Skip 2 to 4 steps when the claws or a pounce hit. Never for bullets, there are 12 a second.
+- [x] **Shake the camera** a little for a pounce, an exploding pig and a tank that runs into the shell. `camera.rotation` and
   `camera:move` exist and nobody uses them.
 - [ ] **Flash white** when somebody is hurt, with a small shader. Tanks and shields already flash when something bounces off.
 - [ ] **Squash and stretch** the picture of the cat when it lands and jumps. The shape it collides with must not change.

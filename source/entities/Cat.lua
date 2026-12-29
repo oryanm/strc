@@ -293,11 +293,13 @@ function Cat:pounce()
 	local x, y = self.shape:center()
 	self.pounceTime, self.pounceX = game.time, x
 	speakers:hitSound()
+	camera:shake(POUNCE_SHAKE)
 
 	for _, enemy in ipairs(Enemy.all()) do
 		local enemyX, enemyY = enemy.shape:center()
 		if math.abs(enemyX - x) < POUNCE_RANGE and math.abs(enemyY - y) < POUNCE_RANGE / 2 then
 			local away = enemyX < game.turtle.shape:center() and -1 or 1
+			game:freeze(POUNCE_FREEZE)
 			enemy.speed = vector.new(away * 300, -700) * (enemy.kind.steady or 1)
 			enemy:takeHit(POUNCE_DAMAGE * self:strength(), 'pounce')
 		end
