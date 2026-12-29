@@ -2,6 +2,10 @@ require('lib.TEsound')
 
 speakers = {}
 speakers.sound = TEsound
+-- the sound effects that played already. music is too long to keep
+speakers.loaded = {}
+-- how much higher or lower the same sound effect gets each time, so that it doesn't sound like a machine
+speakers.pitchRange = 0.06
 
 function speakers:load()
 	self:playMusic()
@@ -18,7 +22,15 @@ function speakers:playLooping(audioFile, tags, n, volume, pitch)
 end
 
 function speakers:playSoundEffect(audioFile, tags, volume, pitch, func)
-	return self:play(audioFile, 'sfx', volume, pitch, func)
+	-- a random number of its own, so that sounds don't change what happens in the game
+	pitch = (pitch or 1) * (1 + self.pitchRange * (2 * love.math.random() - 1))
+	return self.sound.play(self:loadEffect(audioFile), 'sfx', volume, pitch, func)
+end
+
+-- TEsound would open a file again for every shot
+function speakers:loadEffect(audioFile)
+	self.loaded[audioFile] = self.loaded[audioFile] or love.sound.newSoundData(speakers.prefixPath(audioFile))
+	return self.loaded[audioFile]
 end
 
 function speakers:jumpSound()
