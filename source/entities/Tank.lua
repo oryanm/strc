@@ -113,17 +113,16 @@ function Tank:bump(attacker)
 	if attacker ~= game.cat then Enemy.bump(self, attacker) end
 end
 
--- a pounce or another tank always tears a plate off. the claws only get hold of one while it's dizzy
+-- a pounce or another tank always tears a plate off. the claws only get hold of one while it's dizzy.
+-- the hammer always gets a plate, but the rest of the tank only feels it while it's dizzy
 function Tank:takeHit(damage, attackKind)
-	local getsThrough = attackKind == 'pounce' or attackKind == 'trample' or (attackKind == 'claws' and self.state == 'dizzy')
+	local getsThrough = attackKind == 'pounce' or attackKind == 'trample'
+		or ((attackKind == 'claws' or attackKind == 'hammer') and self.state == 'dizzy')
 
 	if self.armour > 0 then
 		self.clankTime = game.time
-		if getsThrough then
-			self.armour = self.armour - 1
-		else
-			damage = damage * 0.1
-		end
+		if getsThrough or attackKind == 'hammer' then self.armour = self.armour - 1 end
+		if not getsThrough then damage = damage * 0.1 end
 	end
 
 	-- which also clears its head, so there's only time for one hit

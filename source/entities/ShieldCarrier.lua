@@ -1,14 +1,16 @@
--- nothing gets through its shield. it turns around to whoever is behind it, but that takes a moment
+-- only a hammer gets through its shield. it turns around to whoever is behind it, but that takes a moment
 ShieldCarrier = class('ShieldCarrier', Enemy)
 ENEMIES.shield.class = ShieldCarrier
 
 -- how close the cat has to be for it to turn to it, and how long that takes
 SHIELD_SIGHT = 300
 SHIELD_TURN_TIME = 1
+SHIELD_COLOR = { 0.80, 0.65, 0.30 }
 
 function ShieldCarrier:initialize(kind, x)
 	Enemy.initialize(self, kind, x)
 	self.turning = 0
+	self.shielded = true
 end
 
 function ShieldCarrier:update(dt)
@@ -39,14 +41,25 @@ end
 function ShieldCarrier:suffer(attacker)
 	if self:isShieldedFrom(attacker) then
 		self:bump(attacker)
-		self.blockTime = game.time
+		if attacker.attackKind == 'hammer' then self:loseShield() else self.blockTime = game.time end
 	else
 		Enemy.suffer(self, attacker)
 	end
 end
 
+-- the shield takes the whole hit, but from now on everything gets through
+function ShieldCarrier:loseShield()
+	self.shielded = false
+	self.blockTime = nil
+	local x, y = self.shape:center()
+	effects:bits(x + self.direction * self.kind.width / 2, y, 12, SHIELD_COLOR)
+	speakers:hitSound()
+end
+
 -- what counts is where the bullet or the claws come from. they may have gone past it by now
 function ShieldCarrier:isShieldedFrom(attacker)
+	if not self.shielded then return false end
+
 	local x = attacker.startingPosition and attacker.startingPosition.x or (attacker.owner or attacker).shape:center()
 	return (x < self.shape:center()) == (self.direction == DIRECTION.LEFT)
 end
@@ -76,14 +89,18 @@ function ShieldCarrier:draw()
 	love.graphics.setColor(0.1, 0.1, 0.1)
 	love.graphics.rectangle('fill', -width / 2 + 7, 7, 3, 4)
 
-	-- the shield flashes when it stops something, and swings away while it turns
-	local flash = self.blockTime and game.time - self.blockTime < 0.06
-	local swing = 8 * self.turning / SHIELD_TURN_TIME
-	love.graphics.setColor(0.25, 0.20, 0.12)
-	love.graphics.rectangle('fill', -width / 2 - 7 + swing, 6, 10, height - 6, 3)
-	if flash then love.graphics.setColor(1, 1, 1) else love.graphics.setColor(0.80, 0.65, 0.30) end
-	love.graphics.rectangle('fill', -width / 2 - 5 + swing, 8, 6, height - 10, 2)
+	if self.shielded then self:drawShield(-width / 2, height) end
 	love.graphics.pop()
 
 	love.graphics.setColor(1, 1, 1)
+end
+
+-- it flashes when it stops something, and swings away while its owner turns
+function ShieldCarrier:drawShield(x, height)
+	local flash = self.blockTime and game.time - self.blockTime < 0.06
+	local swing = 8 * self.turning / SHIELD_TURN_TIME
+	love.graphics.setColor(0.25, 0.20, 0.12)
+	love.graphics.rectangle('fill', x - 7 + swing, 6, 10, height - 6, 3)
+	if flash then love.graphics.setColor(1, 1, 1) else love.graphics.setColor(SHIELD_COLOR) end
+	love.graphics.rectangle('fill', x - 5 + swing, 8, 6, height - 10, 2)
 end

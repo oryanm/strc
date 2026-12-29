@@ -24,9 +24,16 @@ function Cat:initialize(shape)
 
 	self.weapons.long = Gun:new(self)
 	game.collider:addToGroup('Cats', self.weapons.long.shape)
-	self.weapons.melee = MeleeWeapon:new(self)
-	game.collider:addToGroup('Cats', self.weapons.melee.shape)
-	self.weapon = self.weapons.melee
+	-- what it can fight with on foot, and which of them it uses. it starts with the newest
+	self.arsenal = {}
+	for i, kind in ipairs(level.arsenal) do
+		self.arsenal[i] = MELEE_WEAPONS[kind]:new(self)
+		self.weapons[kind] = self.arsenal[i]
+		game.collider:addToGroup('Cats', self.arsenal[i].shape)
+	end
+	self.melee = self.arsenal[#self.arsenal]
+	self.weapon = self.melee
+	self.switching = false
 
 	-- set the trail
 	self.trail = {}
@@ -54,6 +61,8 @@ function Cat:update(dt)
 		if self.leaving == DIRECTION.RIGHT then self:moveRight() else self:moveLeft() end
 	end
 	if self.jumpWanted > 0 then self:tryToJump() end
+	-- not in the middle of a swing, or nobody would wait for the hammer
+	if self.switching and self.melee.ready then self:takeNextMelee() end
 	self.jumpWanted = self.jumpWanted - dt
 	self:limitJump(dt)
 	local catchUp = UNLOCK_DISTANCE / UNLOCK_SLIDE_STEPS
@@ -140,6 +149,7 @@ function Cat:lock()
 	self.leaving = nil
 	self.pouncing = false
 	self.thrown = nil
+	self.melee:safe()
 	self.weapon = self.weapons.long
 
 	-- the turtle pays for the damage the cat took on foot, but never with its life
@@ -419,7 +429,7 @@ function Cat:unlock(direction)
 	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)
 	-- release the trigger and switch weapons
 	self.weapon:safe()
-	self.weapon = self.weapons.melee
+	self.weapon = self.melee
 	self.locked = false
 	self.leaving = nil
 	-- it might be just above the shell already, and then nothing else stops the turtle
@@ -452,6 +462,24 @@ function Cat:startJump(force)
 	self.stretch = JUMP_STRETCH
 	self:kickUpDust(3)
 	speakers:jumpSound()
+end
+
+function Cat:switchMelee()
+	self.switching = true
+end
+
+function Cat:nextMelee()
+	for i, weapon in ipairs(self.arsenal) do
+		if weapon == self.melee then return self.arsenal[i % #self.arsenal + 1] end
+	end
+end
+
+function Cat:takeNextMelee()
+	self.switching = false
+	local previous = self.melee
+	self.melee = self:nextMelee()
+	-- on the turtle it keeps the gun
+	if self.weapon == previous then self.weapon = self.melee end
 end
 
 function Cat:reload()

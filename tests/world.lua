@@ -30,11 +30,11 @@ function world.heightOf(object)
 	return game:groundLevel() - bottom
 end
 
--- the debug level with the cat on the turtle
-function world.ride()
+-- the debug level with the cat on the turtle. number: the level which says what the cat fights with, 1 without it
+function world.ride(number)
 	if game.state ~= 'stopped' and game.turtle then game:stop() end
 	level.endless = true
-	level:choose(1)
+	level:choose(number or 1)
 	game:start()
 	game.cat:moveTo(world.x(game.turtle), game:groundLevel() - 140)
 	world.step(40)
@@ -43,8 +43,8 @@ function world.ride()
 end
 
 -- the debug level with the cat on the ground, that far from the middle of the turtle
-function world.walk(distance)
-	local cat = world.ride()
+function world.walk(distance, number)
+	local cat = world.ride(number)
 	cat:moveRight()
 	cat:afterMoveRight()
 	world.step(60)

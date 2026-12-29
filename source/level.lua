@@ -7,11 +7,13 @@ level.endless = false
 -- a wave never runs out of enemies. it only ends once the turtle gets past `ends`
 -- delay: average seconds between enemies, crowd: most enemies alive at once
 -- first: who comes before the random ones, to show what's new
+-- arsenal: the MELEE_WEAPONS the cat has so far, the newest one last
 -- sky and hills: the colors behind it, the hills from far to near
 level.all =
 {
 	{
 		finish = 6150,
+		arsenal = { 'claws' },
 		waves =
 		{
 			{ ends = 1650, delay = 3.5, crowd = 5, first = { 'grunt', 'grunt', 'rat' }, enemies = { 'grunt', 'grunt', 'rat' } },
@@ -24,6 +26,7 @@ level.all =
 	},
 	{
 		finish = 6150,
+		arsenal = { 'claws' },
 		waves =
 		{
 			{ ends = 1650, delay = 3.5, crowd = 6, first = { 'clinger', 'grunt', 'clinger', 'clinger' }, enemies = { 'grunt', 'grunt', 'runner', 'clinger' } },
@@ -33,6 +36,19 @@ level.all =
 		},
 		sky = { 0.93, 0.70, 0.52 },
 		hills = { { 0.76, 0.50, 0.47 }, { 0.52, 0.36, 0.42 } }
+	},
+	{
+		finish = 6150,
+		arsenal = { 'claws', 'hammer' },
+		waves =
+		{
+			{ ends = 1650, delay = 3.4, crowd = 6, first = { 'shield', 'grunt', 'shield' }, enemies = { 'grunt', 'grunt', 'rat', 'shield' } },
+			{ ends = 3150, delay = 3.3, crowd = 7, first = { 'tank', 'shield' }, enemies = { 'grunt', 'runner', 'clinger', 'shield', 'shield' } },
+			{ ends = 4650, delay = 2.8, crowd = 9, first = { 'pig', 'tank', 'pig' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'clinger', 'shield' } },
+			{ ends = 6150, delay = 2.2, crowd = 11, first = { 'shield', 'tank', 'shield' }, enemies = { 'grunt', 'runner', 'pig', 'pig', 'rat', 'clinger', 'shield', 'shield', 'tank' } }
+		},
+		sky = { 0.64, 0.72, 0.83 },
+		hills = { { 0.52, 0.61, 0.73 }, { 0.41, 0.50, 0.62 } }
 	}
 }
 

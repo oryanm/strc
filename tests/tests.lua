@@ -70,6 +70,161 @@ test('a shield stops the claws in front and not from behind', function()
 	end
 end)
 
+-- the first level with the hammer
+local HAMMER_LEVEL = 3
+
+test('the cat has claws until the level with the hammer', function()
+	for number, weapon in ipairs({ MeleeWeapon, MeleeWeapon, Hammer }) do
+		local cat = world.walk(300, number)
+		check(cat.weapon.class == weapon, 'in level %d it has a %s', number, cat.weapon.class.name)
+	end
+	-- nothing stays from the last level
+	check(world.walk(300, 1).weapon.class == MeleeWeapon, 'the hammer stays in the first level')
+end)
+
+test('a new weapon is added to the ones the cat has', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	check(#cat.arsenal == 2, 'it has %d weapons on foot', #cat.arsenal)
+	for _, weapon in ipairs({ MeleeWeapon, Hammer, MeleeWeapon }) do
+		keyboard:press('q')
+		step()
+		check(cat.weapon.class == weapon, 'it has a %s in its hands', cat.weapon.class.name)
+	end
+	local rat = world.dummy('rat', x(cat) + 38)
+	cat:attack()
+	step(2)
+	check(rat.dead, 'the claws are as slow as the hammer')
+
+	cat = world.walk(300, 1)
+	keyboard:press('q')
+	step()
+	check(cat.weapon.class == MeleeWeapon, 'with only the claws it switches to a %s', cat.weapon.class.name)
+end)
+
+test('switching weapons waits for the end of the swing', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	local tank = world.dummy('tank', x(cat) + 60)
+	cat:attack()
+	step(2)
+	keyboard:press('q')
+	step(30)
+	check(tank.armour == 2, 'the hammer never came down')
+	check(cat.weapon.class == Hammer, 'it switches before the hammer is up again')
+	step(40)
+	check(cat.weapon.class == MeleeWeapon, 'it never switches')
+end)
+
+test('the cat can switch weapons on the turtle, and keeps the gun until it gets off', function()
+	local cat = world.ride(HAMMER_LEVEL)
+	love.gamepadpressed(world.pad(), 'b')
+	step()
+	check(cat.weapon.class == Gun, 'the cat lost its gun')
+	cat:moveRight()
+	step(20)
+	check(cat.weapon.class == MeleeWeapon, 'it gets off with a %s', cat.weapon.class.name)
+	love.gamepadreleased(nil, 'b')
+	love.mousemoved()
+end)
+
+test('a hammer takes a moment to come down, and hits everybody in reach once', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	local tanks = { world.dummy('tank', x(cat) + 60), world.dummy('tank', x(cat) + 70) }
+	local hits = { world.recordHits(tanks[1]), world.recordHits(tanks[2]) }
+	cat:attack()
+	step(math.floor(HAMMER_WINDUP / DELTA) - 1)
+	check(#hits[1] == 0, 'it hits before it is down')
+	step(30)
+	check(#hits[1] == 1 and #hits[2] == 1, 'one swing hit %d and %d times', #hits[1], #hits[2])
+end)
+
+test('a hammer is slower than the claws', function()
+	local swings = {}
+	for number, name in pairs({ [1] = 'claws', [HAMMER_LEVEL] = 'hammer' }) do
+		local cat = world.walk(300, number)
+		local tank = world.dummy('tank', x(cat) + 60)
+		tank.health = 10000
+		local hits = world.recordHits(tank)
+		-- whoever hammers the button
+		for _ = 1, 240 do
+			cat:attack()
+			step()
+		end
+		swings[name] = #hits
+	end
+	check(swings.hammer * 2 <= swings.claws, 'it hits %d times while the claws hit %d times', swings.hammer, swings.claws)
+	check(swings.hammer >= 3, 'it only hits %d times in 4 seconds', swings.hammer)
+end)
+
+test('a hammer reaches a rat on the ground, and misses whoever is behind the cat', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	local front, back = world.dummy('rat', x(cat) + 70), world.dummy('rat', x(cat) - 40)
+	cat:face(DIRECTION.RIGHT)
+	cat:attack()
+	step(40)
+	check(front.dead and not back.dead, 'front dead: %s, back dead: %s', front.dead, back.dead)
+end)
+
+test('a hammer gets a clinger off the shell', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	local clinger = world.enemy('clinger', x(game.turtle) + 160)
+	step(60)
+	check(clinger.latched, 'the clinger should hold on to the shell')
+	cat:moveTo(x(game.turtle) + 145, game:groundLevel() - 34)
+	cat:face(DIRECTION.LEFT)
+	cat:attack()
+	step(40)
+	check(clinger.dead, 'the clinger is still there')
+end)
+
+test('a hammer breaks a shield from the front, and then bullets get through', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	local carrier = world.dummy('shield', x(cat) + 45)
+	cat:attack()
+	step(40)
+	check(not carrier.shielded, 'the shield is still there')
+	check(carrier.health == 100, 'it has %d health, but the shield should have stopped the hit', carrier.health)
+
+	carrier:moveTo(x(game.turtle) + 400, select(2, carrier.shape:center()))
+	world.shoot(carrier.shape:center())
+	step(60)
+	check(carrier.health == 90, 'after a bullet it has %d health', carrier.health)
+end)
+
+test('a hammer from behind kills a shield carrier at once', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	local carrier = world.dummy('shield', x(cat) + 45)
+	carrier.direction = DIRECTION.RIGHT
+	cat:attack()
+	step(40)
+	check(carrier.dead, 'it has %d health', carrier.health)
+end)
+
+test('a hammer always tears a plate off a tank, but only hurts it a lot while it is dizzy', function()
+	for state, expected in pairs({ walk = 140, dizzy = 50 }) do
+		local cat = world.walk(300, HAMMER_LEVEL)
+		local tank = world.dummy('tank', x(cat) + 60)
+		tank:enter(state)
+		tank.damage, tank.knockback = 0, 0
+		cat:attack()
+		step(40)
+		check(tank.armour == 2, 'a tank in %s has %d plates', state, tank.armour)
+		check(tank.health == expected, 'a tank in %s has %d health', state, tank.health)
+		check(tank.state == 'walk', 'the tank is %s', tank.state)
+	end
+end)
+
+test('getting on the turtle puts the hammer away', function()
+	local cat = world.walk(300, HAMMER_LEVEL)
+	local tank = world.dummy('tank', x(game.turtle) + 60)
+	cat:attack()
+	step(2)
+	cat:moveTo(x(game.turtle), game:groundLevel() - 140)
+	step(60)
+	check(cat.locked, 'the cat should be on the turtle')
+	check(tank.armour == 3, 'the hammer still came down')
+	check(cat.melee.ready, 'the hammer is not ready for the next time')
+end)
+
 test('a bullet hurts as soon as it gets there', function()
 	world.ride()
 	local grunt = world.dummy('grunt', x(game.turtle) + 400)
@@ -589,6 +744,12 @@ test('the game freezes for a moment when the claws hit, once per swing', functio
 	cat:attack()
 	frozen = world.countFrozen(20)
 	check(frozen == 0, 'missing froze it for %d steps', frozen)
+
+	cat = world.walk(300, HAMMER_LEVEL)
+	world.dummy('tank', x(cat) + 60)
+	cat:attack()
+	frozen = world.countFrozen(40)
+	check(frozen == HAMMER_FREEZE, 'the hammer froze it for %d steps', frozen)
 end)
 
 test('the game freezes for a pounce that hits, and never for a bullet', function()

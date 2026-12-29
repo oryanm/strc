@@ -13,8 +13,9 @@ STRC runs on LÖVE 11.5. Unzip `love.app` from https://love2d.org into `.love/` 
 | A / D, left / right | Left stick, D-pad | Move, or jump off the turtle |
 | W, up, space | A | Jump |
 | Mouse | Right stick | Aim |
-| Left mouse, E | X, right trigger or shoulder | Attack: gun on the turtle, claws off it |
+| Left mouse, E | X, right trigger or shoulder | Attack: gun on the turtle, claws or hammer off it |
 | R | Y | Reload the gun |
+| Q | B | Switch between the claws and the hammer |
 | Esc, P | Start | Pause and open the menu |
 | Up / down and Enter, or the mouse | Left stick or D-pad, A | Pick from the menu |
 | F11 | | Fullscreen, also in the menu |
@@ -22,7 +23,7 @@ STRC runs on LÖVE 11.5. Unzip `love.app` from https://love2d.org into `.love/` 
 
 Rules
 ====
-Get the turtle past the finish line. There are two levels, and the second one brings new enemies.
+Get the turtle past the finish line. There are three levels. The second one brings new enemies, and in the third one the cat finds a warhammer.
 
 * The turtle only walks while the cat rides it.
 * The cat slides off the sides of the shell. Keep moving towards the middle to climb up from there.
@@ -39,9 +40,10 @@ Reasons to jump off:
 * Shield carriers stop every bullet and the claws too, as long as they face you. Jump over them and claw them from behind before they turn around, which takes them a second.
 * Clingers run to the shell and hold on to it, where the gun can't reach them. Each one drains the turtle and slows it down until the claws get it off.
 * Landing after jumping off is a pounce. It hurts everybody around and throws them away from the turtle.
+* From the third level on the cat has a warhammer next to its claws. New weapons are added to the ones it has, and it starts with the newest. Switching waits for the end of a swing. The hammer takes a moment to come down and is less than half as fast as the claws, but it hits harder and reaches further. It breaks a shield from the front, and after that bullets get through. It always tears a plate off a tank, but only really hurts it while it's dizzy or has no plates left.
 * Dead enemies sometimes drop a heart for the turtle or double damage for the cat, and tanks always do. They're gone after a few seconds, and only the cat can pick them up.
 
-Levels and their waves are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
+Levels, their waves and what the cat fights with are set in `source/level.lua`, enemies in `source/entities/Enemy.lua`.
 
 The original design from 2012-13 is transcribed in [design](design/README.md), with a list of the [ideas](design/ideas.md)
 that aren't in the game yet. What's next for movement and collisions is in the [physics plan](design/physics-plan.md).
@@ -53,7 +55,7 @@ Tests
 
 Debug level
 ====
-Pick it from the main menu. It never ends, nobody comes by themselves, and the cat and the turtle get their health back instead of dying. The menu at the top adds enemies: number keys put them where the mouse is, clicking brings them in from the right, and 0 removes everybody. New kinds of enemies show up in it by themselves.
+Pick it from the main menu. The cat has all of its weapons, the level never ends, nobody comes by themselves, and the cat and the turtle get their health back instead of dying. The menu at the top adds enemies: number keys put them where the mouse is, clicking brings them in from the right, and 0 removes everybody. New kinds of enemies show up in it by themselves.
 
 Libraries
 ====

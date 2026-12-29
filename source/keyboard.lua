@@ -11,6 +11,7 @@ keyboard.keys.a				= {}
 keyboard.keys.s				= {}
 keyboard.keys.d				= {}
 keyboard.keys.r				= {}
+keyboard.keys.q				= {}
 keyboard.keys.f3			= {}
 keyboard.keys.f11			= {}
 keyboard.keys.escape 	= {}
@@ -77,6 +78,11 @@ local function reload()
 	game.cat:reload()
 end
 
+local function switchMelee()
+	if not game:acceptsInput() then return end
+	game.cat:switchMelee()
+end
+
 keyboard.keys.right.pressed		= moveRight
 keyboard.keys.left.pressed 		= moveLeft
 keyboard.keys.up.pressed 			= jump
@@ -88,6 +94,7 @@ keyboard.keys.a.pressed				= moveLeft
 keyboard.keys.s.pressed				= spawnEnemy
 keyboard.keys.d.pressed				= moveRight
 keyboard.keys.r.pressed				= reload
+keyboard.keys.q.pressed				= switchMelee
 keyboard.keys.f3.pressed			= toggleDebugInfo
 keyboard.keys.escape.pressed 	= pauseGame
 

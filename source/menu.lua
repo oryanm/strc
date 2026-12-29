@@ -34,6 +34,8 @@ local fullscreen =
 }
 local debugLevel = { label = 'Debug level', pick = function()
 	level.endless = true
+	-- to try every weapon
+	level:choose(#level.all)
 	restart()
 end }
 local mainMenu = { label = 'Main menu', pick = function()

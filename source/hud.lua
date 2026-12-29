@@ -29,6 +29,7 @@ function hud:draw()
 
 	if not level.started then
 		self:drawTitle('Get on the turtle', 1)
+		self:drawNews()
 	elseif level.waveTime < 2.5 and not level.endless then
 		self:drawTitle('Wave ' .. level.wave, math.min(1, 2.5 - level.waveTime))
 	end
@@ -36,16 +37,44 @@ function hud:draw()
 	love.graphics.setColor(1, 1, 1)
 end
 
--- what to do about enemies the gun can't handle
+-- the newest weapon, and how to get back to the others
+function hud:drawNews()
+	local news = game.cat.arsenal[#game.cat.arsenal].news
+	if not news then return end
+	self:print(string.format('%s\n%s switches weapons.', news, self:switchKey()), 0, 160, canvas.size.x, 'center')
+end
+
+function hud:switchKey()
+	return gamepad.active and 'B' or 'Q'
+end
+
+-- what to do about enemies the gun can't handle, by what the cat fights with on foot
+local HINTS =
+{
+	claws =
+	{
+		tank = "A tank blocks the turtle. Jump off, dodge its charge and claw it while it's dizzy!",
+		clinger = 'Something clings to the shell. It slows the turtle down and drains it. Jump off and claw it!',
+		shield = 'Bullets bounce off a shield. Jump over it and claw from behind!'
+	},
+	hammer =
+	{
+		tank = 'A tank blocks the turtle. Jump off and hammer its plates off, then the gun can hurt it!',
+		clinger = 'Something clings to the shell. It slows the turtle down and drains it. Jump off and hit it!',
+		shield = 'Bullets bounce off a shield. Jump off and break it with the hammer!'
+	}
+}
+
 function hud:hint()
 	if not game.cat.locked then return '' end
+	local hints = HINTS[game.cat.melee.attackKind]
 
 	if game.turtle:isBlocked() then
-		return "A tank blocks the turtle. Jump off, dodge its charge and claw it while it's dizzy!"
+		return hints.tank
 	elseif game.turtle:countClingers() > 0 then
-		return 'Something clings to the shell. It slows the turtle down and drains it. Jump off and claw it!'
+		return hints.clinger
 	elseif ShieldCarrier.isAnyBlocking() then
-		return 'Bullets bounce off a shield. Jump over it and claw from behind!'
+		return hints.shield
 	end
 
 	return ''
@@ -76,17 +105,22 @@ end
 
 function hud:drawWeapon()
 	local cat, gun = game.cat, game.cat.weapons.long
-	local text = 'Claws'
+	local text = cat.melee.label
 
+	if #cat.arsenal > 1 then
+		text = string.format('%s (%s: %s)', text, self:switchKey(), cat:nextMelee().label)
+	end
 	if cat.weapon == gun then
-		text = gun.reloading and 'Gun: reloading' or string.format('Gun: %d / %d', gun.loadedAmmo, gun.clipSize)
+		local onFoot = #cat.arsenal > 1 and '\nOn foot: ' .. text or ''
+		text = (gun.reloading and 'Gun: reloading' or string.format('Gun: %d / %d', gun.loadedAmmo, gun.clipSize)) .. onFoot
 	end
 
 	if cat.powerTime > 0 then
 		text = text .. string.format('\nDouble damage: %ds', math.ceil(cat.powerTime))
 	end
 
-	self:print(text, self.margin, self.margin, 260, 'left')
+	-- below the spawner in the debug level
+	self:print(text, self.margin, level.endless and 82 or self.margin, 260, 'left')
 end
 
 -- where the gun points, when there's no mouse to show it

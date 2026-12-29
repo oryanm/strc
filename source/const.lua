@@ -24,6 +24,10 @@ THROW_TIME = 0.45
 POUNCE_DAMAGE = 20
 POUNCE_RANGE = 130
 
+-- how long the hammer takes to come down, and how long until the next swing
+HAMMER_WINDUP = 0.25
+HAMMER_TIME = 0.9
+
 SURFACE_FRICTION = 0.7
 -- for a cat in the air which nobody steers
 AIR_FRICTION = 0.92
@@ -32,9 +36,11 @@ RESTITUTION = 0.1
 -- how many steps the game stands still for when they hit somebody. bullets hit too often for that
 CLAW_FREEZE = 3
 POUNCE_FREEZE = 4
+HAMMER_FREEZE = 5
 
 -- how many pixels the camera shakes by, and for how long
 POUNCE_SHAKE = 4
+HAMMER_SHAKE = 3
 EXPLOSION_SHAKE = 6
 TANK_SHAKE = 8
 MAX_SHAKE = 8

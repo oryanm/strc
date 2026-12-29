@@ -9,7 +9,7 @@ gamepad.aimDistance = 240
 
 local KEYS =
 {
-	a = 'space', x = 'e', y = 'r', rightshoulder = 'e', start = 'escape',
+	a = 'space', x = 'e', y = 'r', b = 'q', rightshoulder = 'e', start = 'escape',
 	dpleft = 'left', dpright = 'right', dpup = 'up', dpdown = 'down'
 }
 local MENU_KEYS = { a = 'return', b = 'escape' }
