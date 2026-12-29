@@ -107,7 +107,9 @@ function love.draw()
 	level:draw()
 	local objects = game:objectsByLayer()
 	for _, object in ipairs(objects) do
+		if object:isFlashing() then love.graphics.setShader(canvas.white) end
 		drawBlended(object, 'draw')
+		love.graphics.setShader()
 	end
 	for _, object in ipairs(objects) do
 		drawBlended(object, 'drawHealth')

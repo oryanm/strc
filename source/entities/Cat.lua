@@ -43,6 +43,8 @@ function Cat:initialize(shape)
 	-- how much longer nothing can hurt the cat, and how much longer it hits twice as hard
 	self.safeTime = 0
 	self.powerTime = 0
+	-- how tall its picture is. 1 is normal
+	self.stretch = 1
 end
 
 function Cat:update(dt)
@@ -54,6 +56,9 @@ function Cat:update(dt)
 	if self.jumpWanted > 0 then self:tryToJump() end
 	self.jumpWanted = self.jumpWanted - dt
 	self:limitJump(dt)
+	-- back to normal, but not forever by smaller and smaller bits
+	self.stretch = 1 + (self.stretch - 1) * 0.85
+	if math.abs(self.stretch - 1) < 0.02 then self.stretch = 1 end
 	local previousX = self.shape:center()
 	LivingObject.update(self, dt)
 	self.airTime = self.airTime + dt
@@ -169,11 +174,12 @@ function Cat:limitJump(dt)
 end
 
 function Cat:draw()
-	local x1, y1, x2 = self.shape:bbox()
-	-- the picture faces right. flip it around its left edge to face left
-	local x = self.direction == DIRECTION.RIGHT and x1 or x2
+	local x1, y1 = self.shape:bbox()
+	local width, height = cati:getDimensions()
 	love.graphics.setColor(1, 1, 1, self.safeTime * 12 % 1 > 0.5 and 0.4 or 1)
-	love.graphics.draw(cati, math.floor(x), math.floor(y1), 0, self.direction, 1)
+	-- the feet stay on the ground. the picture faces right, so flip it to face left
+	love.graphics.draw(cati, math.floor(x1) + width / 2, math.floor(y1) + height, 0,
+		self.direction / self.stretch, self.stretch, width / 2, height)
 	love.graphics.setColor(1, 1, 1)
 	self:drawPounce()
 end
@@ -216,6 +222,7 @@ end
 
 function Cat:collide(otherObject, push)
 	local side
+	local falling = self.airTime > 0 and self.speed.y or 0
 	if otherObject == game.turtle then
 		-- the shell stops a thrown cat, so it doesn't end up on top
 		if self.thrown then self.thrown, self.speed.x = nil, 0 end
@@ -225,6 +232,7 @@ function Cat:collide(otherObject, push)
 	end
 
 	if side == "UP" then
+		self:squash(falling)
 		-- reset jumping
 		self.jumpTime = 0
 		self.airTime = 0
@@ -240,6 +248,13 @@ function Cat:collide(otherObject, push)
 		-- nobody carries the cat
 		self.forces[otherObject.name] = nil
 	end
+end
+
+-- the faster it lands, the flatter it gets. only the picture, not the shape it collides with
+function Cat:squash(speed)
+	local stretch = 1 - (1 - LANDING_SQUASH) * math.clamp(speed / 1300, 0, 1)
+	-- a step or a bump doesn't count
+	if stretch < 0.9 then self.stretch = stretch end
 end
 
 -- it's too soft to hurt anybody without its claws, but whoever it runs into gets out of its way
@@ -419,6 +434,7 @@ function Cat:startJump(force)
 	self.jumpWanted = 0
 	-- every jump is as high, also in the middle of a fall or a bounce
 	self.speed.y = 0
+	self.stretch = JUMP_STRETCH
 	speakers:jumpSound()
 end
 

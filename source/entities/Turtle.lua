@@ -42,6 +42,11 @@ function Turtle:draw()
 	turtleBody.draw(x, bottom, x + self:drawOffset(), self.headOut, game.time)
 end
 
+-- somebody bites it all the time, so it would never stop
+function Turtle:isFlashing()
+	return false
+end
+
 function Turtle:heal(amount)
 	self.health = math.min(self.health + amount, self.maxHealth)
 end

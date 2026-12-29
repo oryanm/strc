@@ -37,6 +37,13 @@ TANK_SHAKE = 8
 MAX_SHAKE = 8
 SHAKE_TIME = 0.3
 
+-- how long somebody is white after a hit
+FLASH_TIME = 0.05
+
+-- how tall the picture of the cat gets when it jumps, and when it lands at full speed
+JUMP_STRETCH = 1.2
+LANDING_SQUASH = 0.7
+
 PROJECTILE_SPEED = 800
 PROJECTILE_RANGE = 800
 

@@ -7,6 +7,13 @@ canvas.scale = 0
 function canvas:load()
 	self.canvas = love.graphics.newCanvas(canvas.size.x, canvas.size.y)
 	self.canvas:setFilter("nearest","nearest")
+	-- keeps the shape of whatever is drawn, but in white
+	self.white = love.graphics.newShader([[
+		vec4 effect(vec4 color, Image image, vec2 spot, vec2 screen)
+		{
+			return vec4(1.0, 1.0, 1.0, color.a * Texel(image, spot).a);
+		}
+	]])
 	self:calculateScale()
 end
 

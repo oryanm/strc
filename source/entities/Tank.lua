@@ -130,6 +130,11 @@ function Tank:takeHit(damage, attackKind)
 	Enemy.takeHit(self, damage)
 end
 
+-- only the plates flash when they stop a hit
+function Tank:isFlashing()
+	return Enemy.isFlashing(self) and self.clankTime ~= self.hurtTime
+end
+
 function Tank:draw()
 	local x1, y1, x2, y2 = self.shape:bbox()
 	local width, height = x2 - x1, y2 - y1

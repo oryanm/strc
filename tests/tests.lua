@@ -602,4 +602,50 @@ test('the camera shakes for a moment, but the game does not notice', function()
 	check(camera._y == 0, 'the camera of the game moved')
 end)
 
+test('whoever is hurt flashes for a moment', function()
+	local cat = world.walk(300)
+	local grunt = world.dummy('grunt', x(cat) + 200)
+	local tank = world.dummy('tank', x(cat) + 300)
+	grunt:takeHit(1)
+	tank:takeHit(1)
+	cat:takeHit(1)
+	game.turtle:takeHit(1)
+	check(grunt:isFlashing() and cat:isFlashing(), 'somebody hurt does not flash')
+	check(not tank:isFlashing(), 'the tank flashes, but its armour stopped the hit')
+	check(not game.turtle:isFlashing(), 'the turtle flashes. it gets bitten all the time')
+	step(8)
+	check(not grunt:isFlashing() and not cat:isFlashing(), 'somebody still flashes')
+
+	tank.armour = 0
+	tank:takeHit(1)
+	check(tank:isFlashing(), 'a tank without armour does not flash')
+end)
+
+test('the cat stretches when it jumps and squashes when it lands', function()
+	local cat = world.walk(300)
+	local left, top, right, bottom = cat.shape:bbox()
+	check(cat.stretch == 1, 'the cat is stretched to %.2f while it stands', cat.stretch)
+	cat:jump()
+	step()
+	check(cat.stretch > 1.1, 'the jump stretches it to %.2f', cat.stretch)
+	local smallest = 1
+	for _ = 1, 60 do
+		step()
+		smallest = math.min(smallest, cat.stretch)
+		local x1, y1, x2, y2 = cat.shape:bbox()
+		check(math.abs(x2 - x1 - right + left) < 0.01 and math.abs(y2 - y1 - bottom + top) < 0.01, 'its shape changed')
+	end
+	check(smallest < 0.85 and smallest > 0.6, 'the landing squashes it to %.2f', smallest)
+	check(cat.stretch == 1, 'it stays stretched to %.2f', cat.stretch)
+end)
+
+test('riding the turtle does not squash the cat', function()
+	local cat = world.ride()
+	step(30)
+	for _ = 1, 200 do
+		step()
+		check(cat.stretch == 1, 'the cat is stretched to %.2f', cat.stretch)
+	end
+end)
+
 return tests

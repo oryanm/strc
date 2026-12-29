@@ -92,8 +92,8 @@ How it works now:
 - [x] **Freeze on impact.** Skip 2 to 4 steps when the claws or a pounce hit. Never for bullets, there are 12 a second.
 - [x] **Shake the camera** a little for a pounce, an exploding pig and a tank that runs into the shell. `camera.rotation` and
   `camera:move` exist and nobody uses them.
-- [ ] **Flash white** when somebody is hurt, with a small shader. Tanks and shields already flash when something bounces off.
-- [ ] **Squash and stretch** the picture of the cat when it lands and jumps. The shape it collides with must not change.
+- [x] **Flash white** when somebody is hurt, with a small shader. Tanks and shields already flash when something bounces off.
+- [x] **Squash and stretch** the picture of the cat when it lands and jumps. The shape it collides with must not change.
 - [ ] **Dust and sparks** with `love.graphics.newParticleSystem`.
 - [ ] **Vary the pitch** of hits and shots by a few percent. `speakers:playSoundEffect` already takes a pitch.
 - [ ] **Load sounds once.** TEsound opens the file again for every sound (`love.audio.newSource(sound, "stream")`), also for

@@ -70,11 +70,16 @@ end
 function LivingObject:takeHit(damage)
 	if self.dead or damage == 0 then return end
 	self.health = self.health - damage
+	self.hurtTime = game.time
 	speakers:hitSound()
 
 	if self.health < 1 then
 		self:die()
 	end
+end
+
+function LivingObject:isFlashing()
+	return self.hurtTime ~= nil and game.time - self.hurtTime < FLASH_TIME
 end
 
 function LivingObject:revive()

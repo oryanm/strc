@@ -27,6 +27,11 @@ end
 function GameObject:drawHealth()
 end
 
+-- is it drawn all white
+function GameObject:isFlashing()
+	return false
+end
+
 function GameObject:rememberPosition()
 	self.previousX, self.previousY = self.shape:bbox()
 end
