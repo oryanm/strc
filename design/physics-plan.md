@@ -87,8 +87,8 @@ How it works now:
 
 - [x] **Draw between the steps.** The game moves 60 times a second with vsync off, and draws the last step as it is. Set
   `vsync` to 1 in `conf.lua`, remember every object's previous position, and draw between the two with
-  `accumulator / DELTA`. The camera needs the same. Don't blend across a jump like `moveTo` on unlock. Check: on a 120 Hz
-  display the turtle moves in every frame.
+  `accumulator / DELTA`. The camera needs the same. Don't blend across a jump like `moveTo` on unlock. Check: at 120 frames
+  a second the cat moves in every frame. The turtle is too slow for that, it walks less than a pixel per frame.
 - [x] **Freeze on impact.** Skip 2 to 4 steps when the claws or a pounce hit. Never for bullets, there are 12 a second.
 - [x] **Shake the camera** a little for a pounce, an exploding pig and a tank that runs into the shell. `camera.rotation` and
   `camera:move` exist and nobody uses them.
@@ -99,3 +99,20 @@ How it works now:
 - [x] **Load sounds once.** TEsound opens the file again for every sound (`love.audio.newSource(sound, "stream")`), also for
   every shot.
 - [x] **Gamepad**, with rumble. The joystick module is off in `conf.lua`.
+
+How drawing and impact work now:
+
+* `game.blend` is how much of the last step is drawn. `GameObject:drawOffset` turns it into whole pixels, and `love.draw` moves
+  every object's picture by that. An object that is put somewhere else at once sets `previousX` to nil, so that it isn't
+  drawn as a slide.
+* The game uses `camera._x`. Everything that draws uses `camera.viewX`, which also has the shake in it. Never let the game
+  depend on the view.
+* `game:freeze(steps)` skips steps, and `game.time` with them. `game:shake(pixels)` shakes the camera and the gamepad.
+* `source/effects.lua` has the particles. There's one particle system for every color, because a color belongs to all
+  particles of a system.
+* Buttons and sticks of a gamepad press keys (`source/gamepad.lua`), so a new action only needs a key. The tests and a
+  pretended gamepad work, but nobody has tried a real one yet.
+* `./test.sh numbers` and `balance` differ a bit from run to run, because the order of contacts does. A bullet pushes a grunt
+  by 1.9 or 2.8 px with the same code. Run them a few times before you blame a change.
+* To play with, all in `const.lua`: `CLAW_FREEZE`, `POUNCE_FREEZE`, `POUNCE_SHAKE`, `EXPLOSION_SHAKE`, `TANK_SHAKE`, `FLASH_TIME`,
+  `JUMP_STRETCH` and `LANDING_SQUASH`.
