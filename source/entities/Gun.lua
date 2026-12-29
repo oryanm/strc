@@ -2,7 +2,7 @@ Gun = class('Gun', Weapon)
 
 function Gun:initialize(owner, shape)
 	Weapon.initialize(self, 'Gun', owner, shape or
-		game.collider:addRectangle(0, 0, 30, 10))
+		game.collider:rectangle(0, 0, 30, 10))
 
 	self.reach = 20
 	self:followOwner()
@@ -23,7 +23,7 @@ function Gun:attack()
 
 	self.attacking = true
 	if game.time >= self.nextShot then self:fireProjectile() end
-	self.handle = game.timer.addPeriodic(self.fireRate, function() return self:fireProjectile() end)
+	self.handle = game.timer.every(self.fireRate, function() return self:fireProjectile() end)
 end
 
 function Gun:stopFiring()
@@ -62,7 +62,7 @@ function Gun:fireProjectile()
 	self.loadedAmmo = self.loadedAmmo - 1
 	self.nextShot = game.time + self.fireRate
 	self.owner:faceAim()
-	Projectile:new(self, self:target(), game.collider:addPoint(self:muzzle():unpack()))
+	Projectile:new(self, self:target(), game.collider:point(self:muzzle():unpack()))
 	speakers:playSoundEffect('fireProjectile.wav')
 end
 
@@ -72,7 +72,7 @@ function Gun:reload()
 	self:stopFiring()
 	self.reloading = true
 	self.reloadStart = game.time
-	self.loadingHandle = game.timer.add(self.reloadDelay, function()
+	self.loadingHandle = game.timer.after(self.reloadDelay, function()
 		self.loadedAmmo = self.clipSize
 		self.reloading = false
 		if self.triggered then self:attack() end

@@ -96,7 +96,7 @@ Earth = class('Earth', GameObject)
 
 function Earth:initialize(shape)
 	GameObject.initialize(self, 'Earth', shape or
-		game.collider:addRectangle(-EARTH_WIDTH / 2, game:groundLevel(), EARTH_WIDTH, 100))
+		game.collider:rectangle(-EARTH_WIDTH / 2, game:groundLevel(), EARTH_WIDTH, 100))
 	game.collider:setPassive(self.shape)
 	self.layer = 0
 end

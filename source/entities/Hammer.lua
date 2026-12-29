@@ -7,7 +7,7 @@ local RESTING, RAISED, DOWN = -0.9, -1.9, 1.75
 local FALL_TIME, DOWN_TIME = 0.08, 0.2
 
 function Hammer:initialize(owner)
-	MeleeWeapon.initialize(self, owner, game.collider:addRectangle(0, 0, 70, 67))
+	MeleeWeapon.initialize(self, owner, game.collider:rectangle(0, 0, 70, 67))
 	self.baseDamage = 100
 	self.attackKind = 'hammer'
 	self.knockback = 1.5
@@ -20,7 +20,7 @@ end
 
 function Hammer:swing()
 	self.swingStart = game.time
-	self.swingHandle = game.timer.add(HAMMER_WINDUP, function()
+	self.swingHandle = game.timer.after(HAMMER_WINDUP, function()
 		self.swingHandle = nil
 		self:hit()
 

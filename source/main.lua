@@ -1,10 +1,10 @@
 require('extendedMath')
-HardonCollider = require('lib.hardoncollider')
 vector = require('lib.hump.vector')
-require('lib.middleclass')
+class = require('lib.middleclass')
 require('canvas')
 require('camera')
 require('const')
+require('collider')
 require('game')
 require('level')
 require('scenery')
@@ -84,7 +84,8 @@ function on_collide(dt, shape_a, shape_b, x, y)
 	if not game:isRunning() or a.dead or b.dead then return end
 
 	b:collide(a, vector.new(-x, -y))
-	a:collide(b, vector.new(x, y))
+	-- b may have exploded and killed a
+	if not a.dead then a:collide(b, vector.new(x, y)) end
 	game.contacts[#game.contacts + 1] = { a, b }
 end
 

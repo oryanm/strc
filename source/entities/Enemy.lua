@@ -28,7 +28,7 @@ Enemy.sequence = 0
 function Enemy.all()
 	local enemies = {}
 	for _, object in pairs(game.objects) do
-		if instanceOf(Enemy, object) then enemies[#enemies + 1] = object end
+		if object:isInstanceOf(Enemy) then enemies[#enemies + 1] = object end
 	end
 	return enemies
 end
@@ -53,11 +53,11 @@ function Enemy:initialize(kind, x, altitude)
 	Enemy.sequence = Enemy.sequence + 1
 	self.kind = ENEMIES[kind]
 	self.altitude = self.kind.altitude and (altitude or math.random(unpack(self.kind.altitude))) or 0
-	LivingObject.initialize(self, 'Enemy#' .. Enemy.sequence, game.collider:addRectangle(
+	LivingObject.initialize(self, 'Enemy#' .. Enemy.sequence, game.collider:rectangle(
 		x or camera._x + game:screenWidth() + 60,
 		game:groundLevel() - self.altitude - self.kind.height,
 		self.kind.width, self.kind.height))
-	game.collider:addToGroup('Enemies', self.shape)
+	game.collider:setGroup(self.shape, 'Enemies')
 
 	self:setHealth(self.kind.health)
 	self.damage = self.kind.damage
@@ -83,7 +83,7 @@ function Enemy:collide(otherObject, push)
 end
 
 function Enemy:strike(otherObject)
-	if not instanceOf(LivingObject, otherObject) or not self:isHostileTo(otherObject) then return end
+	if not otherObject:isInstanceOf(LivingObject) or not self:isHostileTo(otherObject) then return end
 	if otherObject == game.turtle and game.turtle:runOver(self) then return end
 	if game.time < self.nextBite then return end
 

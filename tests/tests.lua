@@ -1275,7 +1275,7 @@ test('a click shoots at where the mouse is now, also behind the cat', function()
 		cat:afterAttack()
 		local bullet
 		for _, object in pairs(game.objects) do
-			if instanceOf(Projectile, object) then bullet = object end
+			if object:isInstanceOf(Projectile) then bullet = object end
 		end
 		check(bullet and (x(bullet) - x(cat)) * side > 0, 'the bullet starts on the wrong side')
 		bullet:destroy()
@@ -1348,6 +1348,16 @@ test('a gamepad picks from the menu', function()
 	love.gamepadpressed(pad, 'a')
 	love.gamepadreleased(pad, 'a')
 	check(not game.paused and game.cat.jumpTime == 0 and game.cat.jumpWanted <= 0, 'resuming does not work, or jumps')
+end)
+
+test('a cat that dies in the blast of the pig it touches ends the game', function()
+	local cat = world.walk(300)
+	level.endless = false
+	cat.health = 5
+	local pig = world.enemy('pig', x(cat), 20)
+	pig.state, pig.course = 'dive', vector.new()
+	step(2)
+	check(pig.dead and cat.dead and game.state == 'lost', 'the game is %s', game.state)
 end)
 
 return tests

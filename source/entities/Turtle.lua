@@ -8,7 +8,7 @@ function Turtle:initialize(shape)
 		points[#points + 1] = 150 + point.x
 		points[#points + 1] = 400 - point.y
 	end
-	LivingObject.initialize(self, 'Turtle', shape or game.collider:addPolygon(unpack(points)))
+	LivingObject.initialize(self, 'Turtle', shape or game.collider:polygon(unpack(points)))
 	self.direction = DIRECTION.RIGHT
 	self:setHealth(1000)
 	self.damage = 1
@@ -94,7 +94,7 @@ function Turtle:isBlocked()
 	local left, _, right = self.shape:bbox()
 
 	for _, object in pairs(game.objects) do
-		if instanceOf(Enemy, object) and object.kind.blocks then
+		if object:isInstanceOf(Enemy) and object.kind.blocks then
 			local otherLeft = object.shape:bbox()
 			if otherLeft > left and otherLeft < right + 40 then return true end
 		end
@@ -106,7 +106,7 @@ end
 function Turtle:countClingers()
 	local count = 0
 	for _, object in pairs(game.objects) do
-		if instanceOf(Clinger, object) and object.latched then count = count + 1 end
+		if object:isInstanceOf(Clinger) and object.latched then count = count + 1 end
 	end
 	return count
 end

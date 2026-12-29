@@ -46,9 +46,8 @@ The game started as ten notebook pages in 2012. You can [read them](design/READM
 
 Libraries
 ====
-STRC is currently using these libraries:
-* LÖVE - http://love2d.org
-* HardonCollider - http://vrld.github.io/HardonCollider
-* hump - http://vrld.github.io/hump/
-* middleclass - http://github.com/kikito/middleclass/wiki
-* TEsound - http://love2d.org/wiki/TEsound
+STRC runs on [LÖVE](https://love2d.org) 11.5. These libraries are in `source/lib`:
+* [HC](https://github.com/vrld/HC) (used to be HardonCollider), from December 2025
+* [hump](https://github.com/vrld/hump), `timer` and `vector` from March 2021
+* [middleclass](https://github.com/kikito/middleclass) 4.1.1
+* [TEsound](https://github.com/drhayes/TESound) 1.3, with our own fixes for LÖVE 11

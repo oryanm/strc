@@ -22,7 +22,7 @@ function game:start()
 	self:setMapBounds()
 	self:setCameraBounds()
 
-	self.collider = HardonCollider.new(100, on_collide, done_collide)
+	self.collider = Collider:new(on_collide, done_collide)
 	self.earth = Earth:new()
 	self.turtle = Turtle:new()
 	self.cat = Cat:new()

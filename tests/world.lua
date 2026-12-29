@@ -100,7 +100,7 @@ end
 
 function world.shoot(x, y)
 	local gun = game.cat.weapons.long
-	return Projectile:new(gun, vector.new(x, y), game.collider:addPoint(gun:muzzle():unpack()))
+	return Projectile:new(gun, vector.new(x, y), game.collider:point(gun:muzzle():unpack()))
 end
 
 function world.recordHits(object)

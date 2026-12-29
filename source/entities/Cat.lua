@@ -3,8 +3,8 @@ Cat:include(Trailable)
 
 function Cat:initialize(shape)
 	LivingObject.initialize(self, 'Cat', shape or
-		game.collider:addRectangle(400, 100, 44, 67))
-	game.collider:addToGroup('Cats', self.shape)
+		game.collider:rectangle(400, 100, 44, 67))
+	game.collider:setGroup(self.shape, 'Cats')
 	self.forces[GRAVITY] = FORCES.GRAVITY
 	self:setHealth(100)
 	self.damage = 0
@@ -18,12 +18,12 @@ function Cat:initialize(shape)
 	self.jumpWanted = 0
 
 	self.weapons.long = Gun:new(self)
-	game.collider:addToGroup('Cats', self.weapons.long.shape)
+	game.collider:setGroup(self.weapons.long.shape, 'Cats')
 	self.arsenal = {}
 	for i, kind in ipairs(level.arsenal) do
 		self.arsenal[i] = MELEE_WEAPONS[kind]:new(self)
 		self.weapons[kind] = self.arsenal[i]
-		game.collider:addToGroup('Cats', self.arsenal[i].shape)
+		game.collider:setGroup(self.arsenal[i].shape, 'Cats')
 	end
 	self.melee = self.arsenal[#self.arsenal]
 	self.weapon = self.melee
@@ -122,10 +122,18 @@ function Cat:checkForLock(previousX)
 		self:moveTo(previousX + math.clamp(x - previousX, -LOCK_SLIDE, LOCK_SLIDE), catY)
 	end
 
-	local inLockZone = self.shape:intersectsRay(x, y, 0, -1)
+	local inLockZone = self:isAbove(x, y)
 	if inLockZone and not self.locked then self:lock() end
 	if self.locked and not inLockZone then self:getOff() end
 	self.locked = inLockZone
+end
+
+function Cat:isAbove(x, y)
+	-- HC also finds what's behind the start of the ray
+	for _, distance in ipairs(self.shape:intersectionsWithRay(x, y, 0, -1)) do
+		if distance >= 0 then return true end
+	end
+	return false
 end
 
 function Cat:lock()
@@ -335,7 +343,7 @@ end
 function Cat:paralyze(time)
 	self.paralyzed = true
 	if self.paralyzeHandle then game.timer.cancel(self.paralyzeHandle) end
-	self.paralyzeHandle = game.timer.add(time, function()
+	self.paralyzeHandle = game.timer.after(time, function()
 		self.paralyzed = false
 		self.thrown = nil
 		keyboard:resumeRunning()
@@ -379,7 +387,7 @@ function Cat:unlock(direction)
 	self.slide = cx - self.shape:center()
 	self:startJump(FORCES.DISMOUNT)
 	self.holdingJump = true
-	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)
+	game.timer.after(MAX_JUMP_TIME, function() self:afterJump() end)
 	self:getOff()
 	self.pouncing = true
 end

@@ -4,7 +4,7 @@ MeleeWeapon.label = 'Claws'
 
 function MeleeWeapon:initialize(owner, shape)
 	Weapon.initialize(self, 'MeleeWeapon', owner, shape or
-		game.collider:addRectangle(0, 0, 50, 67))
+		game.collider:rectangle(0, 0, 50, 67))
 	self.baseDamage = 50
 	self.attackKind = 'claws'
 	self.hitTime = 0.2
@@ -21,7 +21,7 @@ function MeleeWeapon:attack()
 	if not self.ready then return end
 
 	self.ready = false
-	self.readyHandle = game.timer.add(self.swingTime, function()
+	self.readyHandle = game.timer.after(self.swingTime, function()
 		self.ready = true
 	end)
 	self:swing()
@@ -37,12 +37,8 @@ function MeleeWeapon:hit()
 	self.damage = self.baseDamage * self.owner:strength()
 	game.collider:setSolid(self.shape)
 
-	self.hitHandle = game.timer.add(self.hitTime, function()
-		-- make sure self is not dead.
-		-- otherwise collider will throw exception
-		if game.objects[self.name] then
-			game.collider:setGhost(self.shape)
-		end
+	self.hitHandle = game.timer.after(self.hitTime, function()
+		game.collider:setGhost(self.shape)
 		self.attacking = false
 	end)
 

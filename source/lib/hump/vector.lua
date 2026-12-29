@@ -1,5 +1,5 @@
 --[[
-Copyright (c) 2010-2012 Matthias Richter
+Copyright (c) 2010-2013 Matthias Richter
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,7 +25,7 @@ THE SOFTWARE.
 ]]--
 
 local assert = assert
-local sqrt, cos, sin = math.sqrt, math.cos, math.sin
+local sqrt, cos, sin, atan2 = math.sqrt, math.cos, math.sin, math.atan2
 
 local vector = {}
 vector.__index = vector
@@ -33,9 +33,26 @@ vector.__index = vector
 local function new(x,y)
 	return setmetatable({x = x or 0, y = y or 0}, vector)
 end
+local zero = new(0,0)
+
+local function fromPolar(angle, radius)
+	radius = radius or 1
+	return new(cos(angle) * radius, sin(angle) * radius)
+end
+
+local function randomDirection(len_min, len_max)
+	len_min = len_min or 1
+	len_max = len_max or len_min
+
+	assert(len_max > 0, "len_max must be greater than zero")
+	assert(len_max >= len_min, "len_max must be greater than or equal to len_min")
+	
+	return fromPolar(math.random() * 2*math.pi,
+	                 math.random() * (len_max-len_min) + len_min)
+end
 
 local function isvector(v)
-	return getmetatable(v) == vector
+	return type(v) == 'table' and type(v.x) == 'number' and type(v.y) == 'number'
 end
 
 function vector:clone()
@@ -97,6 +114,10 @@ function vector.permul(a,b)
 	return new(a.x*b.x, a.y*b.y)
 end
 
+function vector:toPolar()
+	return new(atan2(self.x, self.y), self:len())
+end
+
 function vector:len2()
 	return self.x * self.x + self.y * self.y
 end
@@ -112,7 +133,14 @@ function vector.dist(a, b)
 	return sqrt(dx * dx + dy * dy)
 end
 
-function vector:normalize_inplace()
+function vector.dist2(a, b)
+	assert(isvector(a) and isvector(b), "dist: wrong argument types (<vector> expected)")
+	local dx = a.x - b.x
+	local dy = a.y - b.y
+	return (dx * dx + dy * dy)
+end
+
+function vector:normalizeInplace()
 	local l = self:len()
 	if l > 0 then
 		self.x, self.y = self.x / l, self.y / l
@@ -121,10 +149,10 @@ function vector:normalize_inplace()
 end
 
 function vector:normalized()
-	return self:clone():normalize_inplace()
+	return self:clone():normalizeInplace()
 end
 
-function vector:rotate_inplace(phi)
+function vector:rotateInplace(phi)
 	local c, s = cos(phi), sin(phi)
 	self.x, self.y = c * self.x - s * self.y, s * self.x + c * self.y
 	return self
@@ -158,6 +186,33 @@ function vector:cross(v)
 	return self.x * v.y - self.y * v.x
 end
 
+-- ref.: http://blog.signalsondisplay.com/?p=336
+function vector:trimInplace(maxLen)
+	local s = maxLen * maxLen / self:len2()
+	s = (s > 1 and 1) or math.sqrt(s)
+	self.x, self.y = self.x * s, self.y * s
+	return self
+end
+
+function vector:angleTo(other)
+	if other then
+		return atan2(self.y, self.x) - atan2(other.y, other.x)
+	end
+	return atan2(self.y, self.x)
+end
+
+function vector:trimmed(maxLen)
+	return self:clone():trimInplace(maxLen)
+end
+
+
 -- the module
-return setmetatable({new = new, isvector = isvector},
-	{__call = function(_, ...) return new(...) end})
+return setmetatable({
+	new             = new,
+	fromPolar       = fromPolar,
+	randomDirection = randomDirection,
+	isvector        = isvector,
+	zero            = zero
+}, {
+	__call = function(_, ...) return new(...) end
+})
