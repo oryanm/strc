@@ -9,7 +9,8 @@ for name, value in pairs(speakers) do if type(value) == 'function' then speakers
 speakers.sound = silent()
 menu.open = function() end
 
-world = { aim = vector.new(480, 300) }
+-- frame: what the game does before it draws, with however many steps are due
+world = { aim = vector.new(480, 300), frame = love.update }
 mouse.getPosition = function() return world.aim end
 
 function world.step(count)

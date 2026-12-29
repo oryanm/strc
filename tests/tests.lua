@@ -503,4 +503,56 @@ test('nobody sinks into the floor or hops when they land', function()
 	end
 end)
 
+test('everybody is drawn between the steps', function()
+	local cat = world.walk(300)
+	cat:moveRight()
+	step(20)
+	-- twice as many frames as steps
+	world.frame(DELTA / 2)
+	local last = x(cat) + cat:drawOffset()
+	for _ = 1, 40 do
+		world.frame(DELTA / 2)
+		local drawn = x(cat) + cat:drawOffset()
+		check(drawn - last >= 1 and drawn - last <= 4, 'the cat moves %.1f px in a frame', drawn - last)
+		last = drawn
+	end
+end)
+
+test('the camera is drawn as far as the turtle', function()
+	world.ride()
+	local left
+	for _ = 1, 200 do
+		world.frame(DELTA * 0.7)
+		local offset = game.turtle:drawOffset()
+		local onScreen = math.floor(x(game.turtle)) + offset - camera.viewX
+		left = left or onScreen
+		check(onScreen == left, 'the turtle shakes by %.1f px on the screen', onScreen - left)
+	end
+end)
+
+test('nobody shakes when the game stands still', function()
+	for _, state in ipairs({ 'lost', 'paused' }) do
+		local cat = world.walk(300)
+		cat:moveRight()
+		step(20)
+		world.frame(DELTA)
+		if state == 'lost' then game.state = 'lost' else game.paused = true end
+		world.frame(DELTA)
+		local drawn = x(cat) + cat:drawOffset()
+		for _ = 1, 20 do
+			world.frame(DELTA * 0.7)
+			check(x(cat) + cat:drawOffset() == drawn, 'the cat moves while the game is %s', state)
+		end
+		game.paused = false
+		game.state = 'playing'
+	end
+end)
+
+test('getting off the turtle is not drawn as a slide', function()
+	local cat = world.ride()
+	step(10)
+	cat:moveRight()
+	check(cat:drawOffset() == 0, 'the cat is drawn %.1f px off', cat:drawOffset())
+end)
+
 return tests

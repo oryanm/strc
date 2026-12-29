@@ -36,8 +36,10 @@ function Turtle:isThreatened()
 end
 
 function Turtle:draw()
+	local x = self.shape:center()
 	local _, _, _, bottom = self.shape:bbox()
-	turtleBody.draw(self.shape:center(), bottom, self.headOut, game.time)
+	-- the feet stay where they are on the ground, also between two steps
+	turtleBody.draw(x, bottom, x + self:drawOffset(), self.headOut, game.time)
 end
 
 function Turtle:heal(amount)

@@ -12,7 +12,7 @@ function love.conf(t)
 	t.window.width = WIDTH              -- The window width (number)
 	t.window.height = HEIGHT            -- The window height (number)
 	t.window.fullscreen = false         -- Enable fullscreen (boolean)
-	t.window.vsync = 0                  -- Vertical sync mode (number)
+	t.window.vsync = 1                  -- Vertical sync mode (number)
 	t.window.msaa = 0                   -- The number of samples for antialiasing (number)
 	t.modules.joystick = false          -- Disable the modules the game doesn't use
 	t.modules.physics = false

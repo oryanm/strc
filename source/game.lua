@@ -4,6 +4,8 @@ game.map.width = -1
 game.map.height = -1
 game.objects = {}
 game.paused = false
+-- how much of the last step is drawn, from 0 to 1
+game.blend = 1
 -- 'title', 'playing', 'won', 'lost' or 'stopped'
 game.state = 'stopped'
 game.timer = require('lib.hump.timer')
@@ -26,6 +28,7 @@ function game:start()
 	self.cat = Cat:new()
 	-- the cat can't leave the screen, so this can't wait for the first step
 	camera:positionCamera()
+	camera:look()
 
 	level:start()
 	self.state = 'playing'
@@ -45,6 +48,8 @@ function game:isRunning()
 end
 
 function game:update(dt)
+	-- also when nobody moves, or they'd be drawn between their last two positions forever
+	for _, object in pairs(self.objects) do object:rememberPosition() end
 	if not self:isRunning() then return end
 	self.time = self.time + dt
 

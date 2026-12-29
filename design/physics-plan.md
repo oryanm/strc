@@ -85,7 +85,7 @@ How it works now:
 
 ## Part 3: drawing and impact
 
-- [ ] **Draw between the steps.** The game moves 60 times a second with vsync off, and draws the last step as it is. Set
+- [x] **Draw between the steps.** The game moves 60 times a second with vsync off, and draws the last step as it is. Set
   `vsync` to 1 in `conf.lua`, remember every object's previous position, and draw between the two with
   `accumulator / DELTA`. The camera needs the same. Don't blend across a jump like `moveTo` on unlock. Check: on a 120 Hz
   display the turtle moves in every frame.

@@ -1,6 +1,9 @@
 camera = {}
 camera._x = 0
 camera._y = 0
+-- where it's drawn. nothing in the game depends on it
+camera.viewX = 0
+camera.viewY = 0
 camera.scaleX = 1
 camera.scaleY = 1
 camera.rotation = 0
@@ -9,11 +12,19 @@ function camera:set()
   love.graphics.push()
   love.graphics.rotate(-self.rotation)
   love.graphics.scale(1 / self.scaleX, 1 / self.scaleY)
-  love.graphics.translate(-self._x, -self._y)
+  love.graphics.translate(-self.viewX, -self.viewY)
 end
 
 function camera:unset()
   love.graphics.pop()
+end
+
+-- what the next frame shows. the turtle is drawn between two steps, and the camera stays with it
+function camera:look()
+	local x, y = 0, 0
+	if game.turtle then x, y = game.turtle:drawOffset() end
+	self.viewX = math.clamp(self._x + x, self._bounds.minx, self._bounds.maxx)
+	self.viewY = math.clamp(self._y + y, self._bounds.miny, self._bounds.maxy)
 end
 
 -- the camera is positioned 20% of the screen's width behind turtle's center

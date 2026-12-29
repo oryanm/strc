@@ -179,21 +179,22 @@ local function drawRim()
 	for x = -75, 75, 25 do love.graphics.line(x, RIM - 4, x, RIM + 7) end
 end
 
--- x, bottom: the middle of the turtle on the ground. headOut: how far its head is out of the shell, from 0 to 1
-function turtleBody.draw(x, bottom, headOut, time)
+-- x, bottom: the middle of the turtle on the ground. walked: how far it got, which moves the legs.
+-- headOut: how far its head is out of the shell, from 0 to 1
+function turtleBody.draw(x, bottom, walked, headOut, time)
 	love.graphics.push()
 	love.graphics.translate(math.floor(x), math.floor(bottom))
 	love.graphics.scale(1, -1)
 
 	-- the legs on the other side, and the tail
-	drawLeg(-42, 0.5, x, DARK_SKIN)
-	drawLeg(62, 0, x, DARK_SKIN)
+	drawLeg(-42, 0.5, walked, DARK_SKIN)
+	drawLeg(62, 0, walked, DARK_SKIN)
 	love.graphics.setColor(OUTLINE)
 	love.graphics.polygon('fill', -90, RIM + 8, -90, RIM - 9, -119, RIM - 14)
 	love.graphics.setColor(SKIN)
 	love.graphics.polygon('fill', -92, RIM + 6, -92, RIM - 6, -114, RIM - 12)
-	drawLeg(-66, 0, x, SKIN)
-	drawLeg(38, 0.5, x, SKIN)
+	drawLeg(-66, 0, walked, SKIN)
+	drawLeg(38, 0.5, walked, SKIN)
 
 	drawPlates()
 	drawOpening()

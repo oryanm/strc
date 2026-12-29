@@ -381,6 +381,7 @@ function Cat:unlock(direction)
 	local _, cy = self.shape:center()
 	-- launch cat off of turtle
 	self:moveTo(x + 50 * direction, cy)
+	self.previousX = nil
 	self:startJump(FORCES.DISMOUNT)
 	self.holdingJump = true
 	game.timer.add(MAX_JUMP_TIME, function() self:afterJump() end)

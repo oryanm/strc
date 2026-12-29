@@ -66,6 +66,9 @@ function love.update(dt)
 
 		accumulator = accumulator - DELTA
 	end
+
+	game.blend = accumulator / DELTA
+	camera:look()
 end
 
 -- called in every step while the two touch. x, y is the shortest way for a out of b
@@ -88,6 +91,13 @@ function done_collide(dt, shape_a, shape_b)
 	shape_a.object:rebound(shape_b.object)
 end
 
+local function drawBlended(object, draw)
+	love.graphics.push()
+	love.graphics.translate(object:drawOffset())
+	object[draw](object)
+	love.graphics.pop()
+end
+
 function love.draw()
 	canvas:set()
 	scenery:draw()
@@ -96,10 +106,10 @@ function love.draw()
 	level:draw()
 	local objects = game:objectsByLayer()
 	for _, object in ipairs(objects) do
-		object:draw()
+		drawBlended(object, 'draw')
 	end
 	for _, object in ipairs(objects) do
-		object:drawHealth()
+		drawBlended(object, 'drawHealth')
 	end
 	debugInfo:draw()
 

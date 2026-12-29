@@ -16,7 +16,7 @@ function scenery:draw()
 
 	for row, hill in ipairs(self.hills) do
 		love.graphics.setColor(level.hills[row])
-		local x = -(camera._x * hill.speed) % hill.spacing - hill.spacing
+		local x = -(camera.viewX * hill.speed) % hill.spacing - hill.spacing
 		while x < width + hill.radius do
 			love.graphics.circle('fill', x, height - hill.rise + hill.radius, hill.radius, 96)
 			x = x + hill.spacing

@@ -27,6 +27,22 @@ end
 function GameObject:drawHealth()
 end
 
+function GameObject:rememberPosition()
+	self.previousX, self.previousY = self.shape:bbox()
+end
+
+-- how far from its position it's drawn, because a frame comes somewhere between two steps.
+-- in whole pixels, or whoever moves together would shake against each other
+function GameObject:drawOffset()
+	-- it's new, or it was just put somewhere else
+	if not self.previousX then return 0, 0 end
+
+	local x, y = self.shape:bbox()
+	local missing = 1 - game.blend
+	return math.floor(x + (self.previousX - x) * missing) - math.floor(x),
+		math.floor(y + (self.previousY - y) * missing) - math.floor(y)
+end
+
 function GameObject:isHostileTo(otherObject)
 	return otherObject.team ~= TEAMS.NEUTRAL and self.team ~= otherObject.team
 end
@@ -97,7 +113,7 @@ end
 
 function Earth:draw()
 	local ground = game:groundLevel()
-	local left, width = camera._x, game:screenWidth()
+	local left, width = camera.viewX, game:screenWidth()
 
 	love.graphics.setColor(0.27, 0.20, 0.15)
 	love.graphics.rectangle('fill', left, ground, width, 20)

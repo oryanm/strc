@@ -94,7 +94,7 @@ function hud:drawBlockedAim()
 	local hit = game.cat.weapon == gun and gun:blockedAt()
 	if not hit then return end
 
-	local corner = vector.new(camera._x, camera._y)
+	local corner = vector.new(camera.viewX, camera.viewY)
 	local target = mouse.getPosition()
 	hit = hit - corner
 

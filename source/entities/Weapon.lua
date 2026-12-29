@@ -18,6 +18,11 @@ function Weapon:followOwner()
 	self:moveTo(x + self.owner.direction * self.reach, y)
 end
 
+-- turning around moves it to the other side at once
+function Weapon:drawOffset()
+	return self.owner:drawOffset()
+end
+
 function Weapon:attack()
 end
 
