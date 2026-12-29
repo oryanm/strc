@@ -8,6 +8,9 @@ dofile(source .. 'main.lua')
 for name, value in pairs(speakers) do if type(value) == 'function' then speakers[name] = function() end end end
 speakers.sound = silent()
 menu.open = function() end
+-- what there would be to see, by kind
+local bursts = {}
+effects.burst = function(_, kind, _, _, count) bursts[kind] = (bursts[kind] or 0) + count end
 
 -- frame: what the game does before it draws, with however many steps are due
 world = { aim = vector.new(480, 300), frame = love.update }
@@ -78,6 +81,13 @@ function world.recordHits(object)
 		return takeHit(self, damage, ...)
 	end
 	return hits
+end
+
+-- how many particles of each kind come out while it runs
+function world.recordBursts(run)
+	bursts = {}
+	run()
+	return bursts
 end
 
 -- how many of the next steps the game stands still for

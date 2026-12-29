@@ -648,4 +648,25 @@ test('riding the turtle does not squash the cat', function()
 	end
 end)
 
+test('dust, sparks and bits come out where something happens', function()
+	local cat
+	local function burstsOf(run)
+		return setmetatable(world.recordBursts(run), { __index = function() return 0 end })
+	end
+
+	cat = world.walk(300)
+	check(burstsOf(function() step(60) end).dust == 0, 'standing makes dust')
+	check(burstsOf(function() cat:jump() step(60) end).dust > 0, 'a jump makes no dust')
+
+	-- the shell is in the way
+	cat = world.ride()
+	check(burstsOf(function() world.shoot(x(game.turtle) + 90, game:groundLevel() - 20) step(30) end).sparks > 0,
+		'a bullet makes no sparks on the shell')
+
+	cat = world.walk(300)
+	local rat = world.dummy('rat', x(cat) + 38)
+	local bursts = burstsOf(function() cat:attack() step(10) end)
+	check(rat.dead and bursts.sparks > 0 and bursts.bits > 0, 'claws that kill make %d sparks and %d bits', bursts.sparks, bursts.bits)
+end)
+
 return tests

@@ -81,6 +81,8 @@ function Pig:explode()
 	Explosion:new(x, y, BLAST_RADIUS)
 	speakers:explosionSound()
 	camera:shake(EXPLOSION_SHAKE)
+	effects:sparks(x, y, 24)
+	effects:bits(x, y, 10, self.kind.color)
 
 	if not game.cat.locked and game.cat:distanceTo(x, y) < BLAST_RADIUS then
 		game.cat:takeHit(BLAST_CAT_DAMAGE)

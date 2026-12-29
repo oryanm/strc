@@ -254,7 +254,16 @@ end
 function Cat:squash(speed)
 	local stretch = 1 - (1 - LANDING_SQUASH) * math.clamp(speed / 1300, 0, 1)
 	-- a step or a bump doesn't count
-	if stretch < 0.9 then self.stretch = stretch end
+	if stretch >= 0.9 then return end
+
+	self.stretch = stretch
+	self:kickUpDust(math.ceil(14 * (1 - stretch)))
+end
+
+function Cat:kickUpDust(count)
+	local x = self.shape:center()
+	local _, _, _, feet = self.shape:bbox()
+	effects:dust(x, feet, count)
 end
 
 -- it's too soft to hurt anybody without its claws, but whoever it runs into gets out of its way
@@ -309,6 +318,7 @@ function Cat:pounce()
 	self.pounceTime, self.pounceX = game.time, x
 	speakers:hitSound()
 	camera:shake(POUNCE_SHAKE)
+	self:kickUpDust(10)
 
 	for _, enemy in ipairs(Enemy.all()) do
 		local enemyX, enemyY = enemy.shape:center()
@@ -327,13 +337,15 @@ function Cat:drawPounce()
 	if age >= 1 then return end
 
 	local reach, ground = POUNCE_RANGE * math.sqrt(age), game:groundLevel()
+	-- it stays where the cat landed, also between two steps
+	local x = self.pounceX - self:drawOffset()
 	love.graphics.setColor(1, 1, 1, 1 - age)
 	for _, side in ipairs({ -1, 1 }) do
-		love.graphics.circle('fill', self.pounceX + side * reach, ground - 6, 9 - 4 * age)
-		love.graphics.circle('fill', self.pounceX + side * reach * 0.75, ground - 4, 6 - 3 * age)
+		love.graphics.circle('fill', x + side * reach, ground - 6, 9 - 4 * age)
+		love.graphics.circle('fill', x + side * reach * 0.75, ground - 4, 6 - 3 * age)
 	end
 	love.graphics.setLineWidth(3)
-	love.graphics.line(self.pounceX - reach, ground - 2, self.pounceX + reach, ground - 2)
+	love.graphics.line(x - reach, ground - 2, x + reach, ground - 2)
 	love.graphics.setLineWidth(1)
 	love.graphics.setColor(1, 1, 1)
 end
@@ -435,6 +447,7 @@ function Cat:startJump(force)
 	-- every jump is as high, also in the middle of a fall or a bounce
 	self.speed.y = 0
 	self.stretch = JUMP_STRETCH
+	self:kickUpDust(3)
 	speakers:jumpSound()
 end
 

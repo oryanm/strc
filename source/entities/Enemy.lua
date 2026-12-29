@@ -107,6 +107,8 @@ function Enemy:die()
 	game.kills = game.kills + 1
 	local x, y = self.shape:center()
 	LivingObject.die(self)
+	-- the bigger it was, the more there is left
+	effects:bits(x, y, math.ceil(self.kind.width / 3), self.kind.color)
 
 	if math.random() < self.kind.drop then
 		Drop:new(math.random() < 0.65 and 'heart' or 'power', x, y)

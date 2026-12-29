@@ -30,6 +30,7 @@ function game:start()
 	self.turtle = Turtle:new()
 	self.cat = Cat:new()
 	-- the cat can't leave the screen, so this can't wait for the first step
+	effects:clear()
 	camera:stopShaking()
 	camera:positionCamera()
 	camera:look()

@@ -15,6 +15,7 @@ require('debugInfo')
 require('keyboard')
 require('mouse')
 require('speakers')
+require('effects')
 require('force')
 require('Trailable')
 require('entities.GameObject')
@@ -43,6 +44,7 @@ function love.load()
 
 	speakers:load()
 	canvas:load()
+	effects:load()
 	hud:load()
 	menu:load()
 	game:showTitle()
@@ -69,6 +71,8 @@ function love.update(dt)
 	end
 
 	game.blend = accumulator / DELTA
+	-- they fly on while the game freezes
+	effects:update(frameTime)
 	camera:look()
 end
 
@@ -111,6 +115,7 @@ function love.draw()
 		drawBlended(object, 'draw')
 		love.graphics.setShader()
 	end
+	effects:draw()
 	for _, object in ipairs(objects) do
 		drawBlended(object, 'drawHealth')
 	end

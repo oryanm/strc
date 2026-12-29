@@ -45,6 +45,8 @@ function MeleeWeapon:strike(otherObject)
 	-- once per swing. it might hit a whole pack one by one
 	if not next(self.struck) then game:freeze(CLAW_FREEZE) end
 	self.struck[otherObject] = true
+	local x, y = otherObject.shape:center()
+	effects:sparks(x, y, 7)
 	otherObject:suffer(self)
 end
 

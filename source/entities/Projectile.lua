@@ -24,6 +24,11 @@ function Projectile:update(dt)
 	local position, step = vector.new(self.shape:center()), self.step * dt
 	local victim, hit = self:findVictim(position, step)
 
+	if hit then
+		-- back to where it came from
+		local spot = position + step * hit
+		effects:sparks(spot.x, spot.y, 4, math.atan2(-step.y, -step.x))
+	end
 	if victim then victim:suffer(self) end
 	if hit or position:dist(self.startingPosition) > self.range or position.y > game:groundLevel() then
 		self:destroy()
@@ -34,7 +39,7 @@ function Projectile:update(dt)
 end
 
 -- a step is long enough to jump over a rat or the corner of the shell, so look at all of it.
--- returns the first enemy on the way, and whether anything is. the shell protects whoever hides behind it
+-- returns the first enemy on the way, and how far along the step anything is. nil if nothing is. the shell protects whoever hides behind it
 function Projectile:findVictim(position, step)
 	local victim
 	local nearest = game.turtle:findHit(position, step)
@@ -44,7 +49,7 @@ function Projectile:findVictim(position, step)
 		if hit and (not nearest or hit < nearest) then victim, nearest = enemy, hit end
 	end
 
-	return victim, nearest ~= nil
+	return victim, nearest
 end
 
 function Projectile:draw()

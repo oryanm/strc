@@ -94,7 +94,7 @@ How it works now:
   `camera:move` exist and nobody uses them.
 - [x] **Flash white** when somebody is hurt, with a small shader. Tanks and shields already flash when something bounces off.
 - [x] **Squash and stretch** the picture of the cat when it lands and jumps. The shape it collides with must not change.
-- [ ] **Dust and sparks** with `love.graphics.newParticleSystem`.
+- [x] **Dust and sparks** with `love.graphics.newParticleSystem`.
 - [ ] **Vary the pitch** of hits and shots by a few percent. `speakers:playSoundEffect` already takes a pitch.
 - [ ] **Load sounds once.** TEsound opens the file again for every sound (`love.audio.newSource(sound, "stream")`), also for
   every shot.
