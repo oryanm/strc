@@ -98,12 +98,11 @@ function LivingObject:collide(otherObject, push)
 		return push.x > 0 and "RIGHT" or "LEFT"
 	end
 
-	self.speed = self.speed:permul(vector.new(SURFACE_FRICTION, -RESTITUTION))
+	self.speed = vector.new(self.speed.x * SURFACE_FRICTION, 0)
 	if push.y > 0 then return "DOWN" end
 
-	-- staying in it by less than a pixel keeps the contact. without that self would stutter
-	local overlap = math.floor(-push.y)
-	if overlap > 1 then self:move(vector.new(push.x, -overlap)) end
+	-- staying in it by half a pixel keeps the contact. without that self would stutter
+	if push.y < -0.5 then self:move(vector.new(push.x, push.y + 0.5)) end
 	self.forces[otherObject.name] = FORCES.EARTH
 	return "UP"
 end

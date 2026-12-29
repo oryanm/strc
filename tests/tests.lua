@@ -215,7 +215,7 @@ test('nobody walks into the shell', function()
 			enemy.health = enemy.maxHealth
 			local left = enemy.shape:bbox()
 			local inside = x(game.turtle) + turtleBody.halfWidth - left
-			check(inside < 10, 'a %s is %.1f px in the shell', kind, inside)
+			check(inside < 1, 'a %s is %.1f px in the shell', kind, inside)
 		end
 	end
 end)
@@ -476,6 +476,30 @@ test('a jump falls faster than it rises and is as high as ever', function()
 		end
 		check(math.abs(top - expected) < 4, 'the jump is %.0f px high', top)
 		check(fall < rise, 'it rises for %d steps and falls for %d', rise, fall)
+	end
+end)
+
+test('nobody sinks into the floor or hops when they land', function()
+	-- from different heights, because it depends on where the last step before the landing ends
+	for height = 100, 130, 3 do
+		for _, floor in ipairs({ 0, turtleBody.height }) do
+			local cat = floor == 0 and world.walk(300) or world.ride()
+			local grunt = world.dummy('grunt', x(game.turtle) + 500)
+			grunt.update = nil
+			grunt.forces[WALK] = nil
+			cat:moveTo(x(cat), game:groundLevel() - 34 - floor - height)
+			grunt:moveTo(x(grunt), game:groundLevel() - 10 - height)
+			local landed = {}
+			for _ = 1, 60 do
+				step()
+				for object, above in pairs({ [cat] = heightOf(cat) - floor, [grunt] = heightOf(grunt) }) do
+					check(above > -1, 'the %s is %.1f px in the floor', object, -above)
+					landed[object] = landed[object] or above < 0.5
+					check(not landed[object] or above < 0.5, 'the %s hops %.1f px', object, above)
+				end
+			end
+			check(landed[cat] and landed[grunt], 'somebody never landed')
+		end
 	end
 end)
 

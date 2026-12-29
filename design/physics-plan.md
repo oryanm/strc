@@ -38,6 +38,9 @@ Measured before the fixes with `./test.sh` and `./test.sh numbers`.
 
 How contacts work now:
 
+* `game:update` moves everybody first and settles the contacts after that. The other way around, everybody is drawn inside
+  whatever they run into: the cat was up to 25 px in the ground for one step of every landing.
+* Floors don't bounce anybody back. Whoever stands on one stays 0.5 px in it, which keeps the contact.
 * `on_collide` in `main.lua` runs in every step while two shapes touch. `collide` only keeps them apart, with the shortest
   way out that HardonCollider passes along.
 * `game:strikeContacts` runs when all of them are settled. `strike` decides whether to hit, `suffer` takes the hit, and

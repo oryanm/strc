@@ -50,13 +50,6 @@ function game:update(dt)
 
 	-- update timers in the game, wherever they are
 	self.timer.update(dt)
-	-- check for collisions
-	self.contacts = {}
-	self.collider:update(dt)
-	self:strikeContacts()
-	-- the cat or the turtle might have just died
-	if not self:isRunning() then return end
-
 	-- move stuff around
 	-- one of them can remove another before its turn, or add something new
 	local objects = {}
@@ -66,6 +59,13 @@ function game:update(dt)
 		-- the turtle might have just died
 		if not self:isRunning() then return end
 	end
+
+	-- check for collisions. this comes after moving, or everybody would be drawn inside whatever they run into
+	self.contacts = {}
+	self.collider:update(dt)
+	self:strikeContacts()
+	-- the cat or the turtle might have just died
+	if not self:isRunning() then return end
 
 	level:update(dt)
 end
