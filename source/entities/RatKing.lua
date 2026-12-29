@@ -10,6 +10,8 @@ KING_WAVE_RANGE = 150
 KING_CRASH_DAMAGE = 60
 KING_ENOUGH_RATS = 8
 
+-- time: how long it lasts, before the next one. force: how hard it pushes forward
+-- damage and knockback: what happens to whoever touches it
 KING_STATES =
 {
 	walk = { force = 800, damage = 15 },
@@ -112,6 +114,7 @@ function RatKing:land()
 
 	if self.crashes then
 		self:enter('walk')
+		self.nextBite = game.time + self.kind.bite
 		game.turtle:takeHit(KING_CRASH_DAMAGE)
 	else
 		self:enter(self.struck and 'proud' or 'dizzy')
@@ -200,6 +203,8 @@ function RatKing.drawCrown(x, y, width)
 	for i = -1, 1 do block(i == 0 and RED or WHITE, x + i * 3.2 * unit - 0.7 * unit, y - 2.6 * unit, 1.4 * unit, 1.4 * unit) end
 end
 
+-- drop: how far its body sinks between its feet. lean: how far it's turned, less is forward. step: how far a foot is ahead
+-- flare: how far the cape flies up, from 0 to 1. arm: how far the scepter is turned. jaw: how far its mouth is open. slip: the crown
 local POSES =
 {
 	walk = function(king)

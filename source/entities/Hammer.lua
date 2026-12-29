@@ -40,6 +40,7 @@ function Hammer:impact()
 end
 
 function Hammer:safe()
+	MeleeWeapon.safe(self)
 	if not self.swingHandle then return end
 
 	game.timer.cancel(self.swingHandle)

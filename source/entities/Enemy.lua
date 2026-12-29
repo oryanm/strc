@@ -1,3 +1,14 @@
+-- force: how hard it pushes forward. friction with earth turns it into a steady speed
+-- topSpeed: for enemies without friction to slow them down
+-- altitude: how high above earth it flies. every enemy picks its own between the lowest and the highest
+-- pack: how many come at once
+-- blocks: the turtle can't walk past it
+-- steady: how much of a bump it feels, knockback: how much of a bump it gives
+-- bite: seconds from one bite to the next while it touches somebody
+-- drop: the chance that it leaves something behind
+-- crush: small enough for a fast turtle to run over. how much of its pace that costs, out of 1
+-- title: for a boss, shown when it comes in
+-- class: for enemies that do more than walk or fly at the turtle
 ENEMIES =
 {
 	grunt = { width = 20, height = 20, health = 50, damage = 10, bite = 0.55, force = 1000, drop = 0.1, crush = 0.3, color = { 0.80, 0.27, 0.22 } },

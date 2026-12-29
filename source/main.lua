@@ -148,7 +148,7 @@ function love.gamepadpressed(joystick, button)
 end
 
 function love.gamepadreleased(joystick, button)
-	gamepad:release(button)
+	gamepad:release(joystick, button)
 end
 
 function love.gamepadaxis(joystick, axis, value)

@@ -2,6 +2,13 @@ level = {}
 
 level.endless = false
 
+-- finish: the turtle wins the level by getting its center past this point
+-- a wave never runs out of enemies. it only ends once the turtle gets past `ends`
+-- delay: average seconds between enemies, crowd: most enemies alive at once
+-- boss: somebody who comes in when the wave starts. then the level ends when it's dead, and not at the finish
+-- first: who comes before the random ones, to show what's new
+-- arsenal: the MELEE_WEAPONS the cat has so far, the newest one last
+-- sky and hills: the colors behind it, the hills from far to near
 level.all =
 {
 	{

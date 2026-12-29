@@ -119,7 +119,7 @@ test('the cat can switch weapons on the turtle, and keeps the gun until it gets 
 	cat:moveRight()
 	step(20)
 	check(cat.weapon.class == MeleeWeapon, 'it gets off with a %s', cat.weapon.class.name)
-	love.gamepadreleased(nil, 'b')
+	love.gamepadreleased(gamepad.joystick, 'b')
 	love.mousemoved()
 end)
 
@@ -221,6 +221,22 @@ test('getting on the turtle puts the hammer away', function()
 	check(cat.melee.ready, 'the hammer is not ready for the next time')
 end)
 
+test('a swing ends when the cat gets back on the turtle', function()
+	for number, windup in pairs({ [1] = 0, [HAMMER_LEVEL] = HAMMER_WINDUP }) do
+		local cat = world.walk(300, number)
+		cat:attack()
+		step(math.ceil(windup / DELTA) + 2)
+		check(cat.melee.attacking, 'the %s should be hitting', cat.melee.label)
+		local tank, struck = world.dummy('tank', x(game.turtle) + 60), false
+		tank.suffer = function(_, attacker) struck = struck or attacker == cat.melee end
+		cat:lock()
+		cat:moveTo(x(game.turtle), game:groundLevel() - 140)
+		check(not cat.melee.attacking, 'the %s goes on', cat.melee.label)
+		step(20)
+		check(not struck, 'the %s hits from the turtle', cat.melee.label)
+	end
+end)
+
 local function meetKing(state, distance)
 	local cat = world.walk(420)
 	local king = world.enemy('king', x(cat) + (distance or 200))
@@ -281,7 +297,8 @@ test('the king leaps at the turtle when the cat rides, or hides behind it', func
 		local hits = world.recordHits(game.turtle)
 		world.stepsUntil(60, function() return king.state == 'leap' end)
 		world.stepsUntil(60, function() return king.state ~= 'leap' end)
-		check(hits[1] == KING_CRASH_DAMAGE, 'the turtle lost %s', hits[1])
+		step(10)
+		check(#hits == 1 and hits[1] == KING_CRASH_DAMAGE, 'the landing hit the turtle %d times, first for %s', #hits, hits[1])
 		check(king.state == 'walk', 'the king is in %s', king.state)
 		check((king.shape:bbox()) - x(game.turtle) > turtleBody.halfWidth - 1, 'the king is in the shell')
 	end
@@ -1108,6 +1125,45 @@ test('a gamepad that is gone lets go of everything and pauses', function()
 	love.joystickremoved(pad)
 	check(not cat.forces[MOVE_RIGHT] and game.paused and not gamepad.active, 'the game goes on without it')
 	game.paused = false
+end)
+
+test('a second gamepad takes over from the first', function()
+	local cat, first, second = world.walk(300), world.pad(), world.pad()
+	love.gamepadaxis(first, 'leftx', 1)
+	love.gamepadaxis(second, 'leftx', 0.1)
+	check(cat.forces[MOVE_RIGHT], 'a gamepad nobody touches stops the cat')
+	love.gamepadaxis(second, 'rightx', 1)
+	check(not cat.forces[MOVE_RIGHT], 'the cat runs on for the first one')
+	love.gamepadaxis(second, 'leftx', 1)
+	love.gamepadaxis(first, 'leftx', 0)
+	love.joystickremoved(first)
+	check(cat.forces[MOVE_RIGHT] and not game.paused, 'the first one still stops the cat')
+	love.joystickremoved(second)
+	check(not cat.forces[MOVE_RIGHT] and game.paused, 'the game goes on without any')
+	game.paused = false
+end)
+
+test('the trigger still shoots after the shoulder button is let go', function()
+	local cat, pad = world.ride(), world.pad()
+	love.gamepadpressed(pad, 'rightshoulder')
+	love.gamepadaxis(pad, 'triggerright', 1)
+	love.gamepadreleased(pad, 'rightshoulder')
+	check(cat.weapon.triggered, 'the gun stops')
+	love.gamepadaxis(pad, 'triggerright', 0)
+	check(not cat.weapon.triggered, 'the gun goes on')
+end)
+
+test('a stick that is held during a pause still moves the cat', function()
+	local cat, pad = world.walk(300), world.pad()
+	love.gamepadaxis(pad, 'leftx', 0.8)
+	for _ = 1, 2 do
+		love.gamepadpressed(pad, 'start')
+		love.gamepadreleased(pad, 'start')
+	end
+	check(not game.paused, 'the game is still paused')
+	love.gamepadaxis(pad, 'leftx', 0.9)
+	check(cat.forces[MOVE_RIGHT], 'the cat ignores the stick')
+	love.gamepadaxis(pad, 'leftx', 0)
 end)
 
 test('a gamepad picks from the menu', function()

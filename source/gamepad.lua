@@ -20,15 +20,28 @@ local PRESS, LET_GO = 0.5, 0.3
 
 local held = {}
 
+local function isHeld(key)
+	for _, heldKey in pairs(held) do
+		if heldKey == key then return true end
+	end
+	return false
+end
+
 local function hold(input, key)
-	if held[input] == key then return end
-	if held[input] then keyboard:release(held[input]) end
+	local before = held[input]
+	if before == key then return end
 	held[input] = key
+	if before and not isHeld(before) then keyboard:release(before) end
 	if key then keyboard:press(key) end
+end
+
+function gamepad:letGo()
+	for input in pairs(held) do hold(input, nil) end
 end
 
 function gamepad:use(joystick)
 	if self.active and self.joystick == joystick then return end
+	if self.joystick ~= joystick then self:letGo() end
 	self.active, self.joystick = true, joystick
 	love.mouse.setVisible(false)
 end
@@ -44,13 +57,14 @@ function gamepad:press(joystick, button)
 	hold(button, menu:isOpen() and MENU_KEYS[button] or KEYS[button])
 end
 
-function gamepad:release(button)
-	hold(button, nil)
+function gamepad:release(joystick, button)
+	if joystick == self.joystick then hold(button, nil) end
 end
 
 function gamepad:move(joystick, axis, value)
 	-- a stick is never quite still
 	if math.abs(value) > LET_GO then self:use(joystick) end
+	if joystick ~= self.joystick then return end
 
 	if axis == 'rightx' or axis == 'righty' then
 		self.stick = self.stick or vector.new()
@@ -72,7 +86,7 @@ end
 
 function gamepad:remove(joystick)
 	if joystick ~= self.joystick then return end
-	for input in pairs(held) do hold(input, nil) end
+	self:letGo()
 	if self.active and game.state == 'playing' then game:pause(true) end
 	self:putAway()
 	self.joystick = nil

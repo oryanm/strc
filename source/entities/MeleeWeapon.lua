@@ -37,7 +37,7 @@ function MeleeWeapon:hit()
 	self.damage = self.baseDamage * self.owner:strength()
 	game.collider:setSolid(self.shape)
 
-	game.timer.add(self.hitTime, function()
+	self.hitHandle = game.timer.add(self.hitTime, function()
 		-- make sure self is not dead.
 		-- otherwise collider will throw exception
 		if game.objects[self.name] then
@@ -47,6 +47,14 @@ function MeleeWeapon:hit()
 	end)
 
 	self:swingSound()
+end
+
+function MeleeWeapon:safe()
+	if not self.attacking then return end
+
+	game.timer.cancel(self.hitHandle)
+	game.collider:setGhost(self.shape)
+	self.attacking = false
 end
 
 function MeleeWeapon:swingSound()
