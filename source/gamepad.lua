@@ -66,9 +66,11 @@ function gamepad:release(joystick, button)
 end
 
 function gamepad:move(joystick, axis, value)
-	if not AXES[axis] and not AIM_AXES[axis] then return end
+	local keys = AXES[axis]
+	if not keys and not AIM_AXES[axis] then return end
+	local isIdle = keys and keys.onlyInMenu and not menu:isOpen()
 	-- a stick is never quite still
-	if math.abs(value) > LET_GO then self:use(joystick) end
+	if math.abs(value) > LET_GO and not isIdle then self:use(joystick) end
 	if joystick ~= self.joystick then return end
 
 	if AIM_AXES[axis] then
@@ -78,13 +80,12 @@ function gamepad:move(joystick, axis, value)
 		return
 	end
 
-	local keys = AXES[axis]
 	local key = keys[value < 0 and 1 or 2]
 	if math.abs(value) < LET_GO then
 		hold(axis, nil)
 	elseif held[axis] ~= key then
 		hold(axis, nil)
-		if math.abs(value) > PRESS and (menu:isOpen() or not keys.onlyInMenu) then hold(axis, key) end
+		if math.abs(value) > PRESS and not isIdle then hold(axis, key) end
 	end
 end
 

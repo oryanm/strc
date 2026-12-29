@@ -1150,6 +1150,7 @@ test('a second gamepad takes over from the first', function()
 	check(cat.forces[MOVE_RIGHT], 'a gamepad nobody touches stops the cat')
 	love.gamepadaxis(first, 'righty', -1)
 	love.gamepadaxis(second, 'triggerleft', 1)
+	love.gamepadaxis(second, 'lefty', 1)
 	check(cat.forces[MOVE_RIGHT], 'an axis that does nothing stops the cat')
 	love.gamepadaxis(second, 'rightx', 1)
 	check(not cat.forces[MOVE_RIGHT], 'the cat runs on for the first one')
@@ -1254,7 +1255,22 @@ test('a click shoots at where the mouse is now, also behind the cat', function()
 		bullet:destroy()
 		step(10)
 	end
+
+	local new, wrong = Projectile.new, 0
+	Projectile.new = function(...)
+		local bullet = new(...)
+		if (x(bullet) - x(cat)) * (world.aim.x + camera._x - x(cat)) < 0 then wrong = wrong + 1 end
+		return bullet
+	end
+	cat:attack()
+	for i = 1, 60 do
+		world.aim = vector.new(x(cat) - camera._x + (i % 2 == 0 and 300 or -300), 300)
+		step()
+	end
+	cat:afterAttack()
+	Projectile.new = nil
 	world.aim = aim
+	check(wrong == 0, 'holding the trigger starts %d bullets on the wrong side', wrong)
 end)
 
 test('a quick click fires one bullet, and clicking is not faster than holding', function()

@@ -22,10 +22,7 @@ function Gun:attack()
 	if self.loadedAmmo <= 0 then return self:reload() end
 
 	self.attacking = true
-	if game.time >= self.nextShot then
-		self.owner:faceAim()
-		self:fireProjectile()
-	end
+	if game.time >= self.nextShot then self:fireProjectile() end
 	self.handle = game.timer.addPeriodic(self.fireRate, function() return self:fireProjectile() end)
 end
 
@@ -64,6 +61,7 @@ function Gun:fireProjectile()
 
 	self.loadedAmmo = self.loadedAmmo - 1
 	self.nextShot = game.time + self.fireRate
+	self.owner:faceAim()
 	Projectile:new(self, self:target(), game.collider:addPoint(self:muzzle():unpack()))
 	speakers:playSoundEffect('fireProjectile.wav')
 end
