@@ -122,7 +122,7 @@ local function drawOpening()
 	love.graphics.polygon('fill', 74, RIM, 76, RIM + 17, 82, RIM + 24, 89, RIM + 24, HALF_WIDTH, RIM)
 end
 
--- out: 0 is all the way in the shell, where only its eyes show. 1 is all the way out
+-- out: 0 is all the way in the shell, where only its eyes show. 1 is all the way out, and more stretches its neck
 local function drawHead(out, blinking)
 	local x, y = 83 + 35 * out, 36 + 6 * out
 	local width, height = 8 + 8 * out, 8 + 4 * out
@@ -135,7 +135,7 @@ local function drawHead(out, blinking)
 		love.graphics.ellipse('fill', x, y, width + edge, height + edge)
 	end
 	-- it's dark in there
-	love.graphics.setColor(OUTLINE[1], OUTLINE[2], OUTLINE[3], 0.7 * (1 - out))
+	love.graphics.setColor(OUTLINE[1], OUTLINE[2], OUTLINE[3], 0.7 * math.max(1 - out, 0))
 	love.graphics.ellipse('fill', x, y, width, height)
 
 	love.graphics.setColor(OUTLINE)
@@ -180,7 +180,7 @@ local function drawRim()
 end
 
 -- x, bottom: the middle of the turtle on the ground. walked: how far it got, which moves the legs.
--- headOut: how far its head is out of the shell, from 0 to 1
+-- headOut: how far its head is out of the shell, from 0 to 1. a bit more when it runs
 function turtleBody.draw(x, bottom, walked, headOut, time)
 	love.graphics.push()
 	love.graphics.translate(math.floor(x), math.floor(bottom))

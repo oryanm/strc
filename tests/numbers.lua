@@ -94,11 +94,77 @@ function numbers.numbers()
 	show('a step with %d enemies: %.2f ms of 16.7', count, (love.timer.getTime() - start) / 300 * 1000)
 end
 
--- rides, shoots at whoever is nearest, and never jumps off
-function numbers.balance(number, seconds)
+local function run(cat, direction)
+	if direction == cat.runs then return end
+	cat.runs = direction
+	cat:afterMoveLeft()
+	cat:afterMoveRight()
+	if direction == 1 then cat:moveRight() elseif direction == -1 then cat:moveLeft() end
+end
+
+-- rides and shoots at whoever is nearest
+local function shoot(cat)
+	local nearest
+	for _, enemy in ipairs(Enemy.all()) do
+		if not nearest or x(enemy) < x(nearest) then nearest = enemy end
+	end
+	if not nearest then return cat:afterAttack() end
+	world.aim = vector.new(nearest.shape:center()) - vector.new(camera._x, camera._y)
+	if not cat.weapon.triggered then cat:attack() end
+end
+
+-- whoever is at the shell or close to it, where the gun doesn't help
+local function findTrouble(range)
+	local trouble
+	for _, enemy in ipairs(Enemy.all()) do
+		local distance = math.abs(x(enemy) - x(game.turtle))
+		if heightOf(enemy) < 80 and enemy.kind ~= ENEMIES.pig and distance < range
+			and (not trouble or distance < math.abs(x(trouble) - x(game.turtle))) then trouble = enemy end
+	end
+	return trouble
+end
+
+-- shoots, but jumps off to clear the shell, and gets back on when that's done or when it's hurt
+local function clear(cat)
+	if cat.paralyzed then cat.runs = nil return end
+	cat:afterJump()
+	if cat.locked then
+		cat.runs = nil
+		if not cat:canJump() then return end
+		if findTrouble(150) or game.turtle:isBlocked() then run(cat, 1) else shoot(cat) end
+		return
+	end
+	if cat.pouncing then return end
+
+	local trouble = findTrouble(330)
+	if not trouble or cat.health < 40 then
+		run(cat, x(cat) > x(game.turtle) and -1 or 1)
+		return cat:jump()
+	end
+
+	local distance = x(trouble) - x(cat)
+	local side = distance > 0 and 1 or -1
+	local state = trouble.state
+	if state == 'aim' or state == 'charge' then
+		-- over its back
+		run(cat, state == 'charge' and side or 0)
+		if state == 'charge' and math.abs(distance) < 170 then cat:jump() end
+	else
+		local near = math.abs(distance) < 30 + trouble.kind.width / 2
+		run(cat, near and 0 or side)
+		if near then
+			cat:face(side)
+			cat:attack()
+		end
+	end
+end
+
+-- how: 'clear' for somebody who jumps off to fight, or else it never does
+function numbers.balance(number, seconds, how)
+	local play = how == 'clear' and clear or shoot
 	math.randomseed(1)
 	local all = {}
-	for run = 1, 6 do
+	for try = 1, 6 do
 		world.ride()
 		game:stop()
 		level.endless = false
@@ -106,38 +172,24 @@ function numbers.balance(number, seconds)
 		game:start()
 		game.cat:moveTo(x(game.turtle), game:groundLevel() - 140)
 		game.turtle:setHealth(1e6)
+		local steps, fast = 0, 0
 
 		for _ = 1, seconds * 60 do
-			local nearest
-			for _, enemy in ipairs(Enemy.all()) do
-				if not nearest or x(enemy) < x(nearest) then nearest = enemy end
-			end
-			if nearest then
-				world.aim = vector.new(nearest.shape:center()) - vector.new(camera._x, camera._y)
-				if not game.cat.weapon.triggered then game.cat:attack() end
-			else
-				game.cat:afterAttack()
-			end
+			steps, fast = steps + 1, fast + game.turtle.pace
+			play(game.cat)
 			step()
 			if game.state ~= 'playing' then break end
 		end
-		all[run] = string.format('%.0f (%d kills, %.0f px)', 1e6 - game.turtle.health, game.kills, x(game.turtle))
+		all[try] = string.format('%s after %d s: %.0f (%d kills, %.0f px, %.0f%% fast)', game.state, steps / 60,
+			game.turtle and 1e6 - game.turtle.health or 0, game.kills, game.turtle and x(game.turtle) or 0, 100 * fast / steps)
 	end
-	show('level %d, damage to the turtle in %d seconds: %s', number, seconds, table.concat(all, ', '))
+	show('level %d, damage to the turtle in %d seconds:\n    %s', number, seconds, table.concat(all, '\n    '))
 end
 
 -- shoots at the boss from the turtle and never jumps off
 local function ride(cat, boss)
 	world.aim = vector.new(boss.shape:center()) - vector.new(camera._x, camera._y + 20)
 	if not cat.weapon.triggered then cat:attack() end
-end
-
-local function run(cat, direction)
-	if direction == cat.runs then return end
-	cat.runs = direction
-	cat:afterMoveLeft()
-	cat:afterMoveRight()
-	if direction == 1 then cat:moveRight() elseif direction == -1 then cat:moveLeft() end
 end
 
 -- runs away from every leap, hits the boss while it's dizzy, and only gets on the turtle to heal

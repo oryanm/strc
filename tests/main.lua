@@ -4,7 +4,7 @@ local tests, numbers = require('tests'), require('numbers')
 function love.load(args)
 	io.stdout:setvbuf('no')
 	if numbers[args[1]] then
-		numbers[args[1]](args[2], args[3])
+		numbers[args[1]](args[2], args[3], args[4])
 		return love.event.quit()
 	end
 

@@ -28,6 +28,12 @@ POUNCE_RANGE = 130
 HAMMER_WINDUP = 0.25
 HAMMER_TIME = 0.9
 
+-- a turtle that carries the cat gets fast when nobody touches it for this long, and how long it takes to get there
+RUN_DELAY = 3
+RUN_GAIN = 4
+-- how many times faster it is then
+RUN_SPEED = 2.3
+
 -- how long the player gets to see a boss die before the level ends
 BOSS_DEATH_TIME = 1.5
 
@@ -48,6 +54,7 @@ HAMMER_SHAKE = 3
 EXPLOSION_SHAKE = 6
 TANK_SHAKE = 8
 KING_SHAKE = 8
+CRUSH_SHAKE = 2
 MAX_SHAKE = 8
 SHAKE_TIME = 0.3
 

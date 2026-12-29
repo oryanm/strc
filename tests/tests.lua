@@ -367,6 +367,81 @@ test('the king blocks the turtle', function()
 	check(x(game.turtle) - before < 40, 'the turtle walked %.0f px', x(game.turtle) - before)
 end)
 
+-- how far the turtle walks in a second
+local function walkingSpeed()
+	local before = x(game.turtle)
+	step(60)
+	return x(game.turtle) - before
+end
+
+test('the turtle gets fast when nobody touches it for a while', function()
+	world.ride()
+	step(30)
+	local slow = walkingSpeed()
+	world.rush()
+	local fast = walkingSpeed()
+	check(math.abs(fast / slow - RUN_SPEED) < 0.1, 'it walks %.0f and then %.0f px in a second', slow, fast)
+end)
+
+test('a fast turtle runs over whoever is small, and gets slower', function()
+	for _, kind in ipairs({ 'grunt', 'runner' }) do
+		world.rush()
+		local enemy = world.enemy(kind, x(game.turtle) + 200)
+		local hits = world.recordHits(game.turtle)
+		check(world.stepsUntil(120, function() return enemy.dead end), 'the %s is still alive', kind)
+		check(#hits == 0, 'the %s hurt the turtle', kind)
+		check(game.turtle.pace < 1 and game.turtle.pace > 0, 'after a %s its pace is %.2f', kind, game.turtle.pace)
+	end
+end)
+
+test('a slow turtle does not run over anybody', function()
+	world.ride()
+	local grunt = world.enemy('grunt', x(game.turtle) + 160)
+	local hits = world.recordHits(game.turtle)
+	step(120)
+	check(not grunt.dead and #hits > 0, 'the grunt is gone')
+end)
+
+test('a pack of rats stops a fast turtle', function()
+	world.rush()
+	Enemy.spawn('rat', x(game.turtle) + 200)
+	step(120)
+	local left = #Enemy.all()
+	check(left >= 3 and left <= 5, '%d of 8 rats are left', left)
+	check(game.turtle.pace == 0, 'its pace is still %.2f', game.turtle.pace)
+end)
+
+test('whoever is not small makes a fast turtle slow at once', function()
+	for _, kind in ipairs({ 'clinger', 'shield', 'tank', 'king', 'pig' }) do
+		world.rush()
+		local enemy = world.enemy(kind, x(game.turtle) + 260, 60)
+		check(world.stepsUntil(400, function() return game.turtle.pace == 0 end), 'a %s does not stop it', kind)
+		check(not enemy.dead or kind == 'pig', 'it ran over a %s', kind)
+	end
+end)
+
+test('the turtle is slow again after the cat got off', function()
+	local cat = world.rush()
+	cat:moveRight()
+	step(60)
+	check(walkingSpeed() < 1, 'it runs on alone')
+	cat:afterMoveRight()
+	cat:moveTo(x(game.turtle), game:groundLevel() - 140)
+	step(40)
+	check(cat.locked and game.turtle.pace == 0, 'its pace is %.2f', game.turtle.pace)
+end)
+
+test('the cat stands still on a fast turtle', function()
+	local cat = world.rush()
+	local offset
+	for _ = 1, 100 do
+		world.frame(DELTA * 0.7)
+		local now = math.floor(x(cat)) + cat:drawOffset() - math.floor(x(game.turtle)) - game.turtle:drawOffset()
+		offset = offset or now
+		check(math.abs(now - offset) <= 1 and math.abs(now) < 4, 'the cat is %d px off, and was %d', now, offset)
+	end
+end)
+
 test('a bullet hurts as soon as it gets there', function()
 	world.ride()
 	local grunt = world.dummy('grunt', x(game.turtle) + 400)

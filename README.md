@@ -26,6 +26,7 @@ Rules
 Get the turtle past the finish line. There are four levels. The second one brings new enemies, in the third one the cat finds a warhammer, and the fourth one ends with a boss instead of a finish line.
 
 * The turtle only walks while the cat rides it.
+* When nobody has touched the shell for a few seconds, the turtle gets faster and faster. At full speed it stretches its neck, and runs over rats, grunts and runners. Each of them costs it some speed, so a pack of rats stops it. Anything that hurts it, a clinger, a tank in its way or the cat getting off makes it slow at once.
 * The cat slides off the sides of the shell. Keep moving towards the middle to climb up from there.
 * Each wave is endless until the turtle passes the next signpost.
 * The turtle takes the damage while the cat rides. When the cat gets back on, the turtle pays to heal it.
@@ -53,7 +54,8 @@ Tests
 ====
 `./test.sh` plays the game without a window and checks how things move and hit each other. `./test.sh numbers` and
 `./test.sh balance 1 120` print how strong bites and bumps are, to compare before and after a change. `./test.sh boss 4` lets a
-simple player fight the boss of level 4, once from the turtle and once on foot with each weapon.
+simple player fight the boss of level 4, once from the turtle and once on foot with each weapon. The player of `balance` never gets off the turtle, unless there's
+`clear` after the seconds: then it jumps off to clear the shell.
 
 Debug level
 ====

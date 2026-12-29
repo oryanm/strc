@@ -42,6 +42,14 @@ function world.ride(number)
 	return game.cat
 end
 
+-- the debug level with the cat on a turtle that is as fast as it gets
+function world.rush()
+	local cat = world.ride()
+	world.step(math.ceil((RUN_DELAY + RUN_GAIN) / DELTA) + 5)
+	assert(game.turtle.pace == 1, 'the turtle should be fast')
+	return cat
+end
+
 -- the debug level with the cat on the ground, that far from the middle of the turtle
 function world.walk(distance, number)
 	local cat = world.ride(number)

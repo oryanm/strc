@@ -7,7 +7,6 @@ pages say what, the "how" is a suggestion.
 
 | Idea | Page | How it could work now | Work |
 | --- | --- | --- | --- |
-| **Fast turtle runs over small enemies** | 2 | The turtle picks up speed while the cat rides and nothing is in the way. Once it's fast it crushes rats and grunts. Clingers and tanks slow it down again. | Small |
 | **Push back** when the cat is off and an enemy hits hard enough | 2 | A charging tank or an exploding pig shoves the turtle back when nobody rides it. Staying on foot costs ground. | Small |
 | **Sword** on foot | 1, 8 | Fast and wide, and "less health" is its price. Another subclass of `MeleeWeapon`, like the hammer. A level that adds it to the `arsenal` hands it out. | Small |
 | **Retractable arm / boomerang** | 1, 8 | Grab the shell from far away to get back on, or pull a clinger or a shield off. | Medium |
@@ -39,6 +38,7 @@ smaller one is a new weapon after every level.
 | Shift + left / right to get off | 2 | Yes, but without Shift |
 | Turtle with a lot of health, cat with some | 2 | Yes, 1000 and 100 |
 | Only the turtle takes damage while the cat rides | 2 | Yes |
+| A fast turtle runs over small enemies | 2 | Yes, when nobody has touched the shell for a while |
 | The turtle pays to heal the cat | 2 | Yes |
 | Warhammer on foot | 1, 8 | Yes, next to the claws from the third level on |
 | Long range on the turtle, melee off it | 2, 5 | Yes, both with the left mouse button |

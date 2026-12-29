@@ -16,14 +16,63 @@ function Turtle:initialize(shape)
 	self.damage = 1
 	self.team = TEAMS.GOODSIDE
 	self.layer = 1
-	-- how far the head is out of the shell, from 0 to 1
+	-- how far the head is out of the shell, from 0 to 1. a bit more when it runs
 	self.headOut = 1
+	-- how long nobody has touched it, and how fast that made it: 0 is walking, 1 is as fast as it gets
+	self.clearTime = 0
+	self.pace = 0
+	-- once it's fast it runs over whoever is small, until that has cost it all of its pace
+	self.running = false
 end
 
 function Turtle:update(dt)
+	self:gainPace(dt)
 	LivingObject.update(self, dt)
 	-- it's in at once, but takes its time to come out
-	self.headOut = math.clamp(self.headOut + (self:isThreatened() and -8 or 1.5) * dt, 0, 1)
+	local hides = self:isThreatened() and not self.running
+	self.headOut = math.clamp(self.headOut + (hides and -8 or 1.5) * dt, 0, 1 + 0.25 * self.pace)
+	if self.running then self:kickUpDust(dt) end
+end
+
+function Turtle:gainPace(dt)
+	if not self.forces[WALK] or self:isBlocked() or self:countClingers() > 0 then return self:losePace(1) end
+
+	self.clearTime = self.clearTime + dt
+	if self.clearTime > RUN_DELAY then self.pace = math.min(self.pace + dt / RUN_GAIN, 1) end
+	if self.pace == 1 then self.running = true end
+end
+
+-- it also takes a while until it gets faster again
+function Turtle:losePace(amount)
+	self.clearTime = 0
+	self.pace = math.max(self.pace - amount, 0)
+	if self.pace == 0 then self.running = false end
+end
+
+-- returns whether it's fast enough for that, and the enemy is small enough and in front of it
+function Turtle:runOver(enemy)
+	local x, y = enemy.shape:center()
+	if not self.running or not enemy.kind.crush or x < self.shape:center() then return false end
+
+	self:losePace(enemy.kind.crush)
+	game:shake(CRUSH_SHAKE)
+	effects:dust(x, game:groundLevel(), 4)
+	enemy:die()
+	return true
+end
+
+function Turtle:takeHit(damage)
+	if damage > 0 then self:losePace(1) end
+	LivingObject.takeHit(self, damage)
+end
+
+function Turtle:kickUpDust(dt)
+	self.dustTime = (self.dustTime or 0) - dt
+	if self.dustTime > 0 then return end
+	self.dustTime = 0.08
+	local left, _, right = self.shape:bbox()
+	effects:dust(left + 20, game:groundLevel(), 2)
+	effects:dust(right - 50, game:groundLevel(), 1)
 end
 
 function Turtle:isThreatened()
@@ -76,7 +125,7 @@ end
 
 function Turtle:calculatePositionDelta(dt, acceleration)
 	local delta = LivingObject.calculatePositionDelta(self, dt, acceleration)
-	delta.x = delta.x / (1 + CLINGER_WEIGHT * self:countClingers())
+	delta.x = delta.x * (1 + (RUN_SPEED - 1) * self.pace) / (1 + CLINGER_WEIGHT * self:countClingers())
 	if self:isBlocked() then
 		self.speed.x = math.min(self.speed.x, 0)
 		delta.x = math.min(delta.x, 0)

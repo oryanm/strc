@@ -6,14 +6,15 @@
 -- steady: how much of a bump it feels, knockback: how much of a bump it gives
 -- bite: seconds from one bite to the next while it touches somebody
 -- drop: the chance that it leaves something behind
+-- crush: small enough for a fast turtle to run over. how much of its pace that costs, out of 1
 -- title: for a boss, shown when it comes in
 -- class: for enemies that do more than walk or fly at the turtle
 ENEMIES =
 {
-	grunt = { width = 20, height = 20, health = 50, damage = 10, bite = 0.55, force = 1000, drop = 0.1, color = { 0.80, 0.27, 0.22 } },
-	runner = { width = 16, height = 26, health = 20, damage = 5, bite = 0.26, force = 2800, drop = 0.1, color = { 0.95, 0.62, 0.15 } },
+	grunt = { width = 20, height = 20, health = 50, damage = 10, bite = 0.55, force = 1000, drop = 0.1, crush = 0.3, color = { 0.80, 0.27, 0.22 } },
+	runner = { width = 16, height = 26, health = 20, damage = 5, bite = 0.26, force = 2800, drop = 0.1, crush = 0.3, color = { 0.95, 0.62, 0.15 } },
 	pig = { width = 32, height = 22, health = 30, damage = 100, force = 1000, topSpeed = 130, altitude = { 30, 400 }, drop = 0.1, color = { 0.96, 0.62, 0.70 } },
-	rat = { width = 16, height = 10, health = 10, damage = 2, bite = 0.33, force = 2200, pack = 8, knockback = 0.3, drop = 0.03, color = { 0.86, 0.80, 0.90 } },
+	rat = { width = 16, height = 10, health = 10, damage = 2, bite = 0.33, force = 2200, pack = 8, knockback = 0.3, drop = 0.03, crush = 0.25, color = { 0.86, 0.80, 0.90 } },
 	tank = { width = 58, height = 52, health = 150, damage = 12, bite = 0.74, force = 800, armour = 3, blocks = true, steady = 0.2, drop = 1, color = { 0.50, 0.36, 0.26 } },
 	shield = { width = 26, height = 44, health = 100, damage = 10, bite = 0.55, force = 900, steady = 0.1, drop = 0.3, color = { 0.45, 0.35, 0.62 } },
 	clinger = { width = 18, height = 18, health = 40, damage = 3, bite = 0.5, force = 2400, drop = 0.1, color = { 0.25, 0.70, 0.62 } },
@@ -88,6 +89,7 @@ end
 function Enemy:strike(otherObject)
 	-- it can touch the claws too, but not bite them
 	if not instanceOf(LivingObject, otherObject) or not self:isHostileTo(otherObject) then return end
+	if otherObject == game.turtle and game.turtle:runOver(self) then return end
 	if game.time < self.nextBite then return end
 
 	self.nextBite = game.time + self.kind.bite
