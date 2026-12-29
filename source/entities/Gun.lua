@@ -4,71 +4,91 @@ function Gun:initialize(owner, shape)
 	Weapon.initialize(self, 'Gun', owner, shape or
 		game.collider:addRectangle(0, 0, 30, 10))
 
-	local x,y = owner.shape:center()
+	self.reach = 20
+	self:followOwner()
 	game.collider:setGhost(self.shape)
-	self.shape:moveTo(x + 20, y)
-	self.fireRate = 0.05
+	self.fireRate = 0.08
 	self.clipSize = 30
-	self.ammo = 200
 	self.loadedAmmo = self.clipSize
 	self.reloading = false
 	self.reloadDelay = 1
-
-	--[[ fire blank shot. this is done for the scenario when the player is still holding
-	the mouse button while he switches from melee to ranged weapon for the first time ]]
-	self:attack()
-	self:afterAttack()
+	self.triggered = false
+	self.nextShot = 0
 end
 
 function Gun:attack()
-	if not self.reloading then
-		-- if clip is empty
-		if self.loadedAmmo <= 0 then
-			self:reload()
-		else
-			self.attacking = true
-			self.handle = game.timer.addPeriodic(self.fireRate, self:fireProjectile())
-		end
-	end
+	self.triggered = true
+	if self.reloading or self.attacking then return end
+	if self.loadedAmmo <= 0 then return self:reload() end
+
+	self.attacking = true
+	if game.time >= self.nextShot then self:fireProjectile() end
+	self.handle = game.timer.addPeriodic(self.fireRate, function() return self:fireProjectile() end)
 end
 
-function Gun:afterAttack()
-	game.timer.cancel(self.handle)
+function Gun:stopFiring()
+	if self.handle then game.timer.cancel(self.handle) end
+	self.handle = nil
 	self.attacking = false
 end
 
+function Gun:afterAttack()
+	self:stopFiring()
+	self.triggered = false
+end
+
+function Gun:muzzle()
+	return vector.new(self.shape:center()) + vector.new(10 * self.owner.direction, 0)
+end
+
+function Gun:target()
+	return mouse.getPosition() + vector.new(camera._x, camera._y)
+end
+
+function Gun:blockedAt()
+	local muzzle = self:muzzle()
+	local path = self:target() - muzzle
+	local hit = game.turtle:findHit(muzzle, path)
+
+	return hit and muzzle + path * hit
+end
+
 function Gun:fireProjectile()
-	return function()
-		-- if clip is empty
-		if self.loadedAmmo <= 0 then
-			-- can't fire
-			self.attacking = false
-			self:reload()
-			return false
-		else
-			self.loadedAmmo = self.loadedAmmo - 1
-			-- fire the projectile towards the mouse
-			Projectile:new(self, mouse.getPosition() + vector.new(camera._x, camera._y),
-				game.collider:addPoint((vector.new(self.shape:center()) + vector.new(10,0)):unpack()))
-			speakers:playSoundEffect('fireProjectile.wav')
-		end
+	if self.loadedAmmo <= 0 then
+		self:reload()
+		return false
 	end
+
+	self.loadedAmmo = self.loadedAmmo - 1
+	self.nextShot = game.time + self.fireRate
+	self.owner:faceAim()
+	Projectile:new(self, self:target(), game.collider:addPoint(self:muzzle():unpack()))
+	speakers:playSoundEffect('fireProjectile.wav')
 end
 
 function Gun:reload()
+	if self.reloading or self.loadedAmmo >= self.clipSize then return end
+
+	self:stopFiring()
 	self.reloading = true
+	self.reloadStart = game.time
 	self.loadingHandle = game.timer.add(self.reloadDelay, function()
-		-- reload a full clip or what is left
-		self.loadedAmmo = math.min(self.ammo, self.clipSize)
-		self.ammo = math.max(self.ammo - self.clipSize, 0)
+		self.loadedAmmo = self.clipSize
 		self.reloading = false
+		if self.triggered then self:attack() end
 	end)
+end
+
+function Gun:reloadProgress()
+	return math.clamp((game.time - self.reloadStart) / self.reloadDelay, 0, 1)
 end
 
 function Gun:safe()
 	self:afterAttack()
+	self:abortReload()
+end
 
-	-- abort reloading
+function Gun:abortReload()
 	if self.reloading then
 		game.timer.cancel(self.loadingHandle)
 		self.reloading = false

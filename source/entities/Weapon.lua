@@ -8,6 +8,16 @@ function Weapon:initialize(name, owner, shape)
 	self.attacking = false
 	self.damage = 0
 	self.team = self.owner.team
+	self.reach = 0
+end
+
+function Weapon:followOwner()
+	local x, y = self.owner.shape:center()
+	self:moveTo(x + self.owner.direction * self.reach, y)
+end
+
+function Weapon:drawOffset()
+	return self.owner:drawOffset()
 end
 
 function Weapon:attack()
@@ -16,5 +26,8 @@ end
 function Weapon:afterAttack()
 end
 
-function Weapon:collide(otherObject)
+function Weapon:safe()
+end
+
+function Weapon:reload()
 end

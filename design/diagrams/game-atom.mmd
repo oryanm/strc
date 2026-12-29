@@ -1,0 +1,7 @@
+%% scan0009: "Theory of Fun - Raph Koster"
+flowchart LR
+    Resource[Statistical resource] --> Verb([Verb])
+    Verb --> Object(In-world object)
+    Object --> Resource
+    Friend([Friend verb]) --> Resource
+    Friend -.->|friend helps me| Object

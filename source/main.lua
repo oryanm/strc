@@ -6,9 +6,17 @@ require('canvas')
 require('camera')
 require('const')
 require('game')
+require('level')
+require('scenery')
+require('hud')
+require('menu')
+require('turtleBody')
+require('debugInfo')
 require('keyboard')
 require('mouse')
+require('gamepad')
 require('speakers')
+require('effects')
 require('force')
 require('Trailable')
 require('entities.GameObject')
@@ -16,22 +24,37 @@ require('entities.LivingObject')
 require('entities.Turtle')
 require('entities.Cat')
 require('entities.Enemy')
+require('entities.Tank')
+require('entities.Pig')
+require('entities.ShieldCarrier')
+require('entities.Clinger')
+require('entities.RatKing')
+require('entities.Explosion')
 require('entities.Weapon')
 require('entities.MeleeWeapon')
+require('entities.Hammer')
 require('entities.Gun')
 require('entities.Projectile')
+require('entities.Drop')
+require('spawner')
 
 function love.load()
+	math.randomseed(os.time())
+
 	cati = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "cat5.png")
 	pointer = love.graphics.newImage(IMAGE_RESOURCES_PATH .. "pointer.png")
 
 	speakers:load()
 	canvas:load()
-	game:start()
+	effects:load()
+	hud:load()
+	menu:load()
+	game:showTitle()
 end
 
 local accumulator	= 0
 function love.update(dt)
+	menu:update(dt)
 	-- pause the game by not updating
 	if game.paused then return end
 
@@ -43,92 +66,67 @@ function love.update(dt)
 
 		game:update(DELTA)
 
-		spawnEnemies(DELTA)
-
-		camera:positionCamera(20, 50)
+		camera:positionCamera()
+		camera:update(DELTA)
 
 		accumulator = accumulator - DELTA
 	end
+
+	game.blend = accumulator / DELTA
+	effects:update(frameTime)
+	camera:look()
 end
 
-local spawnTime = 0
-local x =  0
-function spawnEnemies(dt)
-	spawnTime = spawnTime + dt
+-- called in every step while the two touch. x, y is the shortest way for a out of b
+function on_collide(dt, shape_a, shape_b, x, y)
+	local a, b = shape_a.object, shape_b.object
 
-	if (spawnTime > x) then
-		x = math.random()*4.55
-		spawnTime = 0
-		Enemy:new()
-	end
-end
+	if not game:isRunning() or a.dead or b.dead then return end
 
-function on_collide(dt, shape_a, shape_b)
-	-- collide the two objects with each other
-	shape_b.object:collide(shape_a.object)
-	shape_a.object:collide(shape_b.object)
+	b:collide(a, vector.new(-x, -y))
+	a:collide(b, vector.new(x, y))
+	game.contacts[#game.contacts + 1] = { a, b }
 end
 
 function done_collide(dt, shape_a, shape_b)
-	-- rebound the two objects from each other
+	if not game:isRunning() then return end
+
 	shape_b.object:rebound(shape_a.object)
 	shape_a.object:rebound(shape_b.object)
 end
 
+local function drawBlended(object, draw)
+	love.graphics.push()
+	love.graphics.translate(object:drawOffset())
+	object[draw](object)
+	love.graphics.pop()
+end
+
 function love.draw()
 	canvas:set()
+	scenery:draw()
 	camera:set()
 
---	love.graphics.setColor(0,255,0,255)
---	love.graphics.draw(background, 0, 0)
-	love.graphics.draw(pointer, 0, 200)
-
-	for k,v in pairs(game.objects) do
-		v:draw()
+	level:draw()
+	local objects = game:objectsByLayer()
+	for _, object in ipairs(objects) do
+		if object:isFlashing() then love.graphics.setShader(canvas.white) end
+		drawBlended(object, 'draw')
+		love.graphics.setShader()
 	end
-
-	drawHUD()
-	--print('Memory actually used (in kB): ' .. collectgarbage('count'))
+	effects:draw()
+	for _, object in ipairs(objects) do
+		drawBlended(object, 'drawHealth')
+	end
+	debugInfo:draw()
 
 	camera:unset()
+	hud:draw()
+	menu:draw()
 	canvas:unset()
 end
 
-local row = 0
-
--- TODO: have a real HUD
-function drawHUD()
-	if not game.cat then return end
-	local x1, y1, x2, y2 = game.cat.shape:bbox()
-
-	printToHUD("w : " .. game:screenWidth())
-	printToHUD("h : " .. game:screenHeight())
-	printToHUD("p : (" ..
-		string.format("%06.2f", x1) .. ", " ..
-		string.format("%06.2f", y1) .. ")")
-	printToHUD("fps : " .. love.timer.getFPS())
-	printToHUD("v : (" ..
-		string.format("%07.3f", game.cat.speed.x) .. ", " ..
-		string.format("%07.3f", game.cat.speed.y) .. ")")
-
-	local vector = vector.new()
-	for k, force in pairs(game.cat.forces) do
-		vector = vector + force
-	end
-	printToHUD("f : (" ..
-		string.format("%012.3f", vector.x) .. ", " ..
-		string.format("%012.3f", vector.y) .. ")")
-
-	love.graphics.print("We choose to go to the moon. We choose to go to the moon in this decade and do the other things, not because they are easy, but because they are hard, because that goal will serve to organize and measure the best of our energies and skills, because that challenge is one that we are willing to accept, one we are unwilling to postpone, and one which we intend to win, and the others, too.", 100, 150)
-	row = 0
-end
-
-function printToHUD(text)
-	love.graphics.print(text, camera._x, camera._y + row)
-	row = row + 10
-end
-
-function love.keypressed(key, unicode)
+function love.keypressed(key)
 	keyboard:press(key)
 end
 
@@ -137,6 +135,7 @@ function love.keyreleased(key)
 end
 
 function love.mousepressed(x, y, button)
+	gamepad:putAway()
 	mouse:press(button)
 end
 
@@ -144,7 +143,31 @@ function love.mousereleased(x, y, button)
 	mouse:release(button)
 end
 
+function love.gamepadpressed(joystick, button)
+	gamepad:press(joystick, button)
+end
+
+function love.gamepadreleased(joystick, button)
+	gamepad:release(joystick, button)
+end
+
+function love.gamepadaxis(joystick, axis, value)
+	gamepad:move(joystick, axis, value)
+end
+
+function love.joystickremoved(joystick)
+	gamepad:remove(joystick)
+end
+
+function love.mousemoved()
+	gamepad:putAway()
+	if menu:isOpen() then menu:point() end
+end
+
 function love.focus(f)
-	-- pause the game when out of focus
-	game:pause(not f)
+	if not f then
+		game:pause(true)
+	elseif game.state ~= 'playing' then
+		game:pause(false)
+	end
 end

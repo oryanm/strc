@@ -7,6 +7,12 @@ canvas.scale = 0
 function canvas:load()
 	self.canvas = love.graphics.newCanvas(canvas.size.x, canvas.size.y)
 	self.canvas:setFilter("nearest","nearest")
+	self.white = love.graphics.newShader([[
+		vec4 effect(vec4 color, Image image, vec2 spot, vec2 screen)
+		{
+			return vec4(1.0, 1.0, 1.0, color.a * Texel(image, spot).a);
+		}
+	]])
 	self:calculateScale()
 end
 
@@ -17,16 +23,15 @@ end
 
 function canvas:unset()
 	love.graphics.setCanvas()
-	love.graphics.setBlendMode("premultiplied")
-	love.graphics.setColor(255, 255, 255, 255)
-	love.graphics.setBackgroundColor(0, 0, 0, 255)
-	love.graphics.clear()
+	love.graphics.setBlendMode("alpha", "premultiplied")
+	love.graphics.setColor(1, 1, 1, 1)
+	love.graphics.clear(0, 0, 0, 1)
 	love.graphics.draw(self.canvas, self.offset.x, self.offset.y, 0, self.scale)
 	love.graphics.setBlendMode("alpha")
 end
 
 function canvas:calculateScale()
-	local windowSize = vector.new(love.graphics.getMode())
+	local windowSize = vector.new(love.graphics.getDimensions())
 	local windowAspectRatio = windowSize.x / windowSize.y
 	local canvasAspectRatio = self.size.x / self.size.y
 

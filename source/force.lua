@@ -1,11 +1,12 @@
 -- force const
 -- if activated by key,
 -- the value is the KeyConstant value
-JUMP = ' '
+JUMP = 'space'
 MOVE_RIGHT = 'right'
 MOVE_LEFT = 'left'
 WALK = 'walk'
 RIDE = 'ride'
+FLY = 'fly'
 GRAVITY = 'gravity'
 CAT = 'Cat'
 TURTLE = 'Turtle'
@@ -22,6 +23,7 @@ end
 FORCES =
 {
 	JUMP = force.new(0, JUMPING_FORCE, JUMP),
+	DISMOUNT = force.new(0, DISMOUNT_FORCE, JUMP),
 	MOVE_RIGHT = force.new(RUNNING_FORCE, 0, MOVE_RIGHT),
 	MOVE_LEFT = force.new(-RUNNING_FORCE, 0, MOVE_LEFT),
 	WALK = vector.new(WALKING_FORCE, 0),

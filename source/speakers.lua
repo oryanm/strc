@@ -2,6 +2,9 @@ require('lib.TEsound')
 
 speakers = {}
 speakers.sound = TEsound
+speakers.loaded = {}
+speakers.pitchRange = 0.06
+speakers.pitchRandom = love.math.random
 
 function speakers:load()
 	self:playMusic()
@@ -18,7 +21,14 @@ function speakers:playLooping(audioFile, tags, n, volume, pitch)
 end
 
 function speakers:playSoundEffect(audioFile, tags, volume, pitch, func)
-	return self:play(audioFile, 'sfx', volume, pitch, func)
+	pitch = (pitch or 1) * (1 + self.pitchRange * (2 * self.pitchRandom() - 1))
+	return self.sound.play(self:loadEffect(audioFile), 'sfx', volume, pitch, func)
+end
+
+-- TEsound would open a file again for every shot
+function speakers:loadEffect(audioFile)
+	self.loaded[audioFile] = self.loaded[audioFile] or love.sound.newSoundData(speakers.prefixPath(audioFile))
+	return self.loaded[audioFile]
 end
 
 function speakers:jumpSound()
@@ -27,6 +37,10 @@ end
 
 function speakers:deathSound()
 	return self:playSoundEffect('death.wav')
+end
+
+function speakers:explosionSound()
+	return self:playSoundEffect('death.wav', nil, 1, 0.5)
 end
 
 function speakers:hitSound()

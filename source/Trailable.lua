@@ -7,7 +7,7 @@ Trailable =
 		local trail = self:getTrail()
 
 		for i = 1, table.getn(trail) do
-			love.graphics.point(trail[i].x,  trail[i].y)
+			love.graphics.points(trail[i].x,  trail[i].y)
 		end
 	end;
 

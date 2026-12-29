@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640">
+  <!-- scan0001: the first picture of the game. Grey italics are not on the page -->
+  <style>
+    text { font: 16px "Helvetica Neue", Arial, sans-serif; fill: #1d2b6b }
+    .ink { fill: none; stroke: #2b3f9e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+    .thin { stroke-width: 1.3 }
+    .dash { stroke-dasharray: 9 9 }
+    .dot { fill: #2b3f9e }
+    .area { fill: #2b3f9e; fill-opacity: 0.10; stroke: #2b3f9e; stroke-width: 1.3 }
+    .note { font-size: 14px; font-style: italic; fill: #777 }
+    .mid { text-anchor: middle }
+    .end { text-anchor: end }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#2b3f9e" stroke-width="1.6"/>
+    </marker>
+    <g id="cat">
+      <ellipse class="ink" cx="0" cy="0" rx="34" ry="17"/>
+      <path class="ink" d="M-20 14 v14 M-10 16 v13 M12 16 v13 M22 13 v14 M-32 -6 q-16 -10 -8 -30"/>
+      <circle class="ink" cx="36" cy="-14" r="14" style="fill:#fff"/>
+      <path class="ink" d="M26 -24 l1 -12 l8 7 M38 -28 l9 -7 l1 12"/>
+      <circle class="dot" cx="32" cy="-16" r="2"/><circle class="dot" cx="42" cy="-16" r="2"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <!-- jumping, with the retractable arm -->
+  <use href="#cat" x="210" y="120"/>
+  <path class="ink" d="M345 62 L270 92" marker-end="url(#arrow)"/>
+  <text x="352" y="52">cats don't like</text><text x="352" y="72">free falling</text>
+  <g class="ink">
+    <ellipse cx="285" cy="124" rx="13" ry="7" transform="rotate(18 285 124)"/><ellipse cx="308" cy="131" rx="13" ry="7" transform="rotate(18 308 131)"/>
+    <ellipse cx="331" cy="138" rx="13" ry="7" transform="rotate(18 331 138)"/><ellipse cx="354" cy="145" rx="13" ry="7" transform="rotate(18 354 145)"/>
+    <ellipse cx="377" cy="152" rx="13" ry="7" transform="rotate(18 377 152)"/><ellipse cx="400" cy="159" rx="13" ry="7" transform="rotate(18 400 159)"/>
+    <ellipse cx="423" cy="166" rx="13" ry="7" transform="rotate(18 423 166)"/><ellipse cx="446" cy="173" rx="13" ry="7" transform="rotate(18 446 173)"/>
+    <ellipse cx="469" cy="180" rx="13" ry="7" transform="rotate(18 469 180)"/>
+    <circle cx="503" cy="191" r="23"/><path d="M503 172 q12 14 3 22 l-10 -2 M506 194 l2 15"/>
+  </g>
+  <rect class="ink" x="520" y="46" width="160" height="60"/>
+  <text class="mid" x="600" y="70">boomerang /</text><text class="mid" x="600" y="92">retractable arm</text>
+  <path class="ink" d="M530 108 L470 158" marker-end="url(#arrow)"/>
+
+  <path class="ink" d="M200 172 V392" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect class="ink" x="112" y="262" width="70" height="32"/><text class="mid" x="147" y="284">jump</text>
+
+  <!-- riding -->
+  <path class="ink thin" d="M40 600 Q212 330 392 590"/>
+  <path class="ink" style="fill:#fff" d="M130 520 Q140 462 212 460 Q276 462 284 520 Z M150 520 v12 M262 520 v12"/>
+  <path class="ink" d="M280 504 q16 0 14 -20"/><circle class="ink" cx="302" cy="472" r="15" style="fill:#fff"/><circle class="dot" cx="306" cy="469" r="2.5"/>
+  <use href="#cat" x="200" y="432"/>
+  <path class="ink" d="M150 560 H320" marker-end="url(#arrow)"/>
+  <text x="150" y="584">move forward all the time</text>
+
+  <!-- the ranged weapons -->
+  <path class="ink thin" d="M256 412 L800 262"/>
+  <rect class="ink" x="440" y="286" width="80" height="32"/><text class="mid" x="480" y="308">lazer</text>
+  <path class="ink" d="M480 320 V344" marker-end="url(#arrow)"/>
+  <path class="ink dash" d="M262 396 C330 180 690 150 804 440"/>
+  <g class="ink"><circle cx="770" cy="352" r="15" style="fill:#fff"/><path d="M770 334 v34 M755 352 h30 M758 366 h24 M764 336 h14"/></g>
+  <rect class="ink" x="826" y="296" width="70" height="32"/><text class="mid" x="861" y="318">frag</text>
+  <path class="ink" d="M824 324 L792 342" marker-end="url(#arrow)"/>
+
+  <!-- on foot -->
+  <path class="ink" d="M262 446 Q400 400 512 482" marker-end="url(#arrow)"/>
+  <use href="#cat" x="560" y="512"/>
+  <path class="ink" d="M612 520 L652 426 L660 430 L620 524 M606 512 l20 10"/>
+  <path class="ink" d="M664 500 h34" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="ink" d="M716 530 L738 474 M712 452 l52 18 l-12 30 l-52 -18 z"/>
+  <rect class="ink" x="512" y="562" width="78" height="30"/><text class="mid" x="551" y="583">sword</text>
+  <rect class="ink" x="590" y="580" width="110" height="30"/><text class="mid" x="645" y="601">less health</text>
+  <rect class="ink" x="712" y="562" width="106" height="30"/><text class="mid" x="765" y="583">warhammer</text>
+
+  <!-- the enemies -->
+  <path class="ink" d="M888 470 q-20 20 14 24 q-14 14 6 22"/><circle class="ink" cx="894" cy="456" r="11"/><path class="ink" d="M936 520 q-10 -26 14 -28 q24 4 6 22 q-16 14 -20 6 M928 540 q-26 8 -14 30 q16 14 24 -4"/>
+  <circle class="ink" cx="876" cy="530" r="8"/><circle class="ink" cx="884" cy="552" r="6"/>
+  <text x="1006" y="490">enemies</text><path class="ink" d="M1130 502 H984" marker-end="url(#arrow)"/>
+  <text x="1006" y="526">coming to kill</text><text x="1006" y="546">tur[tle]</text>
+</svg>

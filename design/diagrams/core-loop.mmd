@@ -1,0 +1,16 @@
+%% scan0010: how the game feeds itself. Ovals are actions, boxes are things.
+flowchart LR
+    Cat(Cat) --> Kill([Kill])
+    Kill --> Enemy(Enemy)
+    Enemy --> Hit([Hit])
+    Hit --> Cat
+    Hit --> Turtle(Turtle)
+    Cat --> Ride([Ride])
+    Ride --> Turtle
+    Turtle --> Progress[Progress in level]
+    Progress -->|?| Ride
+    Enemy --> Bonus(Bonus items)
+    Bonus --> Power[Power]
+    Bonus --> HP[HP]
+    %% drawn in the corner of the page, not connected to anything
+    HP ~~~ Rewards[Coins<br/>XP / level<br/>Space]

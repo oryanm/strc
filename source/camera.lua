@@ -1,6 +1,10 @@
 camera = {}
 camera._x = 0
 camera._y = 0
+camera.viewX = 0
+camera.viewY = 0
+camera.shakeStrength = 0
+camera.shakeAge = 0
 camera.scaleX = 1
 camera.scaleY = 1
 camera.rotation = 0
@@ -9,21 +13,48 @@ function camera:set()
   love.graphics.push()
   love.graphics.rotate(-self.rotation)
   love.graphics.scale(1 / self.scaleX, 1 / self.scaleY)
-  love.graphics.translate(-self._x, -self._y)
+  love.graphics.translate(-self.viewX, -self.viewY)
 end
 
 function camera:unset()
   love.graphics.pop()
 end
 
--- the camera is positioned xPercent of the screen's width behind turtle's center
--- so that it fallows turtle when he moves
-function camera:positionCamera(xPercent, yPercent)
+function camera:look()
+	local x, y = 0, 0
+	if game.turtle then x, y = game.turtle:drawOffset() end
+	local shakeX, shakeY = self:shakeOffset()
+	self.viewX = math.clamp(self._x + x, self._bounds.minx, self._bounds.maxx) + shakeX
+	self.viewY = math.clamp(self._y + y, self._bounds.miny, self._bounds.maxy) + shakeY
+end
+
+function camera:update(dt)
+	self.shakeAge = self.shakeAge + dt
+end
+
+function camera:shake(strength)
+	if strength > self:shakeLeft() then self.shakeStrength, self.shakeAge = strength, 0 end
+end
+
+function camera:shakeLeft()
+	return self.shakeStrength * math.max(1 - self.shakeAge / SHAKE_TIME, 0)
+end
+
+function camera:shakeOffset()
+	local left = self:shakeLeft()
+	return math.floor(0.5 * left * math.sin(self.shakeAge * 63) + 0.5), math.floor(left * math.cos(self.shakeAge * 80) + 0.5)
+end
+
+function camera:stopShaking()
+	self.shakeStrength = 0
+end
+
+function camera:positionCamera()
 	if game.turtle then
 		local turtleXCenter,turtleYCenter = game.turtle.shape:center()
 		self:setPosition(
-			math.floor(turtleXCenter - ((xPercent * game:screenWidth())/100)),
-			math.floor(turtleYCenter - ((yPercent * game:screenHeight())/100)))
+			math.floor(turtleXCenter - 0.2 * game:screenWidth()),
+			math.floor(turtleYCenter - 0.5 * game:screenHeight()))
 	end
 end
 
