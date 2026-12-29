@@ -812,6 +812,32 @@ test('the cat slows down in the air when nobody steers it', function()
 	check(x(cat) - before < 70, 'the cat drifts %.0f px', x(cat) - before)
 end)
 
+test('a hurt cat does not slow down in the air', function()
+	local cat = world.walk(300)
+	cat:moveTo(x(cat), game:groundLevel() - 200)
+	step(1)
+	cat.speed.x = 200
+	cat:paralyze(HIT_PARALYZE_TIME)
+	step(8)
+	check(cat.airTime > 0 and cat.speed.x > 190, 'it slows down to %.0f', cat.speed.x)
+end)
+
+test('a jump in the middle of a fall or a bounce is as high as any other', function()
+	for _, speed in ipairs({ -400, 400 }) do
+		local cat = world.walk(300)
+		cat:moveTo(x(cat), game:groundLevel() - 34 - 20)
+		cat.airTime, cat.speed.y = DELTA, speed
+		cat:jump()
+		cat:afterJump()
+		local top = 0
+		for _ = 1, 40 do
+			step()
+			top = math.max(top, heightOf(cat) - 20)
+		end
+		check(math.abs(top - 93) < 4, 'with a speed of %d before it the jump is %.0f px high', speed, top)
+	end
+end)
+
 test('a short press is enough to leap over the side of the shell', function()
 	local cat = world.ride()
 	cat:moveRight()

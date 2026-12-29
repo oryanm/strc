@@ -10,6 +10,19 @@ menu.open = function() end
 local bursts = {}
 effects.burst = function(_, kind, _, _, count) bursts[kind] = (bursts[kind] or 0) + count end
 
+setmetatable(camera, { __index = function(_, key)
+	if key == 'viewX' or key == 'viewY' then
+		error('the game reads camera.' .. key .. ', which shakes. use camera._' .. key:sub(-1):lower() .. ' outside of drawing', 2)
+	end
+end })
+local update = game.update
+function game:update(dt)
+	local viewX, viewY = camera.viewX, camera.viewY
+	camera.viewX, camera.viewY = nil, nil
+	update(self, dt)
+	camera.viewX, camera.viewY = viewX, viewY
+end
+
 world = { aim = vector.new(480, 300), frame = love.update }
 mouse.getPosition = function() return world.aim end
 
